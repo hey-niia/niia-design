@@ -26,16 +26,17 @@ export default function Brick() {
         </header>
 
         <section className="py-8">
-          {/* The walkthrough video. */}
-          <div className="relative mb-12 w-full overflow-hidden rounded-xl bg-black" style={{ paddingBottom: "62.5%" }}>
-            <iframe
-              src="https://www.loom.com/embed/89088946401e4433b4881234e5c84e9e?hideEmbedTopBar=true"
-              title="Brick walkthrough"
-              allow="fullscreen"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full border-0"
-            />
-          </div>
+          {/* A short silent loop: deadlines on, back to today, a whole life, then every look. */}
+          <video
+            src="/experiments/brick-demo.mp4"
+            poster="/experiments/brick-demo-poster.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-label="Brick in use: showing deadlines, jumping to today, zooming out to a whole life, then switching through the colour looks"
+            className="mb-12 block aspect-[1200/760] w-full rounded-xl border border-neutral-200 bg-neutral-100"
+          />
 
           {/* Screenshots: checklist, calendar, life. */}
           <div className="mb-12 space-y-6">
@@ -45,7 +46,7 @@ export default function Brick() {
               ["life", "Brick's life view: every week of a life as a square, with past chapters and goals"],
             ].map(([n, alt]) => (
               <div key={n} className="overflow-hidden rounded-xl">
-                <Zoomable src={`/experiments/brick-${n}.webp`} alt={alt} className="w-full" />
+                <Zoomable src={`/experiments/brick-${n}.${n === "calendar" ? "jpg" : "webp"}`} alt={alt} className="w-full" />
               </div>
             ))}
           </div>

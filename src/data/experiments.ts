@@ -18,7 +18,7 @@ export const allExperiments: Experiment[] = [
       "React, TypeScript, Canvas, Claude API — runs on your Mac, your data stays in a file on your Mac",
     platform: "WEB APP",
     link: "/brick",
-    image: "/experiments/brick-calendar.webp",
+    image: "/experiments/brick-calendar.jpg",
   },
   {
     name: "Skin",
