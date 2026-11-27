@@ -38,7 +38,7 @@ const LAYOUT: Record<
   Brick: {
     image: "/experiments/canvas/brick.jpg",
     w: 560,
-    h: 350,
+    h: 379,
     radius: 12,
   },
   Skim: {

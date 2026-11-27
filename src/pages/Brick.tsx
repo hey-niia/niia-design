@@ -37,6 +37,19 @@ export default function Brick() {
             />
           </div>
 
+          {/* Screenshots: checklist, calendar, life. */}
+          <div className="mb-12 space-y-6">
+            {[
+              ["checklist", "Brick's checklist: a column of next steps per goal, with loose notes on the page"],
+              ["calendar", "Brick's calendar: three goal lanes with done bricks behind today and planned steps ahead"],
+              ["life", "Brick's life view: every week of a life as a square, with past chapters and goals"],
+            ].map(([n, alt]) => (
+              <div key={n} className="overflow-hidden rounded-xl">
+                <Zoomable src={`/experiments/brick-${n}.webp`} alt={alt} className="w-full" />
+              </div>
+            ))}
+          </div>
+
           <div className="flex justify-center">
             <a
               href={REPO}
@@ -63,14 +76,6 @@ export default function Brick() {
             one of them or in "everything else", so it's always visible which
             goal is getting your time and which one quietly stalled.
           </p>
-
-          <div className="my-12 bg-black">
-            <Zoomable
-              src="/experiments/brick-cover.jpg"
-              alt="Brick's calendar: three goal lanes with done bricks behind today and planned steps ahead"
-              className="w-full"
-            />
-          </div>
 
           <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
             How it works
@@ -99,14 +104,6 @@ export default function Brick() {
               the ones you spent on each goal.
             </li>
           </ul>
-
-          <div className="my-12 bg-black">
-            <Zoomable
-              src="/experiments/brick-checklist.jpg"
-              alt="Brick's checklist: a column of next steps per goal, with loose notes on the page"
-              className="w-full"
-            />
-          </div>
 
           <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
             Worth knowing
