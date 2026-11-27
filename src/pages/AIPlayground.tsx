@@ -35,6 +35,12 @@ const LAYOUT: Record<
     h: 383,
     radius: 6,
   },
+  Brick: {
+    image: "/experiments/canvas/brick.jpg",
+    w: 560,
+    h: 350,
+    radius: 12,
+  },
   Skim: {
     image: "/experiments/canvas/skim.jpg",
     w: 560,

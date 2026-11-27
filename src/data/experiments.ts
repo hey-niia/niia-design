@@ -11,6 +11,16 @@ export interface Experiment {
 
 export const allExperiments: Experiment[] = [
   {
+    name: "Brick",
+    description:
+      "A calendar for a life with ADHD: three goals, a checklist of next steps, and every bit of effort laid as a brick on one timeline you can pinch out to your whole life.",
+    stack:
+      "React, TypeScript, Canvas, Claude API — runs on your Mac, your data stays in a file on your Mac",
+    platform: "WEB APP",
+    link: "/brick",
+    image: "/experiments/brick-cover.jpg",
+  },
+  {
     name: "Skin",
     description:
       "Like Winamp skins, but for Claude and ChatGPT — a private, local-first board where every chat lives in a paper folder you style yourself.",
