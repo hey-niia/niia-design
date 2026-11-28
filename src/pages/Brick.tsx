@@ -12,12 +12,9 @@ export default function Brick() {
 
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
-          {/* Same header as the Work case studies. */}
-          <p className="mb-4 font-mono text-xs tracking-widest text-gray-400 uppercase">
-            Web app <span className="normal-case">for your Mac</span>
-          </p>
-          <h1 className="mb-4 text-3xl font-medium lg:text-5xl">Brick</h1>
-          <p className="mt-4 max-w-2xl">
+                    <p className="mb-2 text-sm text-neutral-400">Web app for your Mac</p>
+          <h1 className="mb-6 text-[18px] leading-snug font-medium text-neutral-900">Brick</h1>
+          <p className="max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             A calendar for a life with ADHD. Pick three goals, keep a short
             checklist of next steps, and every bit of effort becomes a brick on
             one continuous timeline — from today out to your whole life, so you
@@ -56,50 +53,50 @@ export default function Brick() {
               href={REPO}
               target="_blank"
               rel="noopener noreferrer"
-              className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
+              className="soft-hover soft-key gap-2 text-sm text-neutral-900"
             >
               Get it on GitHub <span aria-hidden>→</span>
             </a>
           </div>
 
-          <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
             Why I made it
           </h3>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             With ADHD, I can be busy all week and still wonder: did I actually
             get anywhere?
           </p>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             To-do lists track tasks. Calendars track time. I wanted something
             that tracks progress — and puts it in the context of a lifetime.
           </p>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             Brick gives you just three goals. Because when everything is a
             priority, nothing is.
           </p>
 
-          <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
             How it works
           </h3>
-          <ul className="my-4 max-w-[46rem] list-outside list-disc space-y-2 pl-5 text-[1.125rem] leading-[1.8]">
+          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-base leading-[1.7] text-neutral-600 marker:text-neutral-300">
             <li className="pl-1">
-              <b className="font-medium">Say it. Brick it.</b> Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.
+              <b className="font-medium text-neutral-900">Say it. Brick it.</b> Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.
             </li>
             <li className="pl-1">
-              <b className="font-medium">Do it. Tick it.</b> Check off a task and watch it become part of your timeline.
+              <b className="font-medium text-neutral-900">Do it. Tick it.</b> Check off a task and watch it become part of your timeline.
             </li>
             <li className="pl-1">
-              <b className="font-medium">Zoom out. Get perspective.</b> From today's little wins to entire chapters of your life. One timeline, every scale.
+              <b className="font-medium text-neutral-900">Zoom out. Get perspective.</b> From today's little wins to entire chapters of your life. One timeline, every scale.
             </li>
             <li className="pl-1">
-              <b className="font-medium">See the bigger picture.</b> Your life in weeks — where you've been, what's ahead, and what you're building along the way.
+              <b className="font-medium text-neutral-900">See the bigger picture.</b> Your life in weeks — where you've been, what's ahead, and what you're building along the way.
             </li>
           </ul>
 
-          <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
             Worth knowing
           </h3>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             Brick runs on your own Mac and keeps everything in a file there,
             with a daily backup — no account, no cloud. To have it understand
             free-form sentences, you add your own Claude API key; without one it
@@ -114,7 +111,7 @@ export default function Brick() {
               href={REPO}
               target="_blank"
               rel="noopener noreferrer"
-              className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
+              className="soft-hover soft-key gap-2 text-sm text-neutral-900"
             >
               <GitHubIcon className="h-4 w-4" />
               View on GitHub
