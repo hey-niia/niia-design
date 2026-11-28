@@ -12,7 +12,7 @@ export function FooterLinks({
 }) {
   return (
     <div
-      className={`flex gap-x-8 gap-y-3 px-4 py-4 font-geist-mono text-[12px] tracking-wide text-gray-500 uppercase ${title ? "flex-col-reverse sm:flex-row sm:items-center sm:justify-between" : "flex-wrap items-center justify-end"}`}
+      className={`flex gap-x-8 gap-y-3 px-4 py-4 font-mono text-[15px] text-gray-400 uppercase ${title ? "flex-col-reverse sm:flex-row sm:items-center sm:justify-between" : "flex-wrap items-center justify-end"}`}
     >
       {title && (
         <h2>
@@ -24,9 +24,8 @@ export function FooterLinks({
           </Link>
         </h2>
       )}
-      <div className="t-footer flex flex-wrap items-center gap-x-[var(--nav-gap)] gap-y-2">
+      <div className="t-footer flex flex-wrap items-center gap-x-6 gap-y-2">
         <a
-          className="soft-hover"
           href="https://www.linkedin.com/in/niia-bieliavtseva/"
           target="_blank"
           rel="noopener noreferrer"
@@ -34,7 +33,6 @@ export function FooterLinks({
           LinkedIn
         </a>
         <a
-          className="soft-hover"
           href="mailto:nia.bieliavtseva@gmail.com"
           target="_blank"
           rel="noopener noreferrer"
@@ -42,14 +40,13 @@ export function FooterLinks({
           Email
         </a>
         <a
-          className="soft-hover"
           href="https://github.com/hey-niia"
           target="_blank"
           rel="noopener noreferrer"
         >
           GitHub
         </a>
-        <a className="soft-hover" href="/Niia-Bieliavtseva-Resume.pdf" target="_blank" rel="noopener noreferrer">
+        <a href="/Niia-Bieliavtseva-Resume.pdf" target="_blank" rel="noopener noreferrer">
           Résumé
         </a>
       </div>
