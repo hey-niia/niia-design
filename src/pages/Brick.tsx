@@ -4,6 +4,7 @@ import Nav from "../components/Nav";
 import Zoomable from "../components/Zoomable";
 
 const REPO = "https://github.com/hey-niia/brick-2";
+const LIVE = "/brick-live/index.html";
 
 export default function Brick() {
   return (
@@ -48,7 +49,16 @@ export default function Brick() {
             ))}
           </div>
 
-          <div className="flex justify-center">
+          <div className="flex flex-wrap justify-center gap-3">
+            {/* The real app, built browser-only: no server, no AI, everything stays in the visitor's browser. */}
+            <a
+              href={LIVE}
+              target="_blank"
+              rel="noopener"
+              className="soft-hover soft-key gap-2 text-sm text-neutral-900"
+            >
+              See live <span aria-hidden>↗</span>
+            </a>
             <a
               href={REPO}
               target="_blank"
@@ -62,10 +72,6 @@ export default function Brick() {
           <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
             Why I made it
           </h3>
-          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
-            With ADHD, I can be busy all week and still wonder: did I actually
-            get anywhere?
-          </p>
           <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             To-do lists track tasks. Calendars track time. I wanted something
             that tracks progress and puts it in the context of a lifetime.
