@@ -112,7 +112,7 @@ export default function PillToggle({
           key={m.label}
           ref={m.ref}
           aria-hidden
-          className="invisible absolute top-0 left-0 font-mono text-[14px] whitespace-nowrap uppercase"
+          className="invisible absolute top-0 left-0 font-mono text-[12px] whitespace-nowrap uppercase"
         >
           {m.label}
         </span>
@@ -124,7 +124,7 @@ export default function PillToggle({
         <span
           key={t.label}
           aria-hidden
-          className={`absolute top-1/2 -translate-y-1/2 ${t.side} ${t.color} font-mono text-[14px] whitespace-nowrap uppercase transition-opacity duration-200`}
+          className={`absolute top-1/2 -translate-y-1/2 ${t.side} ${t.color} font-mono text-[12px] whitespace-nowrap uppercase transition-opacity duration-200`}
           style={{ opacity: t.shown ? 1 : 0 }}
         >
           {t.label}
