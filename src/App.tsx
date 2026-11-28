@@ -28,7 +28,7 @@ function AppContent() {
   const showFooter = pathname !== "/ai-playground" && pathname !== "/focus";
   // Project pages put the footer links above their "More AI experiments" band;
   // About has its own Resume / LinkedIn / Email buttons, so the row would repeat them.
-  const linksInPage = ["/skin", "/taski", "/taski-v1", "/skim", "/about"].includes(pathname);
+  const linksInPage = ["/skin", "/taski", "/taski-v1", "/skim", "/brick", "/about"].includes(pathname);
 
   return (
     <>

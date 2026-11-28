@@ -16,10 +16,8 @@ export default function Brick() {
                     <p className="mb-2 text-sm text-neutral-400">Web app for your Mac</p>
           <h1 className="mb-6 text-[18px] leading-snug font-medium text-neutral-900">Brick</h1>
           <p className="max-w-[40rem] text-base leading-[1.7] text-neutral-600">
-            A calendar for a life with ADHD. Pick three goals, keep a short
-            checklist of next steps, and every bit of effort becomes a brick on
-            one continuous timeline — from today out to your whole life, so you
-            can see where your time actually goes.
+            A calendar for the ADHD brain. Three goals, small steps, one
+            lifelong timeline. See where your time goes and what it adds up to.
           </p>
         </header>
 
