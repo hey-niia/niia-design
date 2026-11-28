@@ -12,7 +12,7 @@ export function FooterLinks({
 }) {
   return (
     <div
-      className={`flex gap-x-8 gap-y-3 px-4 py-4 font-mono text-[15px] text-gray-400 uppercase ${title ? "flex-col-reverse sm:flex-row sm:items-center sm:justify-between" : "flex-wrap items-center justify-end"}`}
+      className={`flex gap-x-8 gap-y-3 px-4 py-4 font-geist-mono text-[12px] text-gray-400 uppercase ${title ? "flex-col-reverse sm:flex-row sm:items-center sm:justify-between" : "flex-wrap items-center justify-end"}`}
     >
       {title && (
         <h2>

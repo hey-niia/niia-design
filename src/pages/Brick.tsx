@@ -33,21 +33,8 @@ export default function Brick() {
             loop
             playsInline
             aria-label="Brick in use: switching through the colour looks, then the calendar, today, a whole life in weeks, the time before you were born, and a new note jotted on the checklist"
-            className="mb-12 block aspect-[1200/760] w-full rounded-xl border border-neutral-200 bg-neutral-100"
+            className="mb-6 block aspect-[1200/760] w-full rounded-xl border border-neutral-200 bg-neutral-100"
           />
-
-          {/* Screenshots: checklist, calendar, life. */}
-          <div className="mb-12 space-y-6">
-            {[
-              ["checklist", "Brick's checklist: a column of next steps per goal, with loose notes on the page"],
-              ["calendar", "Brick's calendar: three goal lanes with done bricks behind today and planned steps ahead"],
-              ["life", "Brick's life view: every week of a life as a square, with past chapters and goals"],
-            ].map(([n, alt]) => (
-              <div key={n} className="overflow-hidden rounded-xl">
-                <Zoomable src={`/experiments/brick-${n}.${n === "calendar" ? "jpg" : "webp"}`} alt={alt} className="w-full" />
-              </div>
-            ))}
-          </div>
 
           <div className="flex flex-wrap justify-center gap-3">
             {/* The real app, built browser-only: no server, no AI, everything stays in the visitor's browser. */}
@@ -68,6 +55,20 @@ export default function Brick() {
               Get it on GitHub <span aria-hidden>→</span>
             </a>
           </div>
+
+          {/* Screenshots: checklist, calendar, life. */}
+          <div className="mt-12 mb-12 space-y-6">
+            {[
+              ["checklist", "Brick's checklist: a column of next steps per goal, with loose notes on the page"],
+              ["calendar", "Brick's calendar: three goal lanes with done bricks behind today and planned steps ahead"],
+              ["life", "Brick's life view: every week of a life as a square, with past chapters and goals"],
+            ].map(([n, alt]) => (
+              <div key={n} className="overflow-hidden rounded-xl">
+                <Zoomable src={`/experiments/brick-${n}.${n === "calendar" ? "jpg" : "webp"}`} alt={alt} className="w-full" />
+              </div>
+            ))}
+          </div>
+
 
           <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
             Why I made it
