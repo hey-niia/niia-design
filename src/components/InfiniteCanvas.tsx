@@ -33,6 +33,8 @@ export type CanvasCard = {
   /** Corner radius of the screenshot's own window, in px at this size. */
   radius: number;
   image: string;
+  /** A short silent loop to play instead of the still (the still is its poster). */
+  video?: string;
   title: string;
   label: string;
   href: string;
@@ -496,13 +498,27 @@ export default function InfiniteCanvas({
             aria-label={`${card.title} — ${card.label}`}
           >
             {/* Just the app window, with a soft shadow; no frame or backdrop. */}
-            <img
-              src={card.image}
-              alt=""
-              draggable={false}
-              className="block h-full w-full object-cover shadow-[0_2px_6px_rgba(60,50,40,0.06),0_18px_44px_rgba(60,50,40,0.14)]"
-              style={{ borderRadius: card.radius * z }}
-            />
+            {card.video ? (
+              <video
+                src={card.video}
+                poster={card.image}
+                autoPlay
+                muted
+                loop
+                playsInline
+                draggable={false}
+                className="block h-full w-full object-cover shadow-[0_2px_6px_rgba(60,50,40,0.06),0_18px_44px_rgba(60,50,40,0.14)]"
+                style={{ borderRadius: card.radius * z }}
+              />
+            ) : (
+              <img
+                src={card.image}
+                alt=""
+                draggable={false}
+                className="block h-full w-full object-cover shadow-[0_2px_6px_rgba(60,50,40,0.06),0_18px_44px_rgba(60,50,40,0.14)]"
+                style={{ borderRadius: card.radius * z }}
+              />
+            )}
             <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[var(--site-accent)] px-3 py-1 text-xs whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100">
               {card.title} · {card.label}
             </span>

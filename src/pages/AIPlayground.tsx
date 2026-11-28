@@ -15,7 +15,7 @@ const LABEL: Record<string, string> = {
 // window's own corner radius. Positions live in data/playgroundLayout.ts.
 const LAYOUT: Record<
   string,
-  { image: string; w: number; h: number; radius: number }
+  { image: string; video?: string; w: number; h: number; radius: number }
 > = {
   Skin: {
     image: "/experiments/skin-cover.webp",
@@ -37,8 +37,9 @@ const LAYOUT: Record<
   },
   Brick: {
     image: "/experiments/canvas/brick.jpg",
+    video: "/experiments/canvas/brick.mp4",
     w: 560,
-    h: 379,
+    h: 355,
     radius: 12,
   },
   Skim: {
