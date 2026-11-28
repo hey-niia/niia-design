@@ -51,7 +51,7 @@
 
   @media (hover: hover) {
     a:hover {
-      color: var(--site-accent);
+      color: var(--ui-ink);
     }
   }
 }
@@ -630,3 +630,93 @@ video::-webkit-media-controls-start-playback-button {
     transform: translate(-50%, -50%);
   }
 }
+
+
+/* ------------------------------------------------------------------------
+   Flat, quiet controls: Brick's Light look, across the site. A white pill
+   with a hairline edge, no raised keycaps; inactive things are just grey
+   text. These come last (and outside @layer) so they win over the keycap
+   styles above, which stay in place for the tweak panel. */
+:root {
+  --ui-ink: #1f1f1f;
+  --ui-muted: #8e8e8e;
+  --ui-line: #e6e6e6;
+  --ui-line-hover: #c2c2c2;
+  --ui-panel: #ffffff;
+  --ui-on: #f1f1f1;
+}
+
+/* Header and footer links: plain text; hovered, or the page you're on, sits in a white pill. */
+:root .soft-hover { --k-radius: 999px; }
+:root .soft-hover::before,
+:root .soft-hover:active::before,
+:root .soft-hover.nav-active::before {
+  background: var(--ui-panel);
+  box-shadow: 0 0 0 1px var(--ui-line);
+  border-radius: 999px;
+}
+:root .nav-active { color: var(--ui-ink); }
+
+/* Stand-alone buttons (Get it on GitHub, Let's talk, Resume…): always the pill. */
+:root .soft-key { border-radius: 999px; color: var(--ui-ink); }
+@media (hover: hover) {
+  :root .soft-key:hover { color: var(--ui-ink); }
+  :root .soft-key:hover::before { box-shadow: 0 0 0 1px var(--ui-line-hover); }
+}
+
+/* Drawing-pad keys and the chat window: the same flat white, pressed = light grey. */
+:root .soft-raised {
+  background: var(--ui-panel);
+  box-shadow: 0 0 0 1px var(--ui-line);
+  color: var(--ui-ink);
+}
+@media (hover: hover) {
+  :root .soft-raised:hover { box-shadow: 0 0 0 1px var(--ui-line-hover); color: var(--ui-ink); }
+}
+:root .soft-raised:active,
+:root .soft-raised[aria-pressed="true"] {
+  background: var(--ui-on);
+  box-shadow: 0 0 0 1px var(--ui-line);
+}
+:root .soft-window {
+  background: var(--ui-panel);
+  box-shadow: 0 0 0 1px var(--ui-line), 0 12px 32px rgba(0, 0, 0, 0.06);
+}
+
+/* Toggles (PillToggle): two words, the chosen one in a white pill. */
+.ui-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--ui-muted);
+  transition: color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.ui-seg.on {
+  background: var(--ui-panel);
+  box-shadow: 0 0 0 1px var(--ui-line);
+  color: var(--ui-ink);
+}
+@media (hover: hover) {
+  button:hover > .ui-seg:not(.on) { color: var(--ui-ink); }
+}
+.dark-matter .ui-seg.on { background: #171717; box-shadow: 0 0 0 1px #272727; color: #ededed; }
+
+/* Links inside running text: dark, with a light underline that darkens on hover. */
+:where(p, li) > a:not([class*="soft"]) {
+  display: inline;
+  color: var(--ui-ink);
+  text-decoration: underline;
+  text-decoration-color: #d4d4d4;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+@media (hover: hover) {
+  :where(p, li) > a:not([class*="soft"]):hover { text-decoration-color: currentColor; }
+}
+
+/* A mouse click shouldn't leave a blue ring; keyboard focus still shows one. */
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) { outline: none; }
