@@ -26,7 +26,7 @@ export default function Brick() {
         </header>
 
         <section className="py-8">
-          {/* A short silent loop: deadlines on, back to today, a whole life, then every look. */}
+          {/* A short silent loop: every look, the calendar, today, a whole life, before you were born, then a new note. */}
           <video
             src="/experiments/brick-demo.mp4"
             poster="/experiments/brick-demo-poster.jpg"
@@ -34,7 +34,7 @@ export default function Brick() {
             muted
             loop
             playsInline
-            aria-label="Brick in use: showing deadlines, jumping to today, zooming out to a whole life, then switching through the colour looks"
+            aria-label="Brick in use: switching through the colour looks, then the calendar, today, a whole life in weeks, the time before you were born, and a new note jotted on the checklist"
             className="mb-12 block aspect-[1200/760] w-full rounded-xl border border-neutral-200 bg-neutral-100"
           />
 

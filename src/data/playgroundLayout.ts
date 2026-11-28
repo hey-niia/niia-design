@@ -7,11 +7,11 @@ type Layout = Record<string, { x: number; y: number }>;
 const playgroundLayout: { desktop: Layout; phone: Layout } = {
   "desktop": {
     "center": { "x": -561, "y": -279 },
-    "Skin": { "x": -43, "y": -153 },
-    "Taski 1.0": { "x": 539, "y": -227 },
-    "Taski": { "x": 20, "y": 250 },
-    "Brick": { "x": -560, "y": 250 },
-    "Skim": { "x": 600, "y": 250 },
+    "Skin": { "x": -20, "y": -175 },
+    "Taski 1.0": { "x": 536, "y": -246 },
+    "Taski": { "x": 120, "y": 278 },
+    "Brick": { "x": -510, "y": 207 },
+    "Skim": { "x": 721, "y": 193 },
   },
   "phone": {
     "center": { "x": 0, "y": 0 },
