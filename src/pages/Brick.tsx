@@ -66,16 +66,16 @@ export default function Brick() {
             Why I made it
           </h3>
           <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
-            With ADHD, effort scatters. A week goes by, a lot happened, and it's
-            hard to say whether any of it moved the things I actually care
-            about. To-do apps show what's left; calendars show what's booked.
-            Neither shows the shape of my effort over months and years — or how
-            much of my life is already behind me and how much is left.
+            With ADHD, I can be busy all week and still wonder: did I actually
+            get anywhere?
           </p>
           <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
-            Brick keeps it to three goals on purpose. Everything you do lands in
-            one of them or in "everything else", so it's always visible which
-            goal is getting your time and which one quietly stalled.
+            To-do lists track tasks. Calendars track time. I wanted something
+            that tracks progress — and puts it in the context of a lifetime.
+          </p>
+          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+            Brick gives you just three goals. Because when everything is a
+            priority, nothing is.
           </p>
 
           <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
@@ -83,26 +83,16 @@ export default function Brick() {
           </h3>
           <ul className="my-4 max-w-[46rem] list-outside list-disc space-y-2 pl-5 text-[1.125rem] leading-[1.8]">
             <li className="pl-1">
-              <b className="font-medium">Say what you did.</b> Type or dictate a
-              sentence — "this morning I applied for a job, and yesterday
-              evening I did 40 minutes of Spanish" — and it becomes bricks at
-              the right time, in the right goal.
+              <b className="font-medium">Say it. Brick it.</b> Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.
             </li>
             <li className="pl-1">
-              <b className="font-medium">Checklist first.</b> Next steps live
-              in a column per goal, with loose thoughts anywhere on the page.
-              Tick one off and it's laid on the calendar.
+              <b className="font-medium">Do it. Tick it.</b> Check off a task and watch it become part of your timeline.
             </li>
             <li className="pl-1">
-              <b className="font-medium">One timeline, every zoom.</b> Pinch
-              from days to weeks, months and years. Planned steps show ahead of
-              today; finished chapters of your life — a degree, a job, a city —
-              show behind it.
+              <b className="font-medium">Zoom out. Get perspective.</b> From today's little wins to entire chapters of your life. One timeline, every scale.
             </li>
             <li className="pl-1">
-              <b className="font-medium">Your life in weeks.</b> Zoom all the
-              way out and every week of your life is a square: lived, ahead, and
-              the ones you spent on each goal.
+              <b className="font-medium">See the bigger picture.</b> Your life in weeks — where you've been, what's ahead, and what you're building along the way.
             </li>
           </ul>
 
