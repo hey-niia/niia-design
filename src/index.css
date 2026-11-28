@@ -19,6 +19,8 @@
   /* Inter everywhere, labels included (the Geist files stay in public/fonts for now) */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* the top menu keeps Geist Mono */
+  --font-geist-mono: "Geist Mono", ui-monospace, monospace;
 }
 
 /* Tailwind puts its own rules in named cascade layers (@layer theme, base,

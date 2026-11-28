@@ -46,7 +46,7 @@ export default function Nav() {
   return (
     <header
       ref={headerRef}
-      className="-mx-4 flex flex-col gap-y-2 bg-[var(--site-bg)] px-4 pt-3 pb-4 font-mono text-[14px] uppercase"
+      className="-mx-4 flex flex-col gap-y-2 bg-[var(--site-bg)] px-4 pt-3 pb-4 font-geist-mono text-[10px] tracking-wider uppercase"
     >
       <div
         ref={measureRef}
@@ -96,7 +96,7 @@ export default function Nav() {
                 aria-pressed={isChatOpen}
                 className={`soft-hover flex cursor-pointer items-center gap-1 hover:text-[var(--site-accent)] ${isChatOpen ? "nav-active" : ""}`}
               >
-                <span aria-hidden className="text-[20px] leading-none">✦</span> Niia AI
+                <span aria-hidden className="text-[13px] leading-none">✦</span> Niia AI
               </button>
             </nav>
 
@@ -153,7 +153,7 @@ export default function Nav() {
             }}
             className="flex cursor-pointer items-center gap-1 text-left hover:text-[var(--site-accent)]"
           >
-            <span aria-hidden className="text-[20px]">✦</span> Niia AI
+            <span aria-hidden className="text-[13px]">✦</span> Niia AI
           </button>
           <div className="border-t border-gray-200" />
           <a href="mailto:nia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">

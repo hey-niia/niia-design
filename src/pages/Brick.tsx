@@ -68,9 +68,7 @@ export default function Brick() {
           </p>
           <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             To-do lists track tasks. Calendars track time. I wanted something
-            that tracks progress — and puts it in the context of a lifetime.
-          </p>
-          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
+            that tracks progress and puts it in the context of a lifetime.
             Brick gives you just three goals. Because when everything is a
             priority, nothing is.
           </p>
@@ -78,18 +76,22 @@ export default function Brick() {
           <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
             How it works
           </h3>
-          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-base leading-[1.7] text-neutral-600 marker:text-neutral-300">
-            <li className="pl-1">
-              <b className="font-medium text-neutral-900">Say it. Brick it.</b> Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.
+          <ul className="my-4 max-w-[40rem] space-y-2 text-base leading-[1.7] text-neutral-600">
+            <li className="flex gap-3">
+              <span aria-hidden className="text-neutral-300">+</span>
+              <span>Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.</span>
             </li>
-            <li className="pl-1">
-              <b className="font-medium text-neutral-900">Do it. Tick it.</b> Check off a task and watch it become part of your timeline.
+            <li className="flex gap-3">
+              <span aria-hidden className="text-neutral-300">+</span>
+              <span>Check off a task and watch it become part of your timeline.</span>
             </li>
-            <li className="pl-1">
-              <b className="font-medium text-neutral-900">Zoom out. Get perspective.</b> From today's little wins to entire chapters of your life. One timeline, every scale.
+            <li className="flex gap-3">
+              <span aria-hidden className="text-neutral-300">+</span>
+              <span>Get perspective: from today's little wins to entire chapters of your life.</span>
             </li>
-            <li className="pl-1">
-              <b className="font-medium text-neutral-900">See the bigger picture.</b> Your life in weeks — where you've been, what's ahead, and what you're building along the way.
+            <li className="flex gap-3">
+              <span aria-hidden className="text-neutral-300">+</span>
+              <span>See the bigger picture: where you've been, what's ahead, and what you're building along the way.</span>
             </li>
           </ul>
 
