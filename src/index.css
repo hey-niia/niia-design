@@ -732,9 +732,13 @@ video::-webkit-media-controls-start-playback-button {
     -1px -1px 6px rgba(255, 255, 255, 0.9);
 }
 .seg > button {
-  padding: 6px 12px;
+  /* Each half is the size of a header key (WORK, ABOUT…), so the raised half
+     lines up with the header's active key. */
+  display: inline-flex;
+  align-items: center;
+  height: calc(1lh + var(--nav-pad-y) * 2);
+  padding: 0 var(--nav-pad-x);
   border-radius: 7px;
-  line-height: 1.2;
   color: var(--color-gray-500);
   transition:
     color 0.15s ease,
