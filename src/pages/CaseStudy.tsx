@@ -1110,7 +1110,9 @@ export default function CaseStudy() {
             )}
           </header>
 
-          <section id="overview" className="scroll-mt-8 border-b border-gray-200 py-8">
+          {/* pb leaves room for a collaborator's name tag (it hangs below the
+              avatars), so it never touches the line or a dark cover below. */}
+          <section id="overview" className="scroll-mt-8 border-b border-gray-200 pt-8 pb-14">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
                 <p className="ds-card-title mb-1">
