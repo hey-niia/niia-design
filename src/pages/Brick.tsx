@@ -13,9 +13,9 @@ export default function Brick() {
 
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
-                    <p className="mb-2 text-sm text-neutral-400">Web app for your Mac</p>
-          <h1 className="mb-2 text-[18px] leading-snug font-medium text-neutral-900">Brick</h1>
-          <p className="max-w-[40rem] text-base leading-[1.7] text-neutral-600">
+                    <p className="mb-2 text-[12px] text-neutral-400">Web app for your Mac</p>
+          <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Brick</h1>
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             A calendar for the ADHD brain. Three goals, small steps, one
             lifelong timeline. See where your time goes and what it adds up to.
           </p>
@@ -68,20 +68,20 @@ export default function Brick() {
           </div>
 
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
             Why I made it
           </h3>
-          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             To-do lists track tasks. Calendars track time. I wanted something
             that tracks progress and puts it in the context of a lifetime.
             Brick gives you just three goals. Because when everything is a
             priority, nothing is.
           </p>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
             How it works
           </h3>
-          <ul className="my-4 max-w-[40rem] space-y-2 text-base leading-[1.7] text-neutral-600">
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] text-neutral-600">
             <li className="flex gap-3">
               <span aria-hidden className="text-neutral-300">+</span>
               <span>Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.</span>
@@ -100,10 +100,10 @@ export default function Brick() {
             </li>
           </ul>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
             Good to know
           </h3>
-          <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             Your Mac, your data. Brick stores everything locally with daily
             backups. No account, no cloud storage. Bring your own Claude API key
             for smarter input, or use the simpler built-in parser. Setup is

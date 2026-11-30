@@ -11,11 +11,11 @@ export default function Skim() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
           {/* Same header as the Work case studies. */}
-          <p className="mb-4 font-mono text-xs tracking-widest text-gray-400 uppercase">
+          <p className="mb-2 text-[12px] text-neutral-400">
             <span className="normal-case">macOS</span> app
           </p>
-          <h1 className="mb-4 text-3xl font-medium lg:text-5xl">Skim</h1>
-          <p className="mt-4 max-w-2xl">
+          <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Skim</h1>
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             A native Mac news reader that reads the article for you — one main
             idea, a few key points, entirely on-device. No account, no cloud
             API, no cost.
@@ -42,10 +42,10 @@ export default function Skim() {
             </a>
           </div>
 
-          <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
             The habit this came from
           </h3>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             I read the same three sites every day — The New York Times,
             Ukrainian Pravda, and Pitchfork — by keeping a row of pinned browser
             tabs open and clicking between them. Most of what's actually{" "}
@@ -55,7 +55,7 @@ export default function Skim() {
             short, deliberate list of the handful of sites I actually read, and
             a way to get to the point of each article without leaving the app.
           </p>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             The idea I kept coming back to was to treat sources the way the Dock
             treats apps — a short row of icons you click between — paired with
             something a browser tab genuinely can't do: read the headline, pull
@@ -65,10 +65,10 @@ export default function Skim() {
             what I read leaving my Mac.
           </p>
 
-          <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
             What I actually did here
           </h3>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             I'm a product designer, not an iOS engineer — I directed this the
             way I'd direct any product, not by writing Swift. Claude Code wrote
             the code; the idea, the interaction model, and every call on whether
@@ -76,7 +76,7 @@ export default function Skim() {
             pushing back until it held up. A few of the calls I made along the
             way:
           </p>
-          <ul className="my-4 max-w-[46rem] list-outside list-disc space-y-2 pl-5 text-[1.125rem] leading-[1.8]">
+          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
             <li className="pl-1">
               The core concept — sources as a dock, articles reduced to a main
               idea plus key points — and the decision to keep it on-device
@@ -109,10 +109,10 @@ export default function Skim() {
             </li>
           </ul>
 
-          <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
             Worth knowing
           </h3>
-          <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             Apple's on-device model has its own safety guardrails and will
             decline to summarize some articles — mostly ones about war or
             violence, which matters given one of my three sources is a Ukrainian

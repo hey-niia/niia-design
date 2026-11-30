@@ -24,8 +24,8 @@ const skins = [
   },
 ];
 
-const paragraph = "my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]";
-const heading = "mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold";
+const paragraph = "my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600";
+const heading = "mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900";
 
 export default function Skin() {
   return (
@@ -35,11 +35,11 @@ export default function Skin() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
           {/* Same header as the Work case studies. */}
-          <p className="mb-4 font-mono text-xs tracking-widest text-gray-400 uppercase">
+          <p className="mb-2 text-[12px] text-neutral-400">
             Chrome extension
           </p>
-          <h1 className="mb-4 text-3xl font-medium lg:text-5xl">Skin</h1>
-          <p className="mt-4 max-w-2xl">
+          <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Skin</h1>
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
             A private skin for your LLM. Think Winamp skins, but for Claude and
             ChatGPT.
           </p>
@@ -77,7 +77,7 @@ export default function Skin() {
           </p>
 
           <h3 className={heading}>What it does</h3>
-          <ul className="my-4 max-w-[46rem] list-outside list-disc space-y-2 pl-5 text-[1.125rem] leading-[1.8]">
+          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
             <li className="pl-1">
               <strong>Folders</strong> — your chats, sorted onto sheets of paper
             </li>
@@ -98,7 +98,7 @@ export default function Skin() {
           </ul>
 
           <h3 className={heading}>Privacy</h3>
-          <ul className="my-4 max-w-[46rem] list-outside list-disc space-y-2 pl-5 text-[1.125rem] leading-[1.8]">
+          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
             <li className="pl-1">
               Reads <strong>only chat links already visible on the page</strong>{" "}
               (the sidebar, the Recents page). It does not call Claude's or
@@ -123,7 +123,7 @@ export default function Skin() {
                 <div className="bg-black">
                   <Zoomable src={s.src} alt={s.alt} className="w-full" />
                 </div>
-                <figcaption className="mt-3 text-sm text-gray-500">
+                <figcaption className="mt-3 text-[12px] text-neutral-400">
                   <span className="font-medium text-gray-900">{s.name}.</span>{" "}
                   {s.caption}
                 </figcaption>
@@ -146,7 +146,7 @@ export default function Skin() {
                 className="w-full"
               />
             </div>
-            <figcaption className="mt-3 text-sm text-gray-500">
+            <figcaption className="mt-3 text-[12px] text-neutral-400">
               <span className="font-medium text-gray-900">Chat.</span> Open a
               folder and the conversation lives on its sheet of paper.
             </figcaption>
