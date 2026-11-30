@@ -74,8 +74,9 @@ export default function Home() {
   const viewSwitch = (
     <div role="group" aria-label="View" className="seg font-geist-mono text-[12px] tracking-wide uppercase">
       {([
-        ["Human", false],
+        // Agent first, Human second; Human is still the default view.
         ["Agent", true],
+        ["Human", false],
       ] as const).map(([label, on]) => (
         <button
           key={label}
