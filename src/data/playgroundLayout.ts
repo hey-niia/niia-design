@@ -6,12 +6,12 @@ type Layout = Record<string, { x: number; y: number }>;
 
 const playgroundLayout: { desktop: Layout; phone: Layout } = {
   "desktop": {
-    "center": { "x": -561, "y": -279 },
-    "Skin": { "x": -20, "y": -175 },
-    "Taski 1.0": { "x": 536, "y": -246 },
-    "Taski": { "x": 120, "y": 278 },
-    "Brick": { "x": -510, "y": 207 },
-    "Skim": { "x": 721, "y": 193 },
+    "center": { "x": -598, "y": -363 },
+    "Skin": { "x": -59, "y": -183 },
+    "Taski 1.0": { "x": 497, "y": -270 },
+    "Taski": { "x": 117, "y": 316 },
+    "Brick": { "x": -494, "y": 196 },
+    "Skim": { "x": 679, "y": 180 },
   },
   "phone": {
     "center": { "x": 0, "y": 0 },
