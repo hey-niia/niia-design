@@ -85,10 +85,11 @@ export default function AIPlayground() {
 
   const stud = (v: number) => Math.round((v - 11) / 22) * 22 + 11;
   const c = pos.center ?? { x: 0, y: 0 };
-  // Desktop: the pink smiley sits where the hint is (under the name); the
-  // hint stays hidden until you click it, and has its own close button.
-  // Phones keep the hint always showing and the smiley where it always was.
-  const smileAt = mode === "desktop" ? { x: stud(c.x), y: stud(c.y) } : undefined;
+  // Desktop: a little pink "?" brick sits where the hint is (under the
+  // name); the hint stays hidden until you click it, and has its own close
+  // button. Phones keep the hint always showing (and the smiley).
+  // The "?" brick lines up with the hint's left edge (and the name above).
+  const smileAt = mode === "desktop" ? { x: stud(c.x - 115), y: stud(c.y - 17) } : undefined;
   const [hint, setHint] = useState(mode !== "desktop");
   const [arrange, setArrange] = useState(false);
 
