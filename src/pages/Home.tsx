@@ -79,9 +79,10 @@ export default function Home() {
       const wide = window.matchMedia("(min-width: 768px)").matches;
       if (!email || !box || !wide || !email.offsetParent) return setToggleLeft(null);
       const right = box.parentElement!.getBoundingClientRect().right;
-      // Both are keycaps with the same padding: box under box puts the
-      // word "Human" right under the word "Email".
-      setToggleLeft(right - email.getBoundingClientRect().left);
+      // The switch's left edge sits under the word "Email" (not its hover
+      // padding).
+      const pad = parseFloat(getComputedStyle(email).paddingLeft) || 0;
+      setToggleLeft(right - email.getBoundingClientRect().left - pad);
     };
     place();
     window.addEventListener("resize", place);
@@ -154,9 +155,9 @@ export default function Home() {
           className="flex shrink-0 justify-start"
           style={toggleLeft ? { width: toggleLeft } : undefined}
         >
-          {/* Two keys instead of a switch: the active one is pressed in (like the
-              current page in the header), the other stands raised. */}
-          <div role="group" aria-label="View" className="flex gap-2 font-geist-mono text-[12px] tracking-wide text-gray-500 uppercase">
+          {/* A squarish segmented switch: one raised key, the active half
+              pressed into it. */}
+          <div role="group" aria-label="View" className="seg font-geist-mono text-[12px] tracking-wide uppercase">
             {([
               ["Human", false],
               ["Agent", true],
@@ -166,7 +167,7 @@ export default function Home() {
                 type="button"
                 aria-pressed={agent === on}
                 onClick={() => setAgent(on)}
-                className={`soft-hover cursor-pointer uppercase ${agent === on ? "nav-active" : "soft-key"}`}
+                className="uppercase"
               >
                 {label}
               </button>

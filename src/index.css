@@ -716,3 +716,41 @@ video::-webkit-media-controls-start-playback-button {
     font-weight: 400;
   }
 }
+
+/* Segmented switch (Home: Human / Agent). One raised, squarish key with two
+   halves; the active half is pressed into it. Same light and shade as the
+   keycaps, just rounded-rectangle instead of a pill. */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffffff, #f6f6f6);
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    1px 2px 4px rgba(0, 0, 0, 0.07),
+    2px 3px 10px rgba(0, 0, 0, 0.05),
+    -3px -3px 8px rgba(255, 255, 255, 0.9);
+}
+.seg > button {
+  padding: 6px 12px;
+  border-radius: 7px;
+  line-height: 1.2;
+  color: var(--color-gray-500);
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.18s ease;
+  cursor: pointer;
+}
+.seg > button:hover {
+  color: #111;
+}
+.seg > button[aria-pressed="true"] {
+  color: var(--site-accent);
+  background: #f1f1f1;
+  box-shadow:
+    inset 1px 1px 3px rgba(0, 0, 0, 0.12),
+    inset 2px 2px 6px rgba(0, 0, 0, 0.06),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.9);
+}
