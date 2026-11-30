@@ -14,7 +14,7 @@ export default function Brick() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
                     <p className="mb-2 text-sm text-neutral-400">Web app for your Mac</p>
-          <h1 className="mb-6 text-[18px] leading-snug font-medium text-neutral-900">Brick</h1>
+          <h1 className="mb-2 text-[18px] leading-snug font-medium text-neutral-900">Brick</h1>
           <p className="max-w-[40rem] text-base leading-[1.7] text-neutral-600">
             A calendar for the ADHD brain. Three goals, small steps, one
             lifelong timeline. See where your time goes and what it adds up to.
@@ -101,14 +101,13 @@ export default function Brick() {
           </ul>
 
           <h3 className="mt-14 mb-3 max-w-[40rem] text-base font-medium text-neutral-900">
-            Worth knowing
+            Good to know
           </h3>
           <p className="my-4 max-w-[40rem] text-base leading-[1.7] text-neutral-600">
-            Brick runs on your own Mac and keeps everything in a file there,
-            with a daily backup — no account, no cloud. To have it understand
-            free-form sentences, you add your own Claude API key; without one it
-            still works, with a simpler built-in parser for times and goals.
-            The README on GitHub walks through setup step by step.
+            Your Mac, your data. Brick stores everything locally with daily
+            backups. No account, no cloud storage. Bring your own Claude API key
+            for smarter input, or use the simpler built-in parser. Setup is
+            covered in the GitHub README.
           </p>
         </section>
 

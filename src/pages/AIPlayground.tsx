@@ -156,15 +156,15 @@ export default function AIPlayground() {
             // A pressed-in, flat panel in the studded surface's colour, so the
             // text sits in a smooth recess instead of on the bumps.
             <div
-              className="flex w-[min(84vw,340px)] flex-col items-center justify-center gap-4 rounded-[28px] px-7 py-7 text-center"
+              className="flex w-[min(84vw,340px)] flex-col items-center justify-center gap-2 rounded-[28px] px-7 py-7 text-center"
               style={{
                 backgroundColor: "#e2ddd8",
                 boxShadow:
                   "inset 7px 7px 14px rgba(125,108,92,0.28), inset -7px -7px 14px rgba(255,255,255,0.85), inset 0 0 0 1px rgba(125,108,92,0.06)",
               }}
             >
-              <h1 className="t-intro text-2xl md:text-3xl">AI Playground</h1>
-              <p className="t-page-intro text-sm">
+              <h1 className="text-[18px] leading-snug font-medium text-neutral-900">AI Playground</h1>
+              <p className="text-base leading-[1.7] text-neutral-600">
                 I've always been a builder, but I needed other people to help me
                 out. AI finally empowered me to build products for myself and my
                 friends, exactly the way I imagine them. Drag around (or pinch
