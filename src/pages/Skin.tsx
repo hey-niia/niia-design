@@ -40,7 +40,7 @@ export default function Skin() {
             <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
               AI Skins
             </h1>
-            <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]">
               A Chrome extension for customizing the look and feel of Claude
               and ChatGPT.
             </p>
