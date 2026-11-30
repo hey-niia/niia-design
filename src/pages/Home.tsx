@@ -5,7 +5,6 @@ import WorkGridCard from "../components/WorkGridCard";
 import { projects } from "../data/projects";
 import { splitIntoColumns } from "../lib/columns";
 import { useNiiaChat } from "../context/useNiiaChat";
-import PillToggle from "../components/PillToggle";
 import AgentProfile from "../components/AgentProfile";
 
 // The order projects appear in on the home page. Separate from the data's order,
@@ -80,9 +79,9 @@ export default function Home() {
       const wide = window.matchMedia("(min-width: 768px)").matches;
       if (!email || !box || !wide || !email.offsetParent) return setToggleLeft(null);
       const right = box.parentElement!.getBoundingClientRect().right;
-      // line up with the word itself, not its hover padding
-      const pad = parseFloat(getComputedStyle(email).paddingLeft) || 0;
-      setToggleLeft(right - email.getBoundingClientRect().left - pad);
+      // Both are keycaps with the same padding: box under box puts the
+      // word "Human" right under the word "Email".
+      setToggleLeft(right - email.getBoundingClientRect().left);
     };
     place();
     window.addEventListener("resize", place);
@@ -155,7 +154,24 @@ export default function Home() {
           className="flex shrink-0 justify-start"
           style={toggleLeft ? { width: toggleLeft } : undefined}
         >
-          <PillToggle checked={agent} onChange={setAgent} onLabel="Agent" offLabel="Human" />
+          {/* Two keys instead of a switch: the active one is pressed in (like the
+              current page in the header), the other stands raised. */}
+          <div role="group" aria-label="View" className="flex gap-2 font-geist-mono text-[12px] tracking-wide text-gray-500 uppercase">
+            {([
+              ["Human", false],
+              ["Agent", true],
+            ] as const).map(([label, on]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={agent === on}
+                onClick={() => setAgent(on)}
+                className={`soft-hover cursor-pointer uppercase ${agent === on ? "nav-active" : "soft-key"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
