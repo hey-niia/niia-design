@@ -24,8 +24,8 @@ const skins = [
   },
 ];
 
-const paragraph = "my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600";
-const heading = "mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900";
+const paragraph = "my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]";
+const heading = "mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900";
 
 export default function Skin() {
   return (
@@ -39,7 +39,7 @@ export default function Skin() {
             Chrome extension
           </p>
           <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Skin</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             A private skin for your LLM. Think Winamp skins, but for Claude and
             ChatGPT.
           </p>
@@ -72,43 +72,43 @@ export default function Skin() {
             paper you style yourself: color, image, label, or no label at all.
           </p>
           <p className={paragraph}>
-            <strong>Browser-only:</strong> no servers, no accounts, no API
+            Browser-only: no servers, no accounts, no API
             calls.
           </p>
 
           <h3 className={heading}>What it does</h3>
-          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
-            <li className="pl-1">
-              <strong>Folders</strong> — your chats, sorted onto sheets of paper
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            <li>
+              Folders — your chats, sorted onto sheets of paper
             </li>
-            <li className="pl-1">
-              <strong>Auto-sort</strong> — by words, learns from your moves
+            <li>
+              Auto-sort — by words, learns from your moves
             </li>
-            <li className="pl-1">
-              <strong>Private</strong> — hide names, blur titles, seal in
+            <li>
+              Private — hide names, blur titles, seal in
               envelopes
             </li>
-            <li className="pl-1">
-              <strong>Chat</strong> — write, attach photos, read and reply on
+            <li>
+              Chat — write, attach photos, read and reply on
               paper
             </li>
-            <li className="pl-1">
-              <strong>Switch</strong> — chat ⇄ Claude Code, one small skin tab
+            <li>
+              Switch — chat ⇄ Claude Code, one small skin tab
             </li>
           </ul>
 
           <h3 className={heading}>Privacy</h3>
-          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
-            <li className="pl-1">
-              Reads <strong>only chat links already visible on the page</strong>{" "}
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            <li>
+              Reads only chat links already visible on the page{" "}
               (the sidebar, the Recents page). It does not call Claude's or
-              ChatGPT's API, and it makes <strong>no network requests</strong>{" "}
+              ChatGPT's API, and it makes no network requests{" "}
               of its own.
             </li>
-            <li className="pl-1">
+            <li>
               Stores chat titles, links and settings only in this browser.
             </li>
-            <li className="pl-1">Runs only on claude.ai and chatgpt.com.</li>
+            <li>Runs only on claude.ai and chatgpt.com.</li>
           </ul>
 
           <h3 className={heading}>Skins</h3>

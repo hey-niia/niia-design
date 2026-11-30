@@ -17,7 +17,7 @@ export default function Taski() {
             <span className="normal-case">macOS</span> app
           </p>
           <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Taski</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             A native Mac to-do app for routines that reset instead of nagging
             you. Group tasks into named routines that check off and start fresh
             each day, let anything recur on its own schedule, and keep one-off
@@ -46,10 +46,10 @@ export default function Taski() {
             </a>
           </div>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             The story
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             Ever notice how an unstructured day quietly turns into working until
             midnight? Not from a lack of trying — just because nothing external
             gave the day a shape. That's the wall I kept watching family and
@@ -59,15 +59,15 @@ export default function Taski() {
             problem is structure, not motivation — so instead of guessing at
             what would, I dove into the actual research on ADHD and attention.
           </p>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             The clearest finding wasn't really about color — it's that red's
             alarm association is a <em>learned convention</em>, exactly the
             emotional register this app opts out of, which is the actual case
             for building real theming instead of settling on one "correct"
             palette.
           </p>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
-            The product idea that came out of that: <strong>routines</strong>,
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            The product idea that came out of that: routines,
             not tasks with due dates, are the right unit for structure. A
             "Morning" routine that resets every day gives the start of the day a
             shape without anyone deciding anything; a one-off task like "renew
@@ -76,44 +76,44 @@ export default function Taski() {
             doesn't fit.
           </p>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             What I actually did here
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             I design software for a living but had never shipped a native Mac
             app myself, and a Tauri + Rust + Swift stack was new ground. I
             directed Claude Code through the whole build — architecture, every
             UI decision, and the research — rather than writing the Rust or
             Swift myself. A few of the calls along the way:
           </p>
-          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
-            <li className="pl-1">
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            <li>
               Choosing routines-with-recurrence over due-dates-with-tags as the
               core model, and deciding a one-off task shouldn't be forced into a
               routine to be useful.
             </li>
-            <li className="pl-1">
+            <li>
               Reading the actual literature on color and attention before
               deciding on the palette and motion rules, instead of assuming
               "calming" meant a specific color — and writing down where the
               evidence was strong versus thin.
             </li>
-            <li className="pl-1">
+            <li>
               Rejecting an early redesign pass that quietly turned "overdue" red
               and asking for it back out — the app's whole premise is that
               overdue shouldn't look like an alarm.
             </li>
-            <li className="pl-1">
+            <li>
               Catching repeated pixel-level misalignments between the routine
               header icon, the task checkbox, and the composer row that I kept
               sending back until they were actually identical, not just close.
             </li>
-            <li className="pl-1">
+            <li>
               Asking for the routine icon field to become a real searchable
               emoji picker, like the native macOS picker or Slack's, instead of
               a text field you type or paste an emoji into.
             </li>
-            <li className="pl-1">
+            <li>
               Directing the on-device icon-suggestion feature: a new routine's
               icon is suggested automatically by Apple's on-device Foundation
               Models framework, editable by hand at any time — no cloud call, no
@@ -121,30 +121,30 @@ export default function Taski() {
             </li>
           </ul>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             What it does
           </h3>
-          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
-            <li className="pl-1">
-              <strong>Routines</strong> — named, reorderable groups of tasks,
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            <li>
+              Routines — named, reorderable groups of tasks,
               each with its own icon, suggested on-device when you create it.
             </li>
-            <li className="pl-1">
-              <strong>Recurrence</strong> — daily, weekly on specific days, or a
+            <li>
+              Recurrence — daily, weekly on specific days, or a
               custom interval; anything can recur, not just routine tasks.
             </li>
-            <li className="pl-1">
-              <strong>Drag-and-drop reordering</strong> — within a routine or
+            <li>
+              Drag-and-drop reordering — within a routine or
               between routines, via a hover-revealed handle that stays out of
               the way otherwise.
             </li>
-            <li className="pl-1">
-              <strong>Calendar</strong> — an Upcoming list grouped by day, or a
+            <li>
+              Calendar — an Upcoming list grouped by day, or a
               Month grid with a day-detail panel, both backed by the same
               completion history.
             </li>
-            <li className="pl-1">
-              <strong>Four themes</strong> — Paper, Clay, Sky, and Dusk (a dark
+            <li>
+              Four themes — Paper, Clay, Sky, and Dusk (a dark
               mode), covering the light-sensitivity gap the research turned up.
             </li>
           </ul>
@@ -173,15 +173,15 @@ export default function Taski() {
             </div>
           </div>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             Worth knowing
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             Taski is unsigned but runs natively on both Apple Silicon and Intel
             Macs. No account, no server, no analytics — every task, routine, and
             completion lives in a local SQLite database on your Mac.
           </p>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             This is the second version. The{" "}
             <Link to="/taski-v1" className="underline">
               <WiggleText>first version</WiggleText>

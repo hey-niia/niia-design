@@ -15,7 +15,7 @@ export default function Skim() {
             <span className="normal-case">macOS</span> app
           </p>
           <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Skim</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             A native Mac news reader that reads the article for you — one main
             idea, a few key points, entirely on-device. No account, no cloud
             API, no cost.
@@ -42,10 +42,10 @@ export default function Skim() {
             </a>
           </div>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             The habit this came from
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             I read the same three sites every day — The New York Times,
             Ukrainian Pravda, and Pitchfork — by keeping a row of pinned browser
             tabs open and clicking between them. Most of what's actually{" "}
@@ -55,7 +55,7 @@ export default function Skim() {
             short, deliberate list of the handful of sites I actually read, and
             a way to get to the point of each article without leaving the app.
           </p>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             The idea I kept coming back to was to treat sources the way the Dock
             treats apps — a short row of icons you click between — paired with
             something a browser tab genuinely can't do: read the headline, pull
@@ -65,10 +65,10 @@ export default function Skim() {
             what I read leaving my Mac.
           </p>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             What I actually did here
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             I'm a product designer, not an iOS engineer — I directed this the
             way I'd direct any product, not by writing Swift. Claude Code wrote
             the code; the idea, the interaction model, and every call on whether
@@ -76,43 +76,43 @@ export default function Skim() {
             pushing back until it held up. A few of the calls I made along the
             way:
           </p>
-          <ul className="my-4 max-w-[40rem] list-outside list-disc space-y-2 pl-5 text-[14px] leading-[1.7] text-neutral-600">
-            <li className="pl-1">
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+            <li>
               The core concept — sources as a dock, articles reduced to a main
               idea plus key points — and the decision to keep it on-device
               instead of reaching for a cloud LLM API.
             </li>
-            <li className="pl-1">
+            <li>
               Catching that a "62 best albums of the year" article came back as
               a generic blurb instead of the actual albums, and pushing for a
               rewrite until list-style articles surfaced the real named items.
             </li>
-            <li className="pl-1">
+            <li>
               Asking for a compact/comfortable density toggle once the
               image-heavy list started crowding out the article — the article is
               the point, the list shouldn't fight it for space (I asked for a
               60:40 split in its favor).
             </li>
-            <li className="pl-1">
+            <li>
               Flagging that a failed summary should say so in the list, so I'm
               not clicking the same dead article twice.
             </li>
-            <li className="pl-1">
+            <li>
               Asking for background pre-summarization so headlines are already
               digested by the time I open the app, and a 15-minute auto-refresh
               so I don't have to think about it.
             </li>
-            <li className="pl-1">
+            <li>
               Rejecting a first-pass icon, a misaligned reading column, and a
               title that wasn't centered against its cover image — and sending
               each back until it actually looked considered.
             </li>
           </ul>
 
-          <h3 className="mt-14 mb-3 max-w-[40rem] text-[14px] font-medium text-neutral-900">
+          <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             Worth knowing
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] text-neutral-600">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
             Apple's on-device model has its own safety guardrails and will
             decline to summarize some articles — mostly ones about war or
             violence, which matters given one of my three sources is a Ukrainian
