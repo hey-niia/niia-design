@@ -45,7 +45,7 @@ export default function Skin() {
               and ChatGPT.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+          <div className="flex w-full flex-wrap justify-center gap-3">
             <a
               href="https://github.com/hey-niia/skin-extension/releases/latest"
               target="_blank"
