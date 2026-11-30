@@ -5,10 +5,18 @@ import { useAutoplayInView } from "../lib/useAutoplayInView";
 import FlowAnimation from "./FlowAnimation";
 import KanbanDragCover from "./KanbanDragCover";
 
+// The flat colour along the bottom edge of a cover, so a stretched card can
+// grow downward in the same colour (the top of the card doesn't change).
+const COVER_EDGE: Record<string, string> = {
+  "other-projects": "#d9d9d9",
+  hirement: "#b8b4c3",
+};
+
 export default function WorkGridCard({
   project,
   titleClassName,
   uniform = false,
+  fill = false,
 }: {
   project: Project;
   /** Override the title's text size — e.g. a smaller size for a denser grid. */
@@ -16,6 +24,10 @@ export default function WorkGridCard({
   /** Every card's cover in the same 4:3 box, so cards in a row line up (the
    * "More case studies" grid). Covers fill it; the phone shrinks to fit. */
   uniform?: boolean;
+  /** Grow to the height of its column (the last card in a home column), so
+   * both columns end on the same line. The cover keeps its top and extends
+   * downward in its own edge colour. */
+  fill?: boolean;
 }) {
   const { slug, name, lastUpdated, screenshots, coverVideo, coverAnimation } = project;
   const cover = screenshots[0];
@@ -26,15 +38,18 @@ export default function WorkGridCard({
   const videoRef = useAutoplayInView<HTMLVideoElement>();
 
   return (
-    <Link to={`/work/${slug}`} className="block">
+    <Link to={`/work/${slug}`} className={fill ? "flex h-full flex-col" : "block"}>
       <div
-        className={
+        style={
+          fill && COVER_EDGE[slug] ? { backgroundColor: COVER_EDGE[slug] } : undefined
+        }
+        className={`${
           uniform
             ? `relative aspect-[4/3] overflow-hidden ${slug === "ios-app" ? "flex justify-center bg-[#36383b] py-8" : ""}`
             : slug === "ios-app"
               ? "flex justify-center bg-[#36383b] p-10"
-              : undefined
-        }
+              : ""
+        } ${fill ? "flex-1" : ""}`}
       >
         {coverAnimation === "connectiq-kanban" ? (
           <KanbanDragCover label={cover.alt} />

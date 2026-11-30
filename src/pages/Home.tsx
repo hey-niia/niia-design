@@ -164,11 +164,14 @@ export default function Home() {
             {column.map((project, row) => (
               <div
                 key={project.slug}
+                // The last card in each column stretches (side by side only),
+                // so both columns end on the same line.
+                className={row === column.length - 1 ? "sm:flex-1" : undefined}
                 // Phones read across the rows; the first row is flipped so Giant
                 // Pumpkin (right column) comes before the app (left column).
                 style={{ order: row === 0 ? 1 - i : row * 2 + i }}
               >
-                <WorkGridCard project={project} />
+                <WorkGridCard project={project} fill={row === column.length - 1} />
               </div>
             ))}
           </div>
