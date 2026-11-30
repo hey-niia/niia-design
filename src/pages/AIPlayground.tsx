@@ -165,10 +165,6 @@ export default function AIPlayground() {
             >
               <h1 className="text-[16px] leading-snug font-medium text-neutral-900">AI Playground</h1>
               <p className="text-[14px] leading-[1.6] text-neutral-600">
-                I've always been a builder. AI finally gave me the freedom to
-                bring my ideas to life, exactly as I imagine them.
-              </p>
-              <p className="text-[14px] leading-[1.6] text-neutral-600">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
               </p>
