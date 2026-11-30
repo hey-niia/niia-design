@@ -129,9 +129,10 @@ export default function AIPlayground() {
           // Desktop: the title block sits close to the screen's edges, the same
           // gap on the left and on top (its panel is 10px inside its 360px box).
           margin={mode === "desktop" ? { x: 15, y: 15 } : undefined}
-          centerW={360}
-          // the panel (about 100px tall: one short paragraph) plus its 10px inset
-          centerH={120}
+          centerW={340}
+          // the panel (about 77px tall: one short paragraph, tight padding)
+          // plus its 10px inset
+          centerH={97}
           centerX={pos.center?.x ?? 0}
           centerY={pos.center?.y ?? 0}
           arrange={arrange}
@@ -157,7 +158,7 @@ export default function AIPlayground() {
             // A pressed-in, flat panel in the studded surface's colour, so the
             // text sits in a smooth recess instead of on the bumps.
             <div
-              className="flex w-[min(84vw,340px)] flex-col items-center justify-center gap-2 rounded-[28px] px-7 py-7 text-center"
+              className="flex w-[min(84vw,320px)] flex-col items-center justify-center gap-2 rounded-[24px] px-5 py-4 text-center"
               style={{
                 backgroundColor: "#e2ddd8",
                 boxShadow:
