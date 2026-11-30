@@ -37,14 +37,12 @@ export default function Skin() {
             the right, and the pictures straight after. */}
         <header className="flex flex-col gap-4 pb-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-2 text-[12px] text-neutral-400">
-              Chrome extension
-            </p>
             <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
-              A personalized skin for your Claude or ChatGPT.
+              AI Skins
             </h1>
             <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
-              Think Winamp skins, reimagined for AI.
+              A Chrome extension for customizing the look and feel of Claude
+              and ChatGPT.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
