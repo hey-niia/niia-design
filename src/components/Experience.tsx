@@ -53,11 +53,11 @@ export function ExperienceTimeline() {
             key={item.company}
             className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-x-4 @lg:grid-cols-[7.5rem_6.5rem_minmax(0,1fr)]"
           >
-            <p className="font-mono text-[15px] leading-6 tracking-wide text-neutral-400 uppercase">{item.period}</p>
-            <p className="text-[15px] leading-6 text-neutral-800">
+            <p className="ds-card-year leading-6 uppercase">{item.period}</p>
+            <p className="ds-card-title leading-6">
               <Company item={item} />
             </p>
-            <p className="col-start-2 text-[15px] leading-6 text-neutral-400 @lg:col-start-3">{item.role}</p>
+            <p className="ds-card-text col-start-2 leading-6 @lg:col-start-3">{item.role}</p>
 
             {/* Height animates from 0 via a one-row grid, so the text can wrap to any length.
                 It spans the whole section, out past the button's gutter. */}
@@ -67,7 +67,7 @@ export function ExperienceTimeline() {
               }`}
               aria-hidden={!open}
             >
-              <p className="overflow-hidden text-[15px] leading-6 text-neutral-500">
+              <p className="ds-card-text overflow-hidden leading-6">
                 <span className="block pt-1.5 pb-1">{item.description}</span>
               </p>
             </div>
