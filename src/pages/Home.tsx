@@ -97,6 +97,9 @@ export default function Home() {
       <Nav aside={viewSwitch} />
 
       <section id="about" className={agent ? "" : "pt-2 pb-12 md:pb-16"}>
+        {/* Phones: the switch above the intro, once the header has folded
+            into the menu. */}
+        <div className="seg-under mb-6">{viewSwitch}</div>
         {agent ? (
           <span />
         ) : (
@@ -136,7 +139,6 @@ export default function Home() {
             </div>
           </div>
         )}
-        <div className="seg-under mt-6">{viewSwitch}</div>
       </section>
 
       {agent ? (
