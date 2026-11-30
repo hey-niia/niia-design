@@ -123,10 +123,6 @@ export default function Skin() {
                 <div className="bg-black">
                   <Zoomable src={s.src} alt={s.alt} className="w-full" />
                 </div>
-                <figcaption className="mt-3 text-[12px] text-neutral-400">
-                  <span className="font-medium text-gray-900">{s.name}.</span>{" "}
-                  {s.caption}
-                </figcaption>
               </figure>
             ))}
           </div>
@@ -146,10 +142,6 @@ export default function Skin() {
                 className="w-full"
               />
             </div>
-            <figcaption className="mt-3 text-[12px] text-neutral-400">
-              <span className="font-medium text-gray-900">Chat.</span> Open a
-              folder and the conversation lives on its sheet of paper.
-            </figcaption>
           </figure>
         </section>
 
