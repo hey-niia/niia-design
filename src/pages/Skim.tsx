@@ -15,7 +15,7 @@ export default function Skim() {
             <span className="normal-case">macOS</span> app
           </p>
           <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Skim</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <p className="max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]">
             A native Mac news reader that reads the article for you — one main
             idea, a few key points, entirely on-device. No account, no cloud
             API, no cost.
@@ -45,7 +45,7 @@ export default function Skim() {
           <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             The habit this came from
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]">
             I read the same three sites every day — The New York Times,
             Ukrainian Pravda, and Pitchfork — by keeping a row of pinned browser
             tabs open and clicking between them. Most of what's actually{" "}
@@ -55,7 +55,7 @@ export default function Skim() {
             short, deliberate list of the handful of sites I actually read, and
             a way to get to the point of each article without leaving the app.
           </p>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]">
             The idea I kept coming back to was to treat sources the way the Dock
             treats apps — a short row of icons you click between — paired with
             something a browser tab genuinely can't do: read the headline, pull
@@ -68,7 +68,7 @@ export default function Skim() {
           <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             What I actually did here
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]">
             I'm a product designer, not an iOS engineer — I directed this the
             way I'd direct any product, not by writing Swift. Claude Code wrote
             the code; the idea, the interaction model, and every call on whether
@@ -76,7 +76,7 @@ export default function Skim() {
             pushing back until it held up. A few of the calls I made along the
             way:
           </p>
-          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#77766f]">
             <li>
               The core concept — sources as a dock, articles reduced to a main
               idea plus key points — and the decision to keep it on-device
@@ -112,7 +112,7 @@ export default function Skim() {
           <h3 className="mt-14 mb-3 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
             Worth knowing
           </h3>
-          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <p className="my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]">
             Apple's on-device model has its own safety guardrails and will
             decline to summarize some articles — mostly ones about war or
             violence, which matters given one of my three sources is a Ukrainian

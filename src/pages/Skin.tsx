@@ -24,7 +24,7 @@ const skins = [
   },
 ];
 
-const paragraph = "my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#3f3f3f]";
+const paragraph = "my-4 max-w-[40rem] text-[14px] leading-[1.7] font-normal text-[#77766f]";
 const heading = "mt-12 mb-3 first:mt-0 max-w-[40rem] text-[13px] font-semibold text-neutral-900";
 
 export default function Skin() {
@@ -88,7 +88,7 @@ export default function Skin() {
           </p>
 
           <h3 className={heading}>What it does</h3>
-          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#77766f]">
             <li>Folders — your chats, sorted onto sheets of paper</li>
             <li>Auto-sort — by words, learns from your moves</li>
             <li>Private — hide names, blur titles, seal in envelopes</li>
@@ -97,7 +97,7 @@ export default function Skin() {
           </ul>
 
           <h3 className={heading}>Privacy</h3>
-          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#3f3f3f]">
+          <ul className="my-4 max-w-[40rem] space-y-2 text-[14px] leading-[1.7] font-normal text-[#77766f]">
             <li>
               Reads only chat links already visible on the page (the sidebar,
               the Recents page). It does not call Claude's or ChatGPT's API, and
