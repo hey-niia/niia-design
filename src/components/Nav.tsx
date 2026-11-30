@@ -6,7 +6,8 @@ import { useNiiaChat } from "../context/useNiiaChat";
 const LINKEDIN_URL = "https://www.linkedin.com/in/niia-bieliavtseva/";
 
 /** `aside` takes the place of Email / LinkedIn on the right (the home page
- * puts its Human / Agent switch there). The menu keeps both links. */
+ * puts its Human / Agent switch there). The menu keeps both links. When the
+ * header collapses into the menu, `aside` is not shown here. */
 export default function Nav({ aside }: { aside?: ReactNode } = {}) {
   const { pathname } = useLocation();
   const { openWelcome, close, isOpen: isChatOpen } = useNiiaChat();
@@ -48,6 +49,9 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
   return (
     <header
       ref={headerRef}
+      // Lets a page show its own copy of `aside` elsewhere when the header
+      // has collapsed into the menu (see Home).
+      data-inline={fitsInline ? "true" : "false"}
       className="-mx-4 flex flex-col gap-y-2 bg-[var(--site-bg)] px-4 pt-3 pb-4 font-geist-mono text-[12px] tracking-wide uppercase"
     >
       <div
@@ -115,7 +119,6 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
           </>
         ) : (
           <div className="flex items-center gap-4">
-          {aside}
           <button
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}

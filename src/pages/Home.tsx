@@ -69,30 +69,32 @@ export default function Home() {
     };
   }, [location.state]);
 
+  // A pressed-in well with the chosen half raised in it. In the header on
+  // wide screens; under the intro once the header folds into the menu.
+  const viewSwitch = (
+    <div role="group" aria-label="View" className="seg font-geist-mono text-[12px] tracking-wide uppercase">
+      {([
+        ["Human", false],
+        ["Agent", true],
+      ] as const).map(([label, on]) => (
+        <button
+          key={label}
+          type="button"
+          aria-pressed={agent === on}
+          onClick={() => setAgent(on)}
+          className="uppercase"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <main className="pb-12">
       {/* The Human / Agent switch takes Email and LinkedIn's place in the
           header: a pressed-in well with the chosen half raised in it. */}
-      <Nav
-        aside={
-          <div role="group" aria-label="View" className="seg font-geist-mono text-[12px] tracking-wide uppercase">
-            {([
-              ["Human", false],
-              ["Agent", true],
-            ] as const).map(([label, on]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={agent === on}
-                onClick={() => setAgent(on)}
-                className="uppercase"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        }
-      />
+      <Nav aside={viewSwitch} />
 
       <section id="about" className={agent ? "" : "pt-2 pb-12 md:pb-16"}>
         {agent ? (
@@ -134,6 +136,7 @@ export default function Home() {
             </div>
           </div>
         )}
+        <div className="seg-under mt-6">{viewSwitch}</div>
       </section>
 
       {agent ? (

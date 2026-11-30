@@ -756,3 +756,9 @@ video::-webkit-media-controls-start-playback-button {
     0 1px 2px rgba(0, 0, 0, 0.1),
     1px 2px 5px rgba(0, 0, 0, 0.07);
 }
+
+/* Home's second copy of the switch, under the intro: only while the header
+   is folded into the menu (Nav sets data-inline). */
+header[data-inline="true"] ~ #about .seg-under {
+  display: none;
+}
