@@ -693,11 +693,11 @@ video::-webkit-media-controls-start-playback-button {
   .ds-card-title {
     font-size: 13px;
     line-height: 1.5;
-    font-weight: 400;
+    font-weight: 500;
     color: #171714;
   }
   .ds-card-text {
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.45;
     font-weight: 400;
     color: #77766f;
