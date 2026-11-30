@@ -33,9 +33,9 @@ export default function Skin() {
       <Nav />
 
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
-        {/* Like a docs page: title and one line on the left, the actions on
-            the right, and the pictures straight after. */}
-        <header className="flex flex-col items-start gap-4 pb-5">
+        {/* Like a docs page: title and one line, the first picture straight
+            after, the download button under it, then the rest. */}
+        <header className="pb-5">
           <div>
             <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
               AI Skins
@@ -44,16 +44,6 @@ export default function Skin() {
               A Chrome extension for customizing the look and feel of Claude
               and ChatGPT.
             </p>
-          </div>
-          <div className="flex w-full flex-wrap justify-center gap-3">
-            <a
-              href="https://github.com/hey-niia/skin-extension/releases/latest"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
-            >
-              Download extension <span aria-hidden>→</span>
-            </a>
           </div>
         </header>
 
@@ -69,9 +59,25 @@ export default function Skin() {
               src: "/experiments/skin-chat.webp",
               alt: "An open Skin conversation on a blue sheet of paper, filed under board / design / reading, with Claude's answer and image results",
             },
-          ].map((s) => (
-            <div key={s.src} className="bg-black">
-              <Zoomable src={s.src} alt={s.alt} className="w-full" />
+          ].map((s, i) => (
+            <div key={s.src}>
+              <div className="bg-black">
+                <Zoomable src={s.src} alt={s.alt} className="w-full" />
+              </div>
+              {i === 0 && (
+                <div className="mt-6">
+                  <div className="flex w-full flex-wrap justify-center gap-3">
+                    <a
+                      href="https://github.com/hey-niia/skin-extension/releases/latest"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
+                    >
+                      Download extension <span aria-hidden>→</span>
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </section>
