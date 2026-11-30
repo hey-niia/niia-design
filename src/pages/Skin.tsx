@@ -35,7 +35,7 @@ export default function Skin() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         {/* Like a docs page: title and one line on the left, the actions on
             the right, and the pictures straight after. */}
-        <header className="flex flex-col gap-4 pb-5 md:flex-row md:items-end md:justify-between">
+        <header className="flex flex-col items-start gap-4 pb-5">
           <div>
             <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
               AI Skins
