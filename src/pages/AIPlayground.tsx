@@ -130,8 +130,8 @@ export default function AIPlayground() {
           // gap on the left and on top (its panel is 10px inside its 360px box).
           margin={mode === "desktop" ? { x: 15, y: 15 } : undefined}
           centerW={360}
-          // the panel (about 130px tall now) plus its 10px inset
-          centerH={150}
+          // the panel (about 100px tall: one short paragraph) plus its 10px inset
+          centerH={120}
           centerX={pos.center?.x ?? 0}
           centerY={pos.center?.y ?? 0}
           arrange={arrange}
@@ -164,7 +164,8 @@ export default function AIPlayground() {
                   "inset 7px 7px 14px rgba(125,108,92,0.28), inset -7px -7px 14px rgba(255,255,255,0.85), inset 0 0 0 1px rgba(125,108,92,0.06)",
               }}
             >
-              <h1 className="text-[16px] leading-snug font-medium text-neutral-900">AI Playground</h1>
+              {/* No visible title, just the line; the h1 stays for screen readers. */}
+              <h1 className="sr-only">AI Playground</h1>
               <p className="text-[14px] leading-[1.6] text-neutral-600">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
