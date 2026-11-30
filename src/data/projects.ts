@@ -224,6 +224,8 @@ export interface Project {
   name: string;
   title: string;
   summary: string;
+  /** One line under the home card's name; the summary's first sentence if unset. */
+  cardLine?: string;
   client: string;
   /** Show only `name` in the small line above the case study title, without "· client". */
   hideClientInHeader?: boolean;

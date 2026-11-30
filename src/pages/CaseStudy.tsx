@@ -61,7 +61,7 @@ const TOOL_ICONS: Record<string, string> = {
 
 function ToolList({ tools }: { tools: string[] }) {
   return (
-    <p className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+    <p className="ds-card-text flex flex-wrap items-center gap-x-6 gap-y-2">
       {tools.map((tool) => (
         <span key={tool} className="inline-flex items-center gap-2">
           {TOOL_ICONS[tool] && (
@@ -90,28 +90,61 @@ function CreditAvatars({ credits }: { credits: Credit[] }) {
     return () => window.removeEventListener("pointerdown", onPointerDown);
   }, [activeIndex]);
 
+  // Hover lift, after transitions.dev's avatar group: the avatar under the
+  // pointer rises and grows a little, its neighbours rise less the further
+  // away they are, and on leaving they all drop back with a small bounce.
+  const [hover, setHover] = useState<{ index: number | null; phase: "in" | "out" }>({
+    index: null,
+    phase: "out",
+  });
+  const LIFT = -4; // px, the hovered avatar
+  const FALLOFF = 0.45; // each step away keeps this share of the lift
+  const SCALE = 1.05;
+  const EASE_IN = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const EASE_OUT = "cubic-bezier(0.34, 3.85, 0.64, 1)";
+
   return (
-    <div ref={containerRef} className="mt-2 flex -space-x-2">
-      {credits.map((credit, i) => (
-        <div key={i} className="group relative">
-          <button
-            type="button"
-            onClick={() => setActiveIndex(activeIndex === i ? null : i)}
-            className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-xs font-medium text-white ${
-              credit.highlight ? "bg-[var(--site-accent)]" : "bg-black"
-            }`}
+    <div
+      ref={containerRef}
+      className="mt-2 flex -space-x-2"
+      onMouseLeave={() => setHover({ index: null, phase: "out" })}
+    >
+      {credits.map((credit, i) => {
+        const d = hover.index === null ? null : Math.abs(i - hover.index);
+        const shift = d === null ? 0 : LIFT * Math.pow(FALLOFF, d);
+        const scale = d === 0 ? SCALE : 1;
+        return (
+          <div
+            key={i}
+            className="group relative motion-reduce:!transform-none"
+            onMouseEnter={() => setHover({ index: i, phase: "in" })}
+            style={{
+              transform: `translateY(${shift.toFixed(3)}px) scale(${scale})`,
+              transition: "transform 320ms",
+              transitionTimingFunction: hover.phase === "in" ? EASE_IN : EASE_OUT,
+              willChange: "transform",
+              zIndex: d === 0 ? 1 : undefined,
+            }}
           >
-            {credit.initials}
-          </button>
-          <span
-            className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white transition-opacity group-hover:opacity-100 ${
-              activeIndex === i ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            {credit.label}
-          </span>
-        </div>
-      ))}
+            <button
+              type="button"
+              onClick={() => setActiveIndex(activeIndex === i ? null : i)}
+              className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-xs font-medium text-white ${
+                credit.highlight ? "bg-[var(--site-accent)]" : "bg-black"
+              }`}
+            >
+              {credit.initials}
+            </button>
+            <span
+              className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white transition-opacity group-hover:opacity-100 ${
+                activeIndex === i ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              {credit.label}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1080,30 +1113,30 @@ export default function CaseStudy() {
           <section id="overview" className="scroll-mt-8 border-b border-gray-200 py-8">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
-                <p className="mb-1 font-mono text-xs tracking-widest text-gray-400 uppercase">
+                <p className="ds-card-title mb-1">
                   Role
                 </p>
-                <p className="text-sm">{project.role}</p>
+                <p className="ds-card-text">{project.role}</p>
               </div>
               {project.team && (
                 <div>
-                  <p className="mb-1 font-mono text-xs tracking-widest text-gray-400 uppercase">
+                  <p className="ds-card-title mb-1">
                     Team
                   </p>
-                  <p className="text-sm">{project.team}</p>
+                  <p className="ds-card-text">{project.team}</p>
                   {project.credits && project.credits.length > 0 && (
                     <CreditAvatars credits={project.credits} />
                   )}
                 </div>
               )}
               <div>
-                <p className="mb-1 font-mono text-xs tracking-widest text-gray-400 uppercase">
+                <p className="ds-card-title mb-1">
                   Timeline
                 </p>
-                <p className="text-sm">{project.duration}</p>
+                <p className="ds-card-text">{project.duration}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-xs tracking-widest text-gray-400 uppercase">
+                <p className="ds-card-title mb-1">
                   Tools
                 </p>
                 <ToolList tools={project.tools} />

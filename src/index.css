@@ -689,6 +689,26 @@ video::-webkit-media-controls-start-playback-button {
     list-style: none;
     padding: 0;
   }
+  /* A caption under a picture, after amberlle.com: name, then one line. */
+  .ds-card-title {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 560;
+    letter-spacing: -0.4px;
+    color: #171714;
+  }
+  .ds-card-text {
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 400;
+    color: #77766f;
+  }
+  .ds-card-year {
+    font-family: var(--font-geist-mono);
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: #77766f;
+  }
   /* No bold highlights inside running text. */
   .ds-body strong,
   .ds-list strong,

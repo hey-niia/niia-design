@@ -5,21 +5,6 @@ import { useAutoplayInView } from "../lib/useAutoplayInView";
 import FlowAnimation from "./FlowAnimation";
 import KanbanDragCover from "./KanbanDragCover";
 
-// The meta line is all-caps (via the parent's `uppercase` class) except "iOS",
-// which keeps its brand casing — wrap it in `normal-case` so it survives the
-// transform instead of becoming "IOS".
-function renderMetaPart(part: string) {
-  const iosIndex = part.toLowerCase().indexOf("ios");
-  if (iosIndex === -1) return part;
-  return (
-    <>
-      {part.slice(0, iosIndex)}
-      <span className="normal-case">iOS</span>
-      {part.slice(iosIndex + 3)}
-    </>
-  );
-}
-
 export default function WorkGridCard({
   project,
   titleClassName,
@@ -32,16 +17,13 @@ export default function WorkGridCard({
    * "More case studies" grid). Covers fill it; the phone shrinks to fit. */
   uniform?: boolean;
 }) {
-  const { slug, name, category, client, lastUpdated, screenshots, coverVideo, coverAnimation } = project;
+  const { slug, name, lastUpdated, screenshots, coverVideo, coverAnimation } = project;
   const cover = screenshots[0];
+  // The year: a card's own override (its meta line's last part) wins.
+  const year = project.cardMeta?.split("·").pop()?.trim() || lastUpdated;
+  const cardLine =
+    project.cardLine ?? project.summary.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? project.summary;
   const videoRef = useAutoplayInView<HTMLVideoElement>();
-  // Some projects reuse the category as a stand-in `client` (e.g. Hirement, which
-  // has no nameable client) — drop it from the meta line when it just repeats.
-  const metaParts = project.cardMeta
-    ? [project.cardMeta]
-    : [category, client, lastUpdated].filter(
-        (part, i, parts) => i === 0 || part.toLowerCase() !== parts[i - 1].toLowerCase(),
-      );
 
   return (
     <Link to={`/work/${slug}`} className="block">
@@ -93,16 +75,14 @@ export default function WorkGridCard({
           />
         )}
       </div>
-      <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-        <p className={`t-card-title ${titleClassName ?? "lg:text-[18px]"}`}>{name}</p>
-        <p className="t-card-meta shrink-0 font-mono text-xs tracking-widest text-neutral-400 uppercase">
-          {metaParts.map((part, i) => (
-            <span key={i}>
-              {i > 0 && " · "}
-              {renderMetaPart(part)}
-            </span>
-          ))}
-        </p>
+      {/* Caption after amberlle.com: the name and the year on one line, then
+          one plain line about the project. No tags. */}
+      <div className="mt-2.5">
+        <div className="flex items-baseline justify-between gap-4">
+          <p className={`t-card-title ds-card-title ${titleClassName ?? ""}`}>{name}</p>
+          <p className="t-card-meta ds-card-year shrink-0">{year}</p>
+        </div>
+        {cardLine && <p className="ds-card-text mt-1">{cardLine}</p>}
       </div>
     </Link>
   );

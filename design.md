@@ -16,11 +16,23 @@ Classes live in `src/index.css` (`@layer components`, so a utility can still nud
 | Paragraph | `ds-body` | same as the intro, 8px above and below |
 | List | `ds-list` | same as a paragraph; no bullets, no indent, lines close together |
 
+Captions (after amberlle.com): the home cards and the case-study Role / Team / Timeline / Tools row.
+
+| Role | Class | Spec |
+|---|---|---|
+| Caption title (card name, "Role") | `ds-card-title` | Inter 16px, weight 560, tracking −0.4px, `#171714` |
+| Caption text (card line, role value) | `ds-card-text` | Inter 14px, line-height 1.45, `#77766f`, 4px under the title |
+| Year on a card, right-aligned | `ds-card-year` | Geist Mono 14px, `#77766f` |
+
+Home cards: picture, 10px, name and year on one line, then one line about the project (`cardLine`, else the summary's first sentence). No category or client, no coloured tags.
+
+Collaborator avatars (case-study Team) lift on hover like transitions.dev's avatar group: the hovered one rises 4px and scales to 1.05, neighbours rise 0.45× less per step away, 320ms; ease-out `cubic-bezier(0.22,1,0.36,1)` in, a small bounce `cubic-bezier(0.34,3.85,0.64,1)` back.
+
 Rules:
 - **Inter for all reading text. Nothing above 16px.** A heading is set apart by weight and colour, not size.
 - **No bold inside running text** and **no bullets**. Lists are plain lines (`Folders — your chats, sorted…`).
 - **Body text is `#77766f`**; only titles and headings are near-black (neutral-900).
-- **Geist Mono 12px, uppercase, wide tracking** stays for small labels only: the nav, the footer links, the Human/Agent toggle, card meta, case-study numbers (`01/`) and the Role/Team/Timeline/Tools labels. Never for sentences.
+- **Geist Mono 12px, uppercase, wide tracking** stays for small labels only: the nav, the footer links, the Human/Agent toggle and case-study numbers (`01/`). Never for sentences.
 - Reading column: `max-w-[40rem]`; pictures run the full `max-w-4xl` width.
 - The Home intro stays Inter 16px (it is the site's hero line, set separately).
 
