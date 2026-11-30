@@ -121,14 +121,16 @@ export default function AIPlayground() {
         <InfiniteCanvas
           cards={cards}
           smileAt={smileAt}
-          // Desktop opens on the top-left corner, a little zoomed out, so the
-          // title and Skin show whole with the rest peeking in.
-          start={
-            mode === "desktop" ? { corner: "top-left", zoom: 0.9 } : undefined
+start={
+            // The exact view picked by hand (Nov 30): the title block 18px
+            // from the left edge, Brick about 43px under the header.
+            mode === "desktop"
+              ? { at: { x: -962, y: -470 }, zoom: 0.9 }
+              : undefined
           }
           // Desktop: the title block sits close to the screen's edges, the same
           // gap on the left and on top (its panel is 10px inside its 360px box).
-          margin={mode === "desktop" ? { x: 15, y: 30 } : undefined}
+          margin={mode === "desktop" ? { x: 15, y: 48 } : undefined}
           centerW={360}
           // the panel (about 100px tall: one short paragraph) plus its 10px inset
           centerH={120}

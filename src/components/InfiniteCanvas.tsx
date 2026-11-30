@@ -56,7 +56,11 @@ type Props = {
    * title, or "center". */
   /** Where the view starts: centred on the title block (default), or at the
    * canvas's top-left corner, at the given zoom. */
-  start?: { corner: "top-left"; zoom: number };
+  start?:
+    | { corner: "top-left"; zoom: number }
+    /** This world point sits at the canvas's top-left corner (an exact,
+     * hand-picked opening view). */
+    | { at: { x: number; y: number }; zoom: number };
   /** Room kept between the blocks and the screen edge at the canvas's edges,
    * in world px (default 60 on both axes). */
   margin?: { x: number; y: number };
@@ -242,13 +246,19 @@ export default function InfiniteCanvas({
       setView(v);
       camRef.current = clamp(
         start && !touched.current
-          ? { x: 1e6, y: 1e6, z: start.zoom }
+          ? "at" in start
+            ? {
+                x: -start.at.x * start.zoom - v.w / 2,
+                y: -start.at.y * start.zoom - v.h / 2,
+                z: start.zoom,
+              }
+            : { x: 1e6, y: 1e6, z: start.zoom }
           : camRef.current,
       );
       // Opening view: nudge (by under one stud) so the plate starts on a
       // whole row and column at the top and left edges, instead of a sliver
       // of cut-off studs under the header.
-      if (start && !touched.current) {
+      if (start && !touched.current && !("at" in start)) {
         const c = camRef.current;
         const tile = STUD_PITCH * c.z;
         const mod = (n: number) => ((n % tile) + tile) % tile;
@@ -430,6 +440,18 @@ export default function InfiniteCanvas({
   const z = cam.z;
   const originX = view.w / 2 + cam.x;
   const originY = view.h / 2 + cam.y;
+  // With an exact `start.at`, the plate (studs and the smiley on them) is
+  // shifted by a constant, so it starts on whole studs at the top and left
+  // edges of that opening view while the cards stay exactly where placed.
+  const plate =
+    start && "at" in start
+      ? {
+          x: -(((-start.at.x % STUD_PITCH) + STUD_PITCH) % STUD_PITCH),
+          y: -(((-start.at.y % STUD_PITCH) + STUD_PITCH) % STUD_PITCH),
+        }
+      : { x: 0, y: 0 };
+  const plateX = originX + plate.x * z;
+  const plateY = originY + plate.y * z;
 
   return (
     <div
@@ -454,7 +476,7 @@ export default function InfiniteCanvas({
         backgroundColor: STUD_BG,
         backgroundImage: STUD_TILE,
         backgroundSize: `${STUD_PITCH * z}px ${STUD_PITCH * z}px`,
-        backgroundPosition: `${originX}px ${originY}px`,
+        backgroundPosition: `${plateX}px ${plateY}px`,
       }}
     >
       <div
@@ -481,8 +503,8 @@ export default function InfiniteCanvas({
             aria-hidden
             className="pointer-events-none absolute"
             style={{
-              left: originX + (SMILE_AT.x + cx * STUD_PITCH) * z - size / 2,
-              top: originY + (SMILE_AT.y + cy * STUD_PITCH) * z - size / 2,
+              left: plateX + (SMILE_AT.x + cx * STUD_PITCH) * z - size / 2,
+              top: plateY + (SMILE_AT.y + cy * STUD_PITCH) * z - size / 2,
               width: size,
               height: size,
               backgroundImage: PINK_BRICK,
