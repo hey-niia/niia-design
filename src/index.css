@@ -706,7 +706,7 @@ video::-webkit-media-controls-start-playback-button {
     font-family: var(--font-geist-mono);
     font-size: 12px;
     letter-spacing: 0.02em;
-    color: #77766f;
+    color: #b4b9c2; /* the header's "Product Designer + Engineer" grey */
   }
   /* No bold highlights inside running text. */
   .ds-body strong,
