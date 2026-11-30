@@ -24,8 +24,8 @@ const skins = [
   },
 ];
 
-const paragraph = "my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]";
-const heading = "mt-8 mb-1 first:mt-0 max-w-[40rem] text-[13px] font-semibold text-neutral-900";
+const paragraph = "ds-body";
+const heading = "ds-h first:mt-0";
 
 export default function Skin() {
   return (
@@ -37,13 +37,13 @@ export default function Skin() {
             after, the download button under it, then the rest. */}
         <header className="pb-10">
           <div>
-            <p className="mb-2 text-[12px] text-neutral-400">
+            <p className="ds-eyebrow">
               Chrome extension
             </p>
-            <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
+            <h1 className="ds-title">
               AI Skins
             </h1>
-            <p className="max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+            <p className="ds-lead">
               A Chrome extension for customizing the look and feel of Claude
               and ChatGPT.
             </p>
@@ -99,7 +99,7 @@ export default function Skin() {
           </p>
 
           <h3 className={heading}>What it does</h3>
-          <ul className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <ul className="ds-list">
             <li>Folders — your chats, sorted onto sheets of paper</li>
             <li>Auto-sort — by words, learns from your moves</li>
             <li>Private — hide names, blur titles, seal in envelopes</li>
@@ -108,7 +108,7 @@ export default function Skin() {
           </ul>
 
           <h3 className={heading}>Privacy</h3>
-          <ul className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <ul className="ds-list">
             <li>
               Reads only chat links already visible on the page (the sidebar,
               the Recents page). It does not call Claude's or ChatGPT's API, and

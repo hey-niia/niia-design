@@ -11,11 +11,11 @@ export default function Skim() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
           {/* Same header as the Work case studies. */}
-          <p className="mb-2 text-[12px] text-neutral-400">
+          <p className="ds-eyebrow">
             <span className="normal-case">macOS</span> app
           </p>
-          <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Skim</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <h1 className="ds-title">Skim</h1>
+          <p className="ds-lead">
             A native Mac news reader that reads the article for you — one main
             idea, a few key points, entirely on-device. No account, no cloud
             API, no cost.
@@ -42,10 +42,10 @@ export default function Skim() {
             </a>
           </div>
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             The habit this came from
           </h3>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             I read the same three sites every day — The New York Times,
             Ukrainian Pravda, and Pitchfork — by keeping a row of pinned browser
             tabs open and clicking between them. Most of what's actually{" "}
@@ -55,7 +55,7 @@ export default function Skim() {
             short, deliberate list of the handful of sites I actually read, and
             a way to get to the point of each article without leaving the app.
           </p>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             The idea I kept coming back to was to treat sources the way the Dock
             treats apps — a short row of icons you click between — paired with
             something a browser tab genuinely can't do: read the headline, pull
@@ -65,10 +65,10 @@ export default function Skim() {
             what I read leaving my Mac.
           </p>
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             What I actually did here
           </h3>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             I'm a product designer, not an iOS engineer — I directed this the
             way I'd direct any product, not by writing Swift. Claude Code wrote
             the code; the idea, the interaction model, and every call on whether
@@ -76,7 +76,7 @@ export default function Skim() {
             pushing back until it held up. A few of the calls I made along the
             way:
           </p>
-          <ul className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <ul className="ds-list">
             <li>
               The core concept — sources as a dock, articles reduced to a main
               idea plus key points — and the decision to keep it on-device
@@ -109,10 +109,10 @@ export default function Skim() {
             </li>
           </ul>
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             Worth knowing
           </h3>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             Apple's on-device model has its own safety guardrails and will
             decline to summarize some articles — mostly ones about war or
             violence, which matters given one of my three sources is a Ukrainian

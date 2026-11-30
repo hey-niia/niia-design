@@ -630,3 +630,69 @@ video::-webkit-media-controls-start-playback-button {
     transform: translate(-50%, -50%);
   }
 }
+
+/* ── Type system (design.md, v8) ──────────────────────────────────────────
+   One quiet scale for every project page, AI or case study. Inter for all
+   reading text; nothing above 16px; weight, not size, makes a heading.
+   In @layer components so a utility (a margin, a width) can still adjust one. */
+@layer components {
+  /* Small grey line above the title: "Web app for your Mac". */
+  .ds-eyebrow {
+    margin-bottom: 0.5rem;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-neutral-400);
+  }
+  /* The page title. */
+  .ds-title {
+    margin-bottom: 0.5rem;
+    font-size: 16px;
+    line-height: 1.375;
+    font-weight: 500;
+    color: var(--color-neutral-900);
+  }
+  /* A big section of a case study ("Problem", "Solution"). */
+  .ds-section {
+    margin-top: 3rem;
+    margin-bottom: 0.5rem;
+    font-size: 16px;
+    line-height: 1.375;
+    font-weight: 500;
+    color: var(--color-neutral-900);
+  }
+  /* A heading inside the text ("The idea", "How it works"). */
+  .ds-h {
+    max-width: 40rem;
+    margin-top: 2rem;
+    margin-bottom: 0.25rem;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--color-neutral-900);
+  }
+  /* Intro, paragraphs, list lines: one voice. */
+  .ds-lead,
+  .ds-body,
+  .ds-list {
+    max-width: 40rem;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 400;
+    color: #77766f;
+  }
+  .ds-body,
+  .ds-list {
+    margin-block: 0.5rem;
+  }
+  /* Lists read as plain lines: no bullets, no indent. */
+  .ds-list {
+    list-style: none;
+    padding: 0;
+  }
+  /* No bold highlights inside running text. */
+  .ds-body strong,
+  .ds-list strong,
+  .ds-lead strong {
+    font-weight: 400;
+  }
+}

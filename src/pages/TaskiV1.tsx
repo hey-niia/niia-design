@@ -12,11 +12,11 @@ export default function TaskiV1() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
           {/* Same header as the Work case studies. */}
-          <p className="mb-2 text-[12px] text-neutral-400">
+          <p className="ds-eyebrow">
             Web app
           </p>
-          <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Taski 1.0</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <h1 className="ds-title">Taski 1.0</h1>
+          <p className="ds-lead">
             Just a simple checklist for you. No distractions, no pressure. Open
             it in a new tab whenever you need it, add your tasks, and check them
             off at your own pace.
@@ -34,10 +34,10 @@ export default function TaskiV1() {
         <section className="py-8">
           <TaskiChecklist />
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             Why it became something else
           </h3>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             This version proved the idea — routines instead of due dates — but
             it lived in a browser tab, which meant it was only ever as close as
             the tab I happened to have open. The{" "}

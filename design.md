@@ -1,4 +1,39 @@
-# Design System — niia.design (v7)
+# Design System — niia.design (v8)
+
+## v8 — one quiet type scale (current)
+
+Built from the Brick and AI Skins pages (Nov 2026), then applied to every project page: Brick, AI Skins, Taski, Taski 1.0, Skim, the Work case studies (`CaseStudy.tsx`) and About. Reference for the feel: Jakub Antalik's site, and transitions.dev's detail pages for the header-then-picture layout. **v8 supersedes the type sizes in v7 and earlier** (`text-3xl`/`5xl` titles, 18px/1.8 body, 22px semibold headings, bullet lists, mono uppercase eyebrows).
+
+Classes live in `src/index.css` (`@layer components`, so a utility can still nudge a margin). Use them; don't restate the sizes inline.
+
+| Role | Class | Spec |
+|---|---|---|
+| Eyebrow above the title ("Web app for your Mac") | `ds-eyebrow` | Inter 12px, neutral-400, 8px below |
+| Page title | `ds-title` | Inter 16px, medium (500), neutral-900 |
+| Case-study section ("Problem") | `ds-section` | Inter 16px, medium, neutral-900, 48px above |
+| Heading inside the text ("The idea") | `ds-h` | Inter 13px, semibold (600), neutral-900, 32px above, 4px below |
+| Intro under the title | `ds-lead` | Inter 14px, regular, line-height 1.5, `#77766f` |
+| Paragraph | `ds-body` | same as the intro, 8px above and below |
+| List | `ds-list` | same as a paragraph; no bullets, no indent, lines close together |
+
+Rules:
+- **Inter for all reading text. Nothing above 16px.** A heading is set apart by weight and colour, not size.
+- **No bold inside running text** and **no bullets**. Lists are plain lines (`Folders — your chats, sorted…`).
+- **Body text is `#77766f`**; only titles and headings are near-black (neutral-900).
+- **Geist Mono 12px, uppercase, wide tracking** stays for small labels only: the nav, the footer links, the Human/Agent toggle, card meta, case-study numbers (`01/`) and the Role/Team/Timeline/Tools labels. Never for sentences.
+- Reading column: `max-w-[40rem]`; pictures run the full `max-w-4xl` width.
+- The Home intro stays Inter 16px (it is the site's hero line, set separately).
+
+Spacing on project pages:
+- Title block → first picture: 40px.
+- Picture → buttons under it → next picture: 56px on both sides. The keycap buttons carry a soft white glow (about 50px up and left); 56px keeps it off the pictures.
+- Buttons (See live, Get it on GitHub, Download extension…) appear after the first picture and again at the end of the page.
+
+Buttons keep the keycap look (`soft-hover soft-key`). Don't restyle them as part of a type change.
+
+---
+
+# (Earlier) Design System — niia.design (v7)
 
 **v7 supersedes several of v6's specifics below** (Experience layout, Selected Work layout, hover treatment, typeface) while keeping v6's overall header/About shape and brutalist spirit. Read "v7" first — it's the current, live-in-code spec. Treat v6 as the record of how we got here (stefanietam.com reference, the border-bottom hover idea, the Inter typeface call) rather than the current truth; v3–v5 remain historical below that.
 

@@ -19,32 +19,32 @@ export default function About() {
               <ExperienceTimeline />
               {/* The story sits under the timeline, as wide as it, beside the photo. */}
               <div className="mt-8 md:mt-12">
-                <p className="t-about mb-4 text-sm">
+                <p className="t-about ds-body my-0 mb-4">
                   {
                     "I believe good design should be delightful, and a good solution should be beautiful. That's what makes people fall in love with a product and keep coming back to it."
                   }
                 </p>
-                <p className="t-about mb-4 text-sm">
+                <p className="t-about ds-body my-0 mb-4">
                   {
                     "I've always had a founder's mindset. Years ago, I had an idea for what I thought would be the perfect healthy snack. So I built a company around it, from the product itself to the packaging, branding, and distribution. I sold the company in 2022."
                   }
                 </p>
-                <p className="t-about mb-4 text-sm">
+                <p className="t-about ds-body my-0 mb-4">
                   {
                     "That experience shaped how I approach design today. I think about the whole product, not just how it looks, but how it works, why people need it, and whether it makes sense as a business."
                   }
                 </p>
-                <p className="t-about mb-4 text-sm">
+                <p className="t-about ds-body my-0 mb-4">
                   {
                     "These days, I design digital products and use AI to build working prototypes. I work with tools like Claude, Xcode, and SwiftUI to explore ideas, write code, test interactions, and turn designs into functional experiences. It lets me move from an idea to something people can actually try without waiting for a full development cycle."
                   }
                 </p>
-                <p className="t-about mb-4 text-sm">
+                <p className="t-about ds-body my-0 mb-4">
                   {
                     "I care a lot about the details, the little interactions, the moments of surprise, and making something complex feel effortless. AI helps me build faster, but deciding what to build and how it should feel is still my favorite part."
                   }
                 </p>
-                <p className="t-about relative z-[1] mb-6 text-sm">
+                <p className="t-about ds-body relative z-[1] my-0 mb-6">
                   {
                     "I'm looking for my next role, ideally working on AI-driven products that help shape a better future for people. Feel free to reach out!"
                   }

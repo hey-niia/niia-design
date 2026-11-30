@@ -12,9 +12,9 @@ export default function Brick() {
 
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         <header className="pb-8">
-                    <p className="mb-2 text-[12px] text-neutral-400">Web app for your Mac</p>
-          <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">Brick</h1>
-          <p className="max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+                    <p className="ds-eyebrow">Web app for your Mac</p>
+          <h1 className="ds-title">Brick</h1>
+          <p className="ds-lead">
             A calendar for the ADHD brain. Three goals, small steps, one
             lifelong timeline. See where your time goes and what it adds up to.
           </p>
@@ -67,20 +67,20 @@ export default function Brick() {
           </div>
 
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             Why I made it
           </h3>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             To-do lists track tasks. Calendars track time. I wanted something
             that tracks progress and puts it in the context of a lifetime.
             Brick gives you just three goals. Because when everything is a
             priority, nothing is.
           </p>
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             How it works
           </h3>
-          <ul className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <ul className="ds-list">
             <li>
               <span>Tell Brick what you did. AI turns your messy thoughts into neatly placed bricks.</span>
             </li>
@@ -95,10 +95,10 @@ export default function Brick() {
             </li>
           </ul>
 
-          <h3 className="mt-8 mb-1 max-w-[40rem] text-[13px] font-semibold text-neutral-900">
+          <h3 className="ds-h">
             Good to know
           </h3>
-          <p className="my-2 max-w-[40rem] text-[14px] leading-[1.5] font-normal text-[#77766f]">
+          <p className="ds-body">
             Your Mac, your data. Brick stores everything locally with daily
             backups. No account, no cloud storage. Bring your own Claude API key
             for smarter input, or use the simpler built-in parser. Setup is

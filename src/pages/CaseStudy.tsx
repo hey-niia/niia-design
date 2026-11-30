@@ -488,21 +488,21 @@ function Block({
   switch (block.type) {
     case "paragraph":
       return (
-        <p className="my-4 max-w-[46rem] text-[1.125rem] leading-[1.8]">{withCode(block.text)}</p>
+        <p className="ds-body">{withCode(block.text)}</p>
       );
     case "heading":
       return block.mono ? (
-        <h3 className="mt-12 mb-3 font-mono text-sm tracking-widest text-[var(--site-accent)] uppercase">
+        <h3 className="mt-8 mb-1 font-mono text-[12px] tracking-widest text-[var(--site-accent)] uppercase">
           {block.text}
         </h3>
       ) : (
-        <h3 className="mt-12 mb-3 max-w-[46rem] text-[1.375rem] font-semibold">{block.text}</h3>
+        <h3 className="ds-h">{block.text}</h3>
       );
     case "section":
       return (
-        <h2 id={block.id} className="mt-16 mb-4 scroll-mt-8 text-3xl font-medium">
+        <h2 id={block.id} className="ds-section scroll-mt-8">
           {sectionNumber !== undefined && (
-            <span className="mb-3 block font-mono text-xs tracking-widest text-[var(--site-accent)]">
+            <span className="mb-1 block font-mono text-[12px] tracking-widest text-[var(--site-accent)]">
               {String(sectionNumber).padStart(2, "0")}/
             </span>
           )}
@@ -511,11 +511,10 @@ function Block({
       );
     case "list":
       return (
-        // list-outside so wrapped lines align with the first line's text
-        // instead of sliding back under the bullet.
-        <ul className="my-4 max-w-[46rem] list-outside list-disc space-y-2 pl-5 text-[1.125rem] leading-[1.8]">
+        // Plain lines, no bullets (the type system's list).
+        <ul className="ds-list">
           {block.items.map((item, i) => (
-            <li key={i} className="pl-1">
+            <li key={i}>
               {withCode(item)}
             </li>
           ))}
@@ -542,7 +541,7 @@ function Block({
               <p className="w-12 shrink-0 font-mono text-4xl leading-none text-neutral-200">
                 {String(i + 1).padStart(2, "0")}
               </p>
-              <p className="pt-1 text-[1.125rem] leading-[1.8]">{item}</p>
+              <p className="ds-body my-0 pt-1">{item}</p>
             </div>
           ))}
         </div>
@@ -551,9 +550,9 @@ function Block({
       return <FeatureColumns items={block.items} />;
     case "quote":
       return (
-        <blockquote className="my-6 max-w-[46rem] border-l-2 pl-4 italic">
-          <p className="text-[1.125rem] leading-[1.8]">“{block.text}”</p>
-          <footer className="mt-2 text-sm not-italic">— {block.attribution}</footer>
+        <blockquote className="my-6 max-w-[40rem] border-l-2 pl-4 italic">
+          <p className="ds-body my-0">“{block.text}”</p>
+          <footer className="mt-2 text-[12px] text-neutral-400 not-italic">— {block.attribution}</footer>
         </blockquote>
       );
     case "data-table":
@@ -1050,7 +1049,7 @@ export default function CaseStudy() {
           )}
 
           <header className="border-b border-gray-200 pb-8">
-            <p className="mb-4 font-mono text-xs tracking-widest text-gray-400 uppercase">
+            <p className="ds-eyebrow">
               {project.eyebrow
                 ? // The line is all caps, except "iOS", which keeps its brand casing.
                   project.eyebrow.split("iOS").map((part, i) => (
@@ -1063,8 +1062,8 @@ export default function CaseStudy() {
                   ? project.name
                   : `${project.name} · ${project.client}`}
             </p>
-            <h1 className="mb-4 text-3xl font-medium lg:text-5xl">{project.title}</h1>
-            {project.summary && <p className="mt-4 max-w-2xl">{project.summary}</p>}
+            <h1 className="ds-title">{project.title}</h1>
+            {project.summary && <p className="ds-lead">{project.summary}</p>}
             {project.website && (
               <a
                 href={project.website}
