@@ -245,6 +245,19 @@ export default function InfiniteCanvas({
           ? { x: 1e6, y: 1e6, z: start.zoom }
           : camRef.current,
       );
+      // Opening view: nudge (by under one stud) so the plate starts on a
+      // whole row and column at the top and left edges, instead of a sliver
+      // of cut-off studs under the header.
+      if (start && !touched.current) {
+        const c = camRef.current;
+        const tile = STUD_PITCH * c.z;
+        const mod = (n: number) => ((n % tile) + tile) % tile;
+        camRef.current = {
+          ...c,
+          x: c.x - mod(v.w / 2 + c.x),
+          y: c.y - mod(v.h / 2 + c.y),
+        };
+      }
       setCam(camRef.current);
     };
     measure();
