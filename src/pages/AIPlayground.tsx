@@ -163,12 +163,12 @@ export default function AIPlayground() {
                   "inset 7px 7px 14px rgba(125,108,92,0.28), inset -7px -7px 14px rgba(255,255,255,0.85), inset 0 0 0 1px rgba(125,108,92,0.06)",
               }}
             >
-              <h1 className="text-[18px] leading-snug font-medium text-neutral-900">AI Playground</h1>
-              <p className="text-base leading-[1.7] text-neutral-600">
+              <h1 className="text-[16px] leading-snug font-medium text-neutral-900">AI Playground</h1>
+              <p className="text-[14px] leading-[1.6] text-neutral-600">
                 I've always been a builder. AI finally gave me the freedom to
                 bring my ideas to life, exactly as I imagine them.
               </p>
-              <p className="text-base leading-[1.7] text-neutral-600">
+              <p className="text-[14px] leading-[1.6] text-neutral-600">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
               </p>
