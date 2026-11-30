@@ -130,7 +130,8 @@ export default function AIPlayground() {
           // gap on the left and on top (its panel is 10px inside its 360px box).
           margin={mode === "desktop" ? { x: 15, y: 15 } : undefined}
           centerW={360}
-          centerH={360}
+          // the panel (about 130px tall now) plus its 10px inset
+          centerH={150}
           centerX={pos.center?.x ?? 0}
           centerY={pos.center?.y ?? 0}
           arrange={arrange}
