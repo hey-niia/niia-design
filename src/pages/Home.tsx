@@ -96,10 +96,15 @@ export default function Home() {
           header: a pressed-in well with the chosen half raised in it. */}
       <Nav aside={viewSwitch} />
 
-      <section id="about" className={agent ? "" : "pt-2 pb-12 md:pb-16"}>
+      <section
+        id="about"
+        // Same top padding in both modes on phones, so the switch above the
+        // intro never moves when you flip it. More room around the intro.
+        className={`pt-8 ${agent ? "md:pt-0" : "pb-16 md:pt-16 md:pb-24"}`}
+      >
         {/* Phones: the switch above the intro, once the header has folded
             into the menu. */}
-        <div className="seg-under mb-6">{viewSwitch}</div>
+        <div className="seg-under mb-8">{viewSwitch}</div>
         {agent ? (
           <span />
         ) : (

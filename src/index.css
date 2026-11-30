@@ -691,10 +691,9 @@ video::-webkit-media-controls-start-playback-button {
   }
   /* A caption under a picture, after amberlle.com: name, then one line. */
   .ds-card-title {
-    font-size: 16px;
+    font-size: 13px;
     line-height: 1.5;
-    font-weight: 560;
-    letter-spacing: -0.4px;
+    font-weight: 600;
     color: #171714;
   }
   .ds-card-text {
@@ -705,7 +704,7 @@ video::-webkit-media-controls-start-playback-button {
   }
   .ds-card-year {
     font-family: var(--font-geist-mono);
-    font-size: 14px;
+    font-size: 12px;
     letter-spacing: 0.02em;
     color: #77766f;
   }
@@ -761,4 +760,10 @@ video::-webkit-media-controls-start-playback-button {
    is folded into the menu (Nav sets data-inline). */
 header[data-inline="true"] ~ #about .seg-under {
   display: none;
+}
+
+/* Always keep room for the scrollbar, so nothing shifts sideways when a page
+   gets shorter or longer (e.g. flipping Human / Agent on Home). */
+html {
+  scrollbar-gutter: stable;
 }
