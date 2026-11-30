@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Nav from "../components/Nav";
 import WorkGridCard from "../components/WorkGridCard";
@@ -70,12 +70,38 @@ export default function Home() {
     };
   }, [location.state]);
 
+  // The switch starts where Email starts in the header above it.
+  const toggleBox = useRef<HTMLDivElement>(null);
+  const [toggleLeft, setToggleLeft] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const email = document.querySelector<HTMLElement>('header a[href^="mailto"]');
+      const box = toggleBox.current;
+      const wide = window.matchMedia("(min-width: 768px)").matches;
+      if (!email || !box || !wide || !email.offsetParent) return setToggleLeft(null);
+      const right = box.parentElement!.getBoundingClientRect().right;
+      // line up with the word itself, not its hover padding
+      const pad = parseFloat(getComputedStyle(email).paddingLeft) || 0;
+      setToggleLeft(right - email.getBoundingClientRect().left - pad);
+    };
+    place();
+    window.addEventListener("resize", place);
+    const ro = new ResizeObserver(place);
+    ro.observe(document.body);
+    return () => {
+      window.removeEventListener("resize", place);
+      ro.disconnect();
+    };
+  }, []);
+
   return (
     <main className="pb-12">
       <Nav />
 
-      <div
-        className="flex justify-center pt-4 md:pt-6"
+      {/* The intro sits under the name, the Human/Agent switch under Email. */}
+      <section
+        id="about"
+        className={`flex flex-col-reverse gap-6 md:flex-row md:items-start md:justify-between ${agent ? "pt-2 pb-2" : "pt-2 pb-12 md:pb-16"}`}
         // In the site's own accent, like the case studies' toggles take theirs.
         style={
           {
@@ -85,8 +111,53 @@ export default function Home() {
           } as React.CSSProperties
         }
       >
-        <PillToggle checked={agent} onChange={setAgent} onLabel="Agent" offLabel="Human" />
-      </div>
+        {agent ? (
+          <span />
+        ) : (
+          <div className="flex flex-col gap-4 text-left">
+            <p className="t-intro text-[16px]">
+              I design products, build with AI, and think like a founder.
+            </p>
+            {/* One phrase looks like text you've selected, with the Ask Niia AI pill
+                beside it (below it on phones), to show visitors they can select
+                any text and ask about it. */}
+            <div className="relative flex flex-col items-start gap-4">
+              <p className="t-intro text-[16px]">
+                <span className="md:whitespace-nowrap">
+                  What I love: collaborating with great teams,{" "}
+                  {/* The space sits inside the highlight so it stays one band on phones. */}
+                  <span className={HIGHLIGHT}>
+                    solving business problems{" "}
+                  </span>
+                </span>
+                <br className="hidden md:block" />
+                <span className={HIGHLIGHT}>through design</span>, and
+                turning ideas into real products.
+              </p>
+              {SHOW_ASK_HINT && (
+              <button
+                type="button"
+                onClick={() => {
+                  openWelcome();
+                  // The quote carries the topic, so the question doesn't repeat it.
+                  sendMessage("Tell me more about", INTRO_LOVE);
+                }}
+                className="flex items-center gap-1.5 rounded-full bg-[var(--site-accent)]/90 px-3 py-1.5 text-xs whitespace-nowrap text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-105 md:absolute md:-top-5 md:left-full md:ml-1"
+              >
+                <span aria-hidden>✦</span> Ask Niia AI
+              </button>
+              )}
+            </div>
+          </div>
+        )}
+        <div
+          ref={toggleBox}
+          className="flex shrink-0 justify-start"
+          style={toggleLeft ? { width: toggleLeft } : undefined}
+        >
+          <PillToggle checked={agent} onChange={setAgent} onLabel="Agent" offLabel="Human" />
+        </div>
+      </section>
 
       {agent ? (
         <div className="pt-8 md:pt-10">
@@ -94,46 +165,6 @@ export default function Home() {
         </div>
       ) : (
       <>
-      {/* The intro: a centred block as wide as its longest line, text aligned
-          left, with a little more room below it than above, before the work. */}
-      <section id="about" className="pt-8 pb-12 md:pt-10 md:pb-16">
-        <div className="mx-auto flex w-fit max-w-full flex-col gap-4 text-left">
-          <p className="t-intro text-[16px]">
-            I design products, build with AI, and think like a founder.
-          </p>
-          {/* One phrase looks like text you've selected, with the Ask Niia AI pill
-              beside it (below it on phones), to show visitors they can select
-              any text and ask about it. */}
-          <div className="relative flex flex-col items-start gap-4">
-            <p className="t-intro text-[16px]">
-              <span className="md:whitespace-nowrap">
-                What I love: collaborating with great teams,{" "}
-                {/* The space sits inside the highlight so it stays one band on phones. */}
-                <span className={HIGHLIGHT}>
-                  solving business problems{" "}
-                </span>
-              </span>
-              <br className="hidden md:block" />
-              <span className={HIGHLIGHT}>through design</span>, and
-              turning ideas into real products.
-            </p>
-            {SHOW_ASK_HINT && (
-            <button
-              type="button"
-              onClick={() => {
-                openWelcome();
-                // The quote carries the topic, so the question doesn't repeat it.
-                sendMessage("Tell me more about", INTRO_LOVE);
-              }}
-              className="flex items-center gap-1.5 rounded-full bg-[var(--site-accent)]/90 px-3 py-1.5 text-xs whitespace-nowrap text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-105 md:absolute md:-top-5 md:left-full md:ml-1"
-            >
-              <span aria-hidden>✦</span> Ask Niia AI
-            </button>
-            )}
-          </div>
-        </div>
-      </section>
-
       {/* On phones the columns dissolve into one list that reads across the rows
           (left, right, left, right), not down the first column and then the second. */}
       <section id="work" className="flex flex-col gap-8 sm:flex-row">
