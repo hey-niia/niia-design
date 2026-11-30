@@ -130,7 +130,9 @@ start={
           }
           // Desktop: the title block sits close to the screen's edges, the same
           // gap on the left and on top (its panel is 10px inside its 360px box).
-          margin={mode === "desktop" ? { x: 15, y: 48 } : undefined}
+          // Phones: wide side margins, so the zoomed-to-fit cards keep about
+          // 30px of studs on each side.
+          margin={mode === "desktop" ? { x: 15, y: 48 } : { x: 60, y: 40 }}
           centerW={360}
           // the panel (about 100px tall: one short paragraph) plus its 10px inset
           centerH={120}

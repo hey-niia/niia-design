@@ -151,9 +151,17 @@ export default function InfiniteCanvas({
   // edges allow), or, with `start`, in the top-left corner (the clamp stops a
   // far-off camera at the canvas edges). Phones start zoomed out a little so
   // the title and a project or two show.
+  // Phones: the column of projects fills the screen's width, minus the side
+  // margin, so each project keeps some studs on its left and right.
+  const initialZoom = () => {
+    if (window.innerWidth >= 640) return 1;
+    const v = viewRef.current;
+    const b = boundsRef.current;
+    return Math.min(1, v.w / (b.maxX - b.minX + marginRef.current.x * 2));
+  };
   const [cam, setCam] = useState(() => {
     if (start) return { x: 1e6, y: 1e6, z: start.zoom };
-    const z = window.innerWidth < 640 ? 0.55 : 1;
+    const z = initialZoom();
     return { x: -centerX * z, y: -centerY * z, z };
   });
   const camRef = useRef(cam);
@@ -253,7 +261,16 @@ export default function InfiniteCanvas({
                 z: start.zoom,
               }
             : { x: 1e6, y: 1e6, z: start.zoom }
-          : camRef.current,
+          : !touched.current
+            ? // Untouched: the opening view again, worked out from the
+              // current size (the first measure can come before layout and
+              // would otherwise leave a too-close zoom behind).
+              {
+                x: -centerX * initialZoom(),
+                y: -centerY * initialZoom(),
+                z: initialZoom(),
+              }
+            : camRef.current,
       );
       // Opening view: nudge (by under one stud) so the plate starts on a
       // whole row and column at the top and left edges, instead of a sliver

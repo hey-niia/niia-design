@@ -14,12 +14,12 @@ const playgroundLayout: { desktop: Layout; phone: Layout } = {
     "Skim": { "x": 524, "y": 259 },
   },
   "phone": {
-    "center": { "x": 0, "y": 0 },
-    "Skin": { "x": -480, "y": -330 },
-    "Taski 1.0": { "x": 490, "y": -350 },
-    "Taski": { "x": 490, "y": 370 },
-    "Brick": { "x": -460, "y": 370 },
-    "Skim": { "x": 1490, "y": 370 },
+    "center": { "x": -745, "y": -966 },
+    "Skin": { "x": -749, "y": -330 },
+    "Taski 1.0": { "x": -738, "y": 466 },
+    "Taski": { "x": -746, "y": 51 },
+    "Brick": { "x": -748, "y": -695 },
+    "Skim": { "x": -723, "y": 879 },
   },
 };
 
