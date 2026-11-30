@@ -254,8 +254,9 @@ export default function InfiniteCanvas({
         const mod = (n: number) => ((n % tile) + tile) % tile;
         camRef.current = {
           ...c,
-          x: c.x - mod(v.w / 2 + c.x),
-          y: c.y - mod(v.h / 2 + c.y),
+          // nudge down/right (never up/left), so the edge gap only grows
+          x: c.x + (tile - mod(v.w / 2 + c.x)) % tile,
+          y: c.y + (tile - mod(v.h / 2 + c.y)) % tile,
         };
       }
       setCam(camRef.current);

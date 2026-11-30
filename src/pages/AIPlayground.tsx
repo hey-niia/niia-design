@@ -128,7 +128,7 @@ export default function AIPlayground() {
           }
           // Desktop: the title block sits close to the screen's edges, the same
           // gap on the left and on top (its panel is 10px inside its 360px box).
-          margin={mode === "desktop" ? { x: 15, y: 15 } : undefined}
+          margin={mode === "desktop" ? { x: 15, y: 30 } : undefined}
           centerW={360}
           // the panel (about 100px tall: one short paragraph) plus its 10px inset
           centerH={120}
