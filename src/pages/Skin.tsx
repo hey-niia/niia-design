@@ -65,8 +65,9 @@ export default function Skin() {
                 <Zoomable src={s.src} alt={s.alt} className="w-full" />
               </div>
               {i === 0 && (
-                // 56px clears the button's soft white glow off the picture.
-                <div className="mt-14">
+                // 56px above and below: clears the
+                // button's soft white glow off the pictures, same gap both sides.
+                <div className="my-14">
                   <div className="flex w-full flex-wrap justify-center gap-3">
                     <a
                       href="https://github.com/hey-niia/skin-extension/releases/latest"
