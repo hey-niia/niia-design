@@ -136,7 +136,7 @@ function CreditAvatars({ credits }: { credits: Credit[] }) {
               {credit.initials}
             </button>
             <span
-              className={`pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white transition-opacity group-hover:opacity-100 ${
+              className={`pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white transition-opacity group-hover:opacity-100 ${
                 activeIndex === i ? "opacity-100" : "opacity-0"
               }`}
             >
