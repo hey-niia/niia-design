@@ -125,7 +125,7 @@ start={
             // The exact view picked by hand (Nov 30): the title block 18px
             // from the left edge, Brick about 43px under the header.
             mode === "desktop"
-              ? { at: { x: -970, y: -487 }, zoom: 0.9 }
+              ? { at: { x: -962, y: -477 }, zoom: 0.9 }
               : undefined
           }
           // Desktop: the title block sits close to the screen's edges, the same
