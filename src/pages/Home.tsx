@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import Nav from "../components/Nav";
 import WorkGridCard from "../components/WorkGridCard";
@@ -69,48 +69,32 @@ export default function Home() {
     };
   }, [location.state]);
 
-  // The switch starts where Email starts in the header above it.
-  const toggleBox = useRef<HTMLDivElement>(null);
-  const [toggleLeft, setToggleLeft] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    const place = () => {
-      const email = document.querySelector<HTMLElement>('header a[href^="mailto"]');
-      const box = toggleBox.current;
-      const wide = window.matchMedia("(min-width: 768px)").matches;
-      if (!email || !box || !wide || !email.offsetParent) return setToggleLeft(null);
-      const right = box.parentElement!.getBoundingClientRect().right;
-      // The switch's left edge sits under the word "Email" (not its hover
-      // padding).
-      const pad = parseFloat(getComputedStyle(email).paddingLeft) || 0;
-      setToggleLeft(right - email.getBoundingClientRect().left - pad);
-    };
-    place();
-    window.addEventListener("resize", place);
-    const ro = new ResizeObserver(place);
-    ro.observe(document.body);
-    return () => {
-      window.removeEventListener("resize", place);
-      ro.disconnect();
-    };
-  }, []);
-
   return (
     <main className="pb-12">
-      <Nav />
-
-      {/* The intro sits under the name, the Human/Agent switch under Email. */}
-      <section
-        id="about"
-        className={`flex flex-col-reverse gap-6 md:flex-row md:items-start md:justify-between ${agent ? "pt-2 pb-2" : "pt-2 pb-12 md:pb-16"}`}
-        // In the site's own accent, like the case studies' toggles take theirs.
-        style={
-          {
-            "--toggle-from": "var(--site-accent)",
-            "--toggle-to": "color-mix(in srgb, var(--site-accent) 85%, white)",
-            "--toggle-shade": "120,40,80",
-          } as React.CSSProperties
+      {/* The Human / Agent switch takes Email and LinkedIn's place in the
+          header: a pressed-in well with the chosen half raised in it. */}
+      <Nav
+        aside={
+          <div role="group" aria-label="View" className="seg font-geist-mono text-[12px] tracking-wide uppercase">
+            {([
+              ["Human", false],
+              ["Agent", true],
+            ] as const).map(([label, on]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={agent === on}
+                onClick={() => setAgent(on)}
+                className="uppercase"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         }
-      >
+      />
+
+      <section id="about" className={agent ? "" : "pt-2 pb-12 md:pb-16"}>
         {agent ? (
           <span />
         ) : (
@@ -150,30 +134,6 @@ export default function Home() {
             </div>
           </div>
         )}
-        <div
-          ref={toggleBox}
-          className="flex shrink-0 justify-start"
-          style={toggleLeft ? { width: toggleLeft } : undefined}
-        >
-          {/* A squarish segmented switch: one raised key, the active half
-              pressed into it. */}
-          <div role="group" aria-label="View" className="seg font-geist-mono text-[12px] tracking-wide uppercase">
-            {([
-              ["Human", false],
-              ["Agent", true],
-            ] as const).map(([label, on]) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={agent === on}
-                onClick={() => setAgent(on)}
-                className="uppercase"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
       </section>
 
       {agent ? (

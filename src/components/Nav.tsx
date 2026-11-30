@@ -1,11 +1,13 @@
 import { Link, useLocation } from "react-router-dom";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import AIPlaygroundNavLink from "./AIPlaygroundNavLink";
 import { useNiiaChat } from "../context/useNiiaChat";
 
 const LINKEDIN_URL = "https://www.linkedin.com/in/niia-bieliavtseva/";
 
-export default function Nav() {
+/** `aside` takes the place of Email / LinkedIn on the right (the home page
+ * puts its Human / Agent switch there). The menu keeps both links. */
+export default function Nav({ aside }: { aside?: ReactNode } = {}) {
   const { pathname } = useLocation();
   const { openWelcome, close, isOpen: isChatOpen } = useNiiaChat();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -100,16 +102,20 @@ export default function Nav() {
               </button>
             </nav>
 
-            <div className="flex items-center gap-x-[var(--nav-gap)] text-gray-500">
-              <a className="soft-hover" href="mailto:nia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
-                Email
-              </a>
-              <a className="soft-hover" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                LinkedIn
-              </a>
-            </div>
+            {aside ?? (
+              <div className="flex items-center gap-x-[var(--nav-gap)] text-gray-500">
+                <a className="soft-hover" href="mailto:nia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
+                  Email
+                </a>
+                <a className="soft-hover" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              </div>
+            )}
           </>
         ) : (
+          <div className="flex items-center gap-4">
+          {aside}
           <button
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}
@@ -124,6 +130,7 @@ export default function Nav() {
               className={`block h-px w-5 bg-current transition-transform ${isMenuOpen ? "-translate-y-[3px] -rotate-45" : ""}`}
             />
           </button>
+          </div>
         )}
       </div>
 
