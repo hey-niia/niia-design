@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import type { Project } from "../data/projects";
 import { FRAME_RADIUS } from "./ScreenshotFrame";
 import { useAutoplayInView } from "../lib/useAutoplayInView";
-import FlowAnimation from "./FlowAnimation";
 import KanbanDragCover from "./KanbanDragCover";
 
 // The flat colour along the bottom edge of a cover, so a stretched card can
@@ -41,28 +40,35 @@ export default function WorkGridCard({
     <Link to={`/work/${slug}`} className={fill ? "flex h-full flex-col" : "block"}>
       <div
         style={
-          fill && COVER_EDGE[slug] ? { backgroundColor: COVER_EDGE[slug] } : undefined
+          slug === "ios-app"
+            ? // The Matter card: the app's coaching screen on a dusk sky.
+              {
+                backgroundImage: "url(/projects/ios-app/cover-bg.webp)",
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }
+            : fill && COVER_EDGE[slug]
+              ? { backgroundColor: COVER_EDGE[slug] }
+              : undefined
         }
         className={`${
           uniform
-            ? `relative aspect-[4/3] overflow-hidden ${slug === "ios-app" ? "flex justify-center bg-[#36383b] py-8" : ""}`
+            ? `relative aspect-[4/3] overflow-hidden ${slug === "ios-app" ? "flex justify-center py-8" : ""}`
             : slug === "ios-app"
-              ? "flex justify-center bg-[#36383b] p-10"
+              ? "flex justify-center p-10"
               : ""
         } ${fill ? "flex-1" : ""}`}
       >
         {coverAnimation === "connectiq-kanban" ? (
           <KanbanDragCover label={cover.alt} />
         ) : coverAnimation === "matter-flow" ? (
-          uniform ? (
-            // As tall as the box allows, at the phone's own shape.
-            <div className="h-full" style={{ aspectRatio: "200 / 434" }}>
-              <FlowAnimation alt={cover.alt} maxWidth={9999} compact />
-            </div>
-          ) : (
-            // Same width the screen recording had.
-            <FlowAnimation alt={cover.alt} maxWidth={200} compact />
-          )
+          // A still of the coaching screen (no animation on the card).
+          <img
+            src="/projects/ios-app/cover-screen.webp"
+            alt={cover.alt}
+            className={`${FRAME_RADIUS} ${uniform ? "h-full w-auto" : ""}`}
+            style={uniform ? undefined : { width: 200, maxWidth: "100%" }}
+          />
         ) : coverVideo ? (
           <video
             ref={videoRef}
