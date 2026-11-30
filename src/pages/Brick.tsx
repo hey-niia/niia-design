@@ -31,7 +31,7 @@ export default function Brick() {
             loop
             playsInline
             aria-label="Brick in use: switching through the colour looks, then the calendar, today, a whole life in weeks, the time before you were born, and a new note jotted on the checklist"
-            className="mb-6 block aspect-[1200/760] w-full rounded-xl border border-neutral-200 bg-neutral-100"
+            className="mb-14 block aspect-[1200/760] w-full rounded-xl border border-neutral-200 bg-neutral-100"
           />
 
           <div className="flex flex-wrap justify-center gap-3">

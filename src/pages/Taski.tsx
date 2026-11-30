@@ -27,7 +27,7 @@ export default function Taski() {
         </header>
 
         <section className="py-8">
-          <div className="mb-12 bg-black">
+          <div className="mb-14 bg-black">
             <Zoomable
               src="/experiments/taski-cover.png"
               alt="Taski showing a Morning routine, a Work routine, and an Evening wind-down routine, each with recurring tasks and schedule chips"

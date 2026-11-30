@@ -35,7 +35,7 @@ export default function Skin() {
       <div className="mx-auto max-w-4xl pt-6 md:pt-24">
         {/* Like a docs page: title and one line, the first picture straight
             after, the download button under it, then the rest. */}
-        <header className="pb-5">
+        <header className="pb-10">
           <div>
             <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
               AI Skins
@@ -65,7 +65,8 @@ export default function Skin() {
                 <Zoomable src={s.src} alt={s.alt} className="w-full" />
               </div>
               {i === 0 && (
-                <div className="mt-6">
+                // 56px clears the button's soft white glow off the picture.
+                <div className="mt-14">
                   <div className="flex w-full flex-wrap justify-center gap-3">
                     <a
                       href="https://github.com/hey-niia/skin-extension/releases/latest"
@@ -129,6 +130,19 @@ export default function Skin() {
             <code>chrome://extensions</code> with Developer mode on.
           </p>
         </section>
+
+        <footer className="pb-16">
+          <div className="flex items-center justify-center">
+              <a
+                href="https://github.com/hey-niia/skin-extension/releases/latest"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
+              >
+                Download extension <span aria-hidden>→</span>
+              </a>
+          </div>
+        </footer>
       </div>
 
       <MoreExperiments current="/skin" />

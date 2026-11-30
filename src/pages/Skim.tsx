@@ -23,7 +23,7 @@ export default function Skim() {
         </header>
 
         <section className="py-8">
-          <div className="mb-12 bg-black">
+          <div className="mb-14 bg-black">
             <Zoomable
               src="/experiments/skim-cover.png"
               alt="Skim showing a Pitchfork headline digested into a main idea and numbered key points"
