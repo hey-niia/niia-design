@@ -52,6 +52,8 @@ type Props = {
   centerY?: number;
   /** Centre of the pink smiley (a stud centre: 22k + 11). */
   smileAt?: { x: number; y: number };
+  /** Makes the pink smiley a button (e.g. to show a hint). */
+  onSmile?: () => void;
   /** Dev only: drag the blocks around instead of panning. `id` is the card's
    * title, or "center". */
   /** Where the view starts: centred on the title block (default), or at the
@@ -93,6 +95,7 @@ export default function InfiniteCanvas({
   centerX = 0,
   centerY = 0,
   smileAt: SMILE_AT = DEFAULT_SMILE_AT,
+  onSmile,
   start,
   margin = { x: FIT_MARGIN, y: FIT_MARGIN },
   arrange = false,
@@ -497,7 +500,8 @@ export default function InfiniteCanvas({
       }}
     >
       <div
-        className="pointer-events-none absolute"
+        // above the smiley, so an opened hint covers it
+        className="pointer-events-none absolute z-[2]"
         style={{
           left: originX + centerX * z,
           top: originY + centerY * z,
@@ -512,6 +516,21 @@ export default function InfiniteCanvas({
         </div>
       </div>
 
+      {onSmile && (
+        // The whole smiley is one button (its 5x4 studs), so it's easy to hit.
+        <button
+          type="button"
+          aria-label="Show how to explore the playground"
+          onClick={onSmile}
+          className="absolute z-[1] cursor-pointer rounded-[6px] focus-visible:ring-2 focus-visible:ring-[#ef7fb2] focus-visible:outline-none"
+          style={{
+            left: plateX + (SMILE_AT.x - 2.5 * STUD_PITCH) * z,
+            top: plateY + (SMILE_AT.y - 1.5 * STUD_PITCH) * z,
+            width: 5 * STUD_PITCH * z,
+            height: 4 * STUD_PITCH * z,
+          }}
+        />
+      )}
       {SMILE.map(([cx, cy]) => {
         const size = STUD_PITCH * z;
         return (

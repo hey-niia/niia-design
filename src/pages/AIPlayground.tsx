@@ -83,18 +83,13 @@ export default function AIPlayground() {
   const pos: Positions = all[mode];
   const cards = cardsAt(pos);
 
-  // Desktop: the pink smiley sits just past the bottom-left corner of the
-  // blocks, on the stud grid, wherever they're arranged. Phones keep it
-  // where it always was.
   const stud = (v: number) => Math.round((v - 11) / 22) * 22 + 11;
   const c = pos.center ?? { x: 0, y: 0 };
-  const smileAt =
-    mode === "desktop"
-      ? {
-          x: stud(Math.min(c.x - 180, ...cards.map((k) => k.x - k.w / 2)) + 88),
-          y: stud(Math.max(c.y + 180, ...cards.map((k) => k.y + k.h / 2)) + 88),
-        }
-      : undefined;
+  // Desktop: the pink smiley sits where the hint is (under the name); the
+  // hint stays hidden until you click it, and has its own close button.
+  // Phones keep the hint always showing and the smiley where it always was.
+  const smileAt = mode === "desktop" ? { x: stud(c.x), y: stud(c.y) } : undefined;
+  const [hint, setHint] = useState(mode !== "desktop");
   const [arrange, setArrange] = useState(false);
 
   // The canvas starts right under the header, so zooming out never tucks a
@@ -113,6 +108,7 @@ export default function AIPlayground() {
 
   return (
     <main>
+      <h1 className="sr-only">AI Playground</h1>
       <div ref={headerRef} className="relative z-10">
         <Nav />
       </div>
@@ -157,24 +153,36 @@ start={
               body: JSON.stringify(allRef.current),
             });
           }}
+          onSmile={mode === "desktop" ? () => setHint(true) : undefined}
           center={
+            hint && (
             // A pressed-in, flat panel in the studded surface's colour, so the
             // text sits in a smooth recess instead of on the bumps.
             <div
-              className="flex w-[min(84vw,340px)] flex-col items-center justify-center gap-2 rounded-[28px] px-7 py-7 text-center"
+              className="relative flex w-[min(84vw,340px)] flex-col items-center justify-center gap-2 rounded-[28px] px-7 py-7 text-center"
               style={{
                 backgroundColor: "#e2ddd8",
                 boxShadow:
                   "inset 7px 7px 14px rgba(125,108,92,0.28), inset -7px -7px 14px rgba(255,255,255,0.85), inset 0 0 0 1px rgba(125,108,92,0.06)",
               }}
             >
-              {/* No visible title, just the line; the h1 stays for screen readers. */}
-              <h1 className="sr-only">AI Playground</h1>
+              {mode === "desktop" && (
+                <button
+                  type="button"
+                  aria-label="Close"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => setHint(false)}
+                  className="absolute top-3 right-4 cursor-pointer text-[16px] leading-none text-[#77766f] transition-colors hover:text-neutral-900"
+                >
+                  ×
+                </button>
+              )}
               <p className="text-[14px] leading-[1.6] text-[#77766f]">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
               </p>
             </div>
+            )
           }
         />
       </div>
