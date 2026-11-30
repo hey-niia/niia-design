@@ -20,7 +20,7 @@ Captions (after amberlle.com): the home cards and the case-study Role / Team / T
 
 | Role | Class | Spec |
 |---|---|---|
-| Caption title (card name, "Role") | `ds-card-title` | Inter 13px, semibold (600), `#171714` — same size as the headings inside a case study |
+| Caption title (card name, "Role") | `ds-card-title` | Inter 13px, regular (400), `#171714` (black, not bold) — same size as the headings inside a case study |
 | Caption text (card line, role value) | `ds-card-text` | Inter 14px, line-height 1.45, `#77766f`, 4px under the title |
 | Year on a card, right-aligned | `ds-card-year` | Geist Mono 12px, `#77766f` — same size as the header buttons |
 
