@@ -37,6 +37,9 @@ export default function Skin() {
             after, the download button under it, then the rest. */}
         <header className="pb-10">
           <div>
+            <p className="mb-2 text-[12px] text-neutral-400">
+              Chrome extension
+            </p>
             <h1 className="mb-2 text-[16px] leading-snug font-medium text-neutral-900">
               AI Skins
             </h1>

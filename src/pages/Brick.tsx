@@ -1,5 +1,4 @@
 import MoreExperiments from "../components/MoreExperiments";
-import GitHubIcon from "../components/GitHubIcon";
 import Nav from "../components/Nav";
 import Zoomable from "../components/Zoomable";
 
@@ -108,15 +107,22 @@ export default function Brick() {
         </section>
 
         <footer className="py-16">
-          <div className="flex items-center justify-center">
+          <div className="flex flex-wrap justify-center gap-3">
+            <a
+              href={LIVE}
+              target="_blank"
+              rel="noopener"
+              className="soft-hover soft-key gap-2 text-sm text-neutral-900"
+            >
+              See live <span aria-hidden>↗</span>
+            </a>
             <a
               href={REPO}
               target="_blank"
               rel="noopener noreferrer"
               className="soft-hover soft-key gap-2 text-sm text-neutral-900"
             >
-              <GitHubIcon className="h-4 w-4" />
-              View on GitHub
+              Get it on GitHub <span aria-hidden>→</span>
             </a>
           </div>
         </footer>
