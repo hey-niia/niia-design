@@ -724,13 +724,16 @@ video::-webkit-media-controls-start-playback-button {
   gap: 2px;
   padding: 3px;
   border-radius: 10px;
-  /* Same face colour as the header's pressed (active) key. */
+  /* Exactly the header's pressed (active) key: same face, same inner shadows,
+     so the well reads the same against the page as WORK does. */
   background: linear-gradient(135deg, var(--navp-face-tl), var(--navp-face-br));
   box-shadow:
-    inset 1px 1px 2px rgba(0, 0, 0, 0.1),
-    inset 2px 2px 6px rgba(0, 0, 0, 0.06),
-    inset -1px -1px 0 rgba(255, 255, 255, 0.95),
-    -1px -1px 6px rgba(255, 255, 255, 0.9);
+    inset calc(var(--navp-edge-w) * -1) calc(var(--navp-edge-w) * -1) 0 var(--navp-edge),
+    inset calc(var(--navp-shadow-dist) * 0.5) calc(var(--navp-shadow-dist) * 0.5)
+      calc(var(--navp-shadow-blur) * 0.3) var(--navp-shadow),
+    inset var(--navp-shadow-dist) var(--navp-shadow-dist) var(--navp-shadow-blur) var(--navp-shadow),
+    inset calc(var(--navp-light-dist) * -1) calc(var(--navp-light-dist) * -1) var(--navp-light-blur)
+      var(--navp-light);
 }
 .seg > button {
   padding: 6px 12px;
