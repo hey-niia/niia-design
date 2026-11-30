@@ -166,7 +166,7 @@ export default function AIPlayground() {
             >
               {/* No visible title, just the line; the h1 stays for screen readers. */}
               <h1 className="sr-only">AI Playground</h1>
-              <p className="text-[14px] leading-[1.6] text-neutral-600">
+              <p className="text-[14px] leading-[1.6] text-[#77766f]">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
               </p>

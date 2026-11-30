@@ -6,7 +6,7 @@ type Layout = Record<string, { x: number; y: number }>;
 
 const playgroundLayout: { desktop: Layout; phone: Layout } = {
   "desktop": {
-    "center": { "x": -598, "y": -442 },
+    "center": { "x": -598, "y": -480 },
     "Skin": { "x": -63, "y": -238 },
     "Taski 1.0": { "x": 516, "y": -340 },
     "Taski": { "x": 104, "y": 278 },
