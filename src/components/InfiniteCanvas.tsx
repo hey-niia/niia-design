@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { STUD_BG, STUD_PITCH, STUD_TILE } from "../lib/studs";
+import { STUD_BG, STUD_PITCH, STUD_TILE, studTile } from "../lib/studs";
 import {
   useEffect,
   useLayoutEffect,
@@ -8,9 +8,21 @@ import {
   type ReactNode,
 } from "react";
 
-// The bricks are gone, but the spot where the pink smiley sat still counts
-// towards the canvas bounds, so the layout and zoom limits stay as they were.
+const PINK_BRICK = studTile("#ef7fb2", "#7a2149", true);
+
+// A small smiley of pink 1x1 bricks on the plate, in the canvas's bottom left
+// corner (its edges count towards the bounds, so it's the last thing there).
+// Cells are stud-grid steps from SMILE_AT (a stud centre: 22k + 11).
 const DEFAULT_SMILE_AT = { x: -1045, y: 847 };
+const SMILE: [number, number][] = [
+  [-1, -1],
+  [1, -1],
+  [-2, 1],
+  [2, 1],
+  [-1, 2],
+  [0, 2],
+  [1, 2],
+];
 
 export type CanvasCard = {
   /** Centre of the card in the world, in px (the world's centre is 0,0). */
@@ -499,6 +511,26 @@ export default function InfiniteCanvas({
           {center}
         </div>
       </div>
+
+      {SMILE.map(([cx, cy]) => {
+        const size = STUD_PITCH * z;
+        return (
+          <div
+            key={`${cx},${cy}`}
+            aria-hidden
+            className="pointer-events-none absolute"
+            style={{
+              left: plateX + (SMILE_AT.x + cx * STUD_PITCH) * z - size / 2,
+              top: plateY + (SMILE_AT.y + cy * STUD_PITCH) * z - size / 2,
+              width: size,
+              height: size,
+              backgroundImage: PINK_BRICK,
+              backgroundSize: "100% 100%",
+              filter: "drop-shadow(0.6px 1px 1px rgba(120,40,75,0.35))",
+            }}
+          />
+        );
+      })}
 
       {cards.map((card) => {
         const w = card.w * z;

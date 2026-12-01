@@ -85,10 +85,34 @@ export default function AIPlayground() {
 
   const stud = (v: number) => Math.round((v - 11) / 22) * 22 + 11;
   const c = pos.center ?? { x: 0, y: 0 };
-  // Where the "?" brick used to be: kept only so the desktop bounds stay put.
-  const smileAt = mode === "desktop" ? { x: stud(c.x - 115), y: stud(c.y - 17) } : undefined;
-  // The hint shows on arrival; its × closes it for this visit.
-  const [hint, setHint] = useState(true);
+  // Desktop: the pink smiley sits just past the bottom-left corner of the
+  // blocks, on the stud grid, wherever they're arranged. Phones keep it
+  // where it always was.
+  const smileAt =
+    mode === "desktop"
+      ? {
+          x: stud(Math.min(c.x - 180, ...cards.map((k) => k.x - k.w / 2)) + 88),
+          y: stud(Math.max(c.y + 180, ...cards.map((k) => k.y + k.h / 2)) + 88),
+        }
+      : undefined;
+  // The hint shows on arrival; once closed with its ×, it stays closed on
+  // later visits too (remembered in this browser only).
+  const HINT_KEY = "playground-hint-closed";
+  const [hint, setHint] = useState(() => {
+    try {
+      return localStorage.getItem(HINT_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const closeHint = () => {
+    setHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, "1");
+    } catch {
+      /* private mode: closed for this visit only */
+    }
+  };
   const [arrange, setArrange] = useState(false);
 
   // The canvas starts right under the header, so zooming out never tucks a
@@ -169,7 +193,7 @@ start={
                   type="button"
                   aria-label="Close"
                   onPointerDown={(e) => e.stopPropagation()}
-                  onClick={() => setHint(false)}
+                  onClick={closeHint}
                   className="absolute top-3 right-4 cursor-pointer text-[16px] leading-none text-[#77766f]"
                 >
                   ×
