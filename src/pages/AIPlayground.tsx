@@ -164,7 +164,7 @@ start={
                   "inset 7px 7px 14px rgba(125,108,92,0.28), inset -7px -7px 14px rgba(255,255,255,0.85), inset 0 0 0 1px rgba(125,108,92,0.06)",
               }}
             >
-              {
+              {mode === "desktop" && (
                 <button
                   type="button"
                   aria-label="Close"
@@ -174,7 +174,7 @@ start={
                 >
                   ×
                 </button>
-              }
+              )}
               <p className="text-[14px] leading-[1.6] text-[#77766f]">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
