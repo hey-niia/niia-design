@@ -15,9 +15,11 @@ const SHOT: Record<string, { image: string; position?: string }> = {
 
 /** "More AI experiments": the other projects, laid on the Lego plate. */
 export default function MoreExperiments({ current }: { current: string }) {
-  const others = experiments.filter(
-    (e) => e.link && e.link !== current && SHOT[e.name],
-  );
+  // Three at most, one row; Skim only fills in when there aren't three others.
+  const others = experiments
+    .filter((e) => e.link && e.link !== current && SHOT[e.name])
+    .sort((a, b) => Number(a.name === "Skim") - Number(b.name === "Skim"))
+    .slice(0, 3);
   if (others.length === 0) return null;
 
   return (
