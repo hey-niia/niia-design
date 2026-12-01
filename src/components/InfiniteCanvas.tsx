@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { STUD_BG, STUD_PITCH, STUD_TILE, studTile } from "../lib/studs";
+import { STUD_BG, STUD_PITCH, STUD_TILE } from "../lib/studs";
 import {
   useEffect,
   useLayoutEffect,
@@ -8,21 +8,9 @@ import {
   type ReactNode,
 } from "react";
 
-const PINK_BRICK = studTile("#ef7fb2", "#7a2149", true);
-
-// A small smiley of pink 1x1 bricks on the plate, in the canvas's bottom left
-// corner (its edges count towards the bounds, so it's the last thing there).
-// Cells are stud-grid steps from SMILE_AT (a stud centre: 22k + 11).
+// The bricks are gone, but the spot where the pink smiley sat still counts
+// towards the canvas bounds, so the layout and zoom limits stay as they were.
 const DEFAULT_SMILE_AT = { x: -1045, y: 847 };
-const SMILE: [number, number][] = [
-  [-1, -1],
-  [1, -1],
-  [-2, 1],
-  [2, 1],
-  [-1, 2],
-  [0, 2],
-  [1, 2],
-];
 
 export type CanvasCard = {
   /** Centre of the card in the world, in px (the world's centre is 0,0). */
@@ -52,8 +40,6 @@ type Props = {
   centerY?: number;
   /** Centre of the pink smiley (a stud centre: 22k + 11). */
   smileAt?: { x: number; y: number };
-  /** Makes the pink smiley a button (e.g. to show a hint). */
-  onSmile?: () => void;
   /** Dev only: drag the blocks around instead of panning. `id` is the card's
    * title, or "center". */
   /** Where the view starts: centred on the title block (default), or at the
@@ -95,7 +81,6 @@ export default function InfiniteCanvas({
   centerX = 0,
   centerY = 0,
   smileAt: SMILE_AT = DEFAULT_SMILE_AT,
-  onSmile,
   start,
   margin = { x: FIT_MARGIN, y: FIT_MARGIN },
   arrange = false,
@@ -500,7 +485,6 @@ export default function InfiniteCanvas({
       }}
     >
       <div
-        // above the smiley, so an opened hint covers it
         className="pointer-events-none absolute z-[2]"
         style={{
           left: originX + centerX * z,
@@ -515,58 +499,6 @@ export default function InfiniteCanvas({
           {center}
         </div>
       </div>
-
-      {onSmile ? (
-        // A little pink 2x2 brick with a "?" on it: click it for the hint.
-        <button
-          type="button"
-          aria-label="Show how to explore the playground"
-          onClick={onSmile}
-          className="absolute z-[1] grid cursor-pointer grid-cols-2 transition-transform duration-150 hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-[#ef7fb2] focus-visible:outline-none"
-          style={{
-            left: plateX + (SMILE_AT.x - STUD_PITCH * 1.5) * z,
-            top: plateY + (SMILE_AT.y - STUD_PITCH * 1.5) * z,
-            width: 2 * STUD_PITCH * z,
-            height: 2 * STUD_PITCH * z,
-            filter: "drop-shadow(0.8px 1.4px 1.5px rgba(120,40,75,0.4))",
-          }}
-        >
-          {[0, 1, 2, 3].map((k) => (
-            <span
-              key={k}
-              aria-hidden
-              style={{ backgroundImage: PINK_BRICK, backgroundSize: "100% 100%" }}
-            />
-          ))}
-          <span
-            aria-hidden
-            className="absolute inset-0 flex items-center justify-center font-semibold text-[#7a2149]"
-            style={{ fontSize: 22 * z, textShadow: "0 1px 0 rgba(255,255,255,0.45)" }}
-          >
-            ?
-          </span>
-        </button>
-      ) : (
-        SMILE.map(([cx, cy]) => {
-          const size = STUD_PITCH * z;
-          return (
-            <div
-              key={`${cx},${cy}`}
-              aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                left: plateX + (SMILE_AT.x + cx * STUD_PITCH) * z - size / 2,
-                top: plateY + (SMILE_AT.y + cy * STUD_PITCH) * z - size / 2,
-                width: size,
-                height: size,
-                backgroundImage: PINK_BRICK,
-                backgroundSize: "100% 100%",
-                filter: "drop-shadow(0.6px 1px 1px rgba(120,40,75,0.35))",
-              }}
-            />
-          );
-        })
-      )}
 
       {cards.map((card) => {
         const w = card.w * z;

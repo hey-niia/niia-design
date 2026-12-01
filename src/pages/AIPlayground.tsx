@@ -85,12 +85,10 @@ export default function AIPlayground() {
 
   const stud = (v: number) => Math.round((v - 11) / 22) * 22 + 11;
   const c = pos.center ?? { x: 0, y: 0 };
-  // Desktop: a little pink "?" brick sits where the hint is (under the
-  // name); the hint stays hidden until you click it, and has its own close
-  // button. Phones keep the hint always showing (and the smiley).
-  // The "?" brick lines up with the hint's left edge (and the name above).
+  // Where the "?" brick used to be: kept only so the desktop bounds stay put.
   const smileAt = mode === "desktop" ? { x: stud(c.x - 115), y: stud(c.y - 17) } : undefined;
-  const [hint, setHint] = useState(mode !== "desktop");
+  // The hint shows on arrival; its × closes it for this visit.
+  const [hint, setHint] = useState(true);
   const [arrange, setArrange] = useState(false);
 
   // The canvas starts right under the header, so zooming out never tucks a
@@ -154,7 +152,6 @@ start={
               body: JSON.stringify(allRef.current),
             });
           }}
-          onSmile={mode === "desktop" ? () => setHint(true) : undefined}
           center={
             hint && (
             // A pressed-in, flat panel in the studded surface's colour, so the
@@ -167,17 +164,17 @@ start={
                   "inset 7px 7px 14px rgba(125,108,92,0.28), inset -7px -7px 14px rgba(255,255,255,0.85), inset 0 0 0 1px rgba(125,108,92,0.06)",
               }}
             >
-              {mode === "desktop" && (
+              {
                 <button
                   type="button"
                   aria-label="Close"
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setHint(false)}
-                  className="absolute top-3 right-4 cursor-pointer text-[16px] leading-none text-[#77766f] transition-colors hover:text-neutral-900"
+                  className="absolute top-3 right-4 cursor-pointer text-[16px] leading-none text-[#77766f]"
                 >
                   ×
                 </button>
-              )}
+              }
               <p className="text-[14px] leading-[1.6] text-[#77766f]">
                 Drag around or pinch to zoom to explore my apps, tools, and
                 experiments.
