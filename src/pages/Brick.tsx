@@ -73,9 +73,8 @@ export default function Brick() {
           <p className="ds-body">
             To-do lists track tasks. Calendars track time. I wanted something
             that tracks progress and puts it in the context of a lifetime.
-            Brick gives you just three goals, because when everything is a
-            priority, nothing is. It helps you stay focused on what really
-            matters.
+            Brick gives you just three goals. It helps you stay focused on
+            what really matters.
           </p>
 
           <h3 className="ds-h">
