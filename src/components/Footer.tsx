@@ -33,7 +33,7 @@ export function FooterLinks({
           LinkedIn
         </a>
         <a
-          href="mailto:nia.bieliavtseva@gmail.com"
+          href="mailto:niia.bieliavtseva@gmail.com"
           target="_blank"
           rel="noopener noreferrer"
         >

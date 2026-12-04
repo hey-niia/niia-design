@@ -33,7 +33,7 @@ export const SUGGESTED_QUESTIONS = [
   "I'd love to hire you",
 ];
 
-export const CONTACT_EMAIL = "nia.bieliavtseva@gmail.com";
+export const CONTACT_EMAIL = "niia.bieliavtseva@gmail.com";
 
 export interface ProjectLink {
   name: string;

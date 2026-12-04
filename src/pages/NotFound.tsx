@@ -93,7 +93,7 @@ export default function NotFound() {
               <span aria-hidden className="hidden sm:inline">
                 ·
               </span>
-              <a href="mailto:nia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
+              <a href="mailto:niia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
                 Need help? <WiggleText>Get in touch</WiggleText>
               </a>
             </div>

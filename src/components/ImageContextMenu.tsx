@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const EMAIL = "nia.bieliavtseva@gmail.com";
+const EMAIL = "niia.bieliavtseva@gmail.com";
 const MENU_WIDTH = 256;
 const MENU_HEIGHT_ESTIMATE = 190;
 // Same threshold the case-study lightbox pill uses: below this average

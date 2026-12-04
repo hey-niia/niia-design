@@ -108,7 +108,7 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
 
             {aside ?? (
               <div className="flex items-center gap-x-[var(--nav-gap)] text-gray-500">
-                <a className="soft-hover" href="mailto:nia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
+                <a className="soft-hover" href="mailto:niia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
                   Email
                 </a>
                 <a className="soft-hover" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
@@ -166,7 +166,7 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
             <span aria-hidden className="text-[15px]">✦</span> Niia AI
           </button>
           <div className="border-t border-gray-200" />
-          <a href="mailto:nia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
+          <a href="mailto:niia.bieliavtseva@gmail.com" target="_blank" rel="noopener noreferrer">
             Email
           </a>
           <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">

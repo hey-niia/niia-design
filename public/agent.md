@@ -4,7 +4,7 @@ Senior Product Designer, AI Design Engineer
 Location: New York, United States
 Status: open to new roles — ideally AI-driven products
 
-Contact: nia.bieliavtseva@gmail.com
+Contact: niia.bieliavtseva@gmail.com
 LinkedIn: https://www.linkedin.com/in/niia-bieliavtseva/
 GitHub: https://github.com/hey-niia
 Résumé: https://niia.design/Niia-Bieliavtseva-Resume.pdf

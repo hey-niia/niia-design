@@ -84,7 +84,7 @@ export default function About() {
                       LinkedIn <span aria-hidden>↗</span>
                     </a>
                     <a
-                      href="mailto:nia.bieliavtseva@gmail.com"
+                      href="mailto:niia.bieliavtseva@gmail.com"
                       className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
                     >
                       {/* Envelope */}
