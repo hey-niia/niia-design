@@ -103,23 +103,20 @@ export default function Home() {
         {agent ? (
           <span />
         ) : (
-          <div className="flex max-w-[40rem] flex-col gap-4 text-left">
-            <p className="t-intro text-[16px]">
-              Senior Product Designer &amp; former founder.
-            </p>
-            <p className="t-intro text-[16px]">
+          <div className="flex max-w-[34rem] flex-col gap-3 text-left text-pretty md:mx-auto md:w-fit">
+            <p className="t-intro text-[14px]">
               I work across{" "}
               <Link to="/work/ios-app" className={INTRO_LINK}>consumer AI</Link>,{" "}
-              <Link to="/work/connectiq" className={INTRO_LINK}>complex B2B products</Link>,
-              and early-stage product development, from product strategy to working
-              prototypes.
+              <Link to="/work/connectiq" className={INTRO_LINK}>complex B2B</Link>, and
+              early-stage product development.
             </p>
-            <p className="t-intro text-[16px]">
-              Most recently, I worked on transforming a neuroscience-based wellness
+            <p className="t-intro text-[14px]">
+              Most recently, I worked on transforming a{" "}
+              <span className="whitespace-nowrap">neuroscience-based</span> wellness
               app into an <span className="whitespace-nowrap">AI-first</span> coaching
               experience.
             </p>
-            <p className="t-intro text-[16px]">
+            <p className="t-intro text-[14px]">
               Now I’m exploring{" "}
               <Link to="/ai-playground" className={INTRO_LINK}>human–AI interaction</Link>{" "}
               through independent experiments.
