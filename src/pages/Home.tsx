@@ -1,10 +1,9 @@
 import { useEffect } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Nav from "../components/Nav";
 import WorkGridCard from "../components/WorkGridCard";
 import { projects } from "../data/projects";
 import { splitIntoColumns } from "../lib/columns";
-import { useNiiaChat } from "../context/useNiiaChat";
 import AgentProfile from "../components/AgentProfile";
 
 // The order projects appear in on the home page. Separate from the data's order,
@@ -16,15 +15,10 @@ const rank = (slug: string) => {
 };
 const homeProjects = [...projects].sort((a, b) => rank(a.slug) - rank(b.slug));
 
-// The highlighted part of the intro, quoted above the question in the chat.
-const INTRO_LOVE = "Solving business problems through design";
-// Trying the intro without the "selected text" highlight and its Ask Niia AI
-// pill. Flip back to true to bring both back.
-const SHOW_ASK_HINT = false;
-const HIGHLIGHT = SHOW_ASK_HINT ? "intro-highlight" : "";
+const INTRO_LINK =
+  "underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-current";
 
 export default function Home() {
-  const { openWelcome, sendMessage } = useNiiaChat();
   const location = useLocation();
   // Human: the portfolio as designed. Agent: the same facts as plain,
   // structured text. ?mode=agent links straight to it.
@@ -109,40 +103,27 @@ export default function Home() {
         {agent ? (
           <span />
         ) : (
-          <div className="flex flex-col gap-4 text-left">
+          <div className="flex max-w-[40rem] flex-col gap-4 text-left">
             <p className="t-intro text-[16px]">
-              I design products, build with AI, and think like a founder.
+              Senior Product Designer &amp; former founder.
             </p>
-            {/* One phrase looks like text you've selected, with the Ask Niia AI pill
-                beside it (below it on phones), to show visitors they can select
-                any text and ask about it. */}
-            <div className="relative flex flex-col items-start gap-4">
-              <p className="t-intro text-[16px]">
-                <span className="md:whitespace-nowrap">
-                  What I love: collaborating with great teams,{" "}
-                  {/* The space sits inside the highlight so it stays one band on phones. */}
-                  <span className={HIGHLIGHT}>
-                    solving business problems{" "}
-                  </span>
-                </span>
-                <br className="hidden md:block" />
-                <span className={HIGHLIGHT}>through design</span>, and
-                turning ideas into real products.
-              </p>
-              {SHOW_ASK_HINT && (
-              <button
-                type="button"
-                onClick={() => {
-                  openWelcome();
-                  // The quote carries the topic, so the question doesn't repeat it.
-                  sendMessage("Tell me more about", INTRO_LOVE);
-                }}
-                className="flex items-center gap-1.5 rounded-full bg-[var(--site-accent)]/90 px-3 py-1.5 text-xs whitespace-nowrap text-white shadow-lg backdrop-blur-sm transition-transform hover:scale-105 md:absolute md:-top-5 md:left-full md:ml-1"
-              >
-                <span aria-hidden>✦</span> Ask Niia AI
-              </button>
-              )}
-            </div>
+            <p className="t-intro text-[16px]">
+              I work across{" "}
+              <Link to="/work/ios-app" className={INTRO_LINK}>consumer AI</Link>,{" "}
+              <Link to="/work/connectiq" className={INTRO_LINK}>complex B2B products</Link>,
+              and early-stage product development, from product strategy to working
+              prototypes.
+            </p>
+            <p className="t-intro text-[16px]">
+              Most recently, I worked on transforming a neuroscience-based wellness
+              app into an <span className="whitespace-nowrap">AI-first</span> coaching
+              experience.
+            </p>
+            <p className="t-intro text-[16px]">
+              Now I’m exploring{" "}
+              <Link to="/ai-playground" className={INTRO_LINK}>human–AI interaction</Link>{" "}
+              through independent experiments.
+            </p>
           </div>
         )}
       </section>
