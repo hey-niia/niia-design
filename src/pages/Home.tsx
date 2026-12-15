@@ -1,10 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Nav from "../components/Nav";
 import WorkGridCard from "../components/WorkGridCard";
 import { projects } from "../data/projects";
 import { splitIntoColumns } from "../lib/columns";
 import AgentProfile from "../components/AgentProfile";
+import NewYorkTime from "../components/NewYorkTime";
 
 // The order projects appear in on the home page. Separate from the data's order,
 // which the case studies' previous/next links follow.
@@ -15,8 +16,19 @@ const rank = (slug: string) => {
 };
 const homeProjects = [...projects].sort((a, b) => rank(a.slug) - rank(b.slug));
 
+// The links keep the page's dark ink; the text around them is the header
+// buttons' grey.
 const INTRO_LINK =
-  "underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-current";
+  "text-neutral-700 underline decoration-neutral-300 underline-offset-4 transition-colors hover:decoration-current";
+
+// The facts under the intro. Labels match the header's "Product Designer +
+// Engineer"; values match the intro's grey.
+const FACTS: { label: string; lines: ReactNode[] }[] = [
+  { label: "Based in", lines: ["New York City", <NewYorkTime />] },
+  { label: "Open to", lines: ["Senior & Founding", "Designer roles"] },
+  { label: "How", lines: ["Full-time or contract", "NYC / Remote"] },
+  { label: "Work authorization", lines: ["US Green Card", "No sponsorship"] },
+];
 
 export default function Home() {
   const location = useLocation();
@@ -95,7 +107,7 @@ export default function Home() {
         id="about"
         // Same top padding in both modes on phones, so the switch above the
         // intro never moves when you flip it. More room around the intro.
-        className={`pt-8 ${agent ? "md:pt-0" : "pb-16 md:pt-16 md:pb-24"}`}
+        className={`pt-8 ${agent ? "md:pt-0" : "pb-16 md:pt-16 md:pb-12"}`}
       >
         {/* Phones: the switch above the intro, once the header has folded
             into the menu. */}
@@ -104,23 +116,35 @@ export default function Home() {
           <span />
         ) : (
           <div className="flex max-w-[34rem] flex-col gap-3 text-left text-pretty md:mx-auto md:w-fit">
-            <p className="t-intro text-[14px]">
+            <p className="t-intro text-[14px] text-gray-500">
               I work across{" "}
               <Link to="/work/ios-app" className={INTRO_LINK}>consumer AI</Link>,{" "}
               <Link to="/work/connectiq" className={INTRO_LINK}>complex B2B</Link>, and
               early-stage product development.
             </p>
-            <p className="t-intro text-[14px]">
+            <p className="t-intro text-[14px] text-gray-500">
               Most recently, I worked on transforming a{" "}
               <span className="whitespace-nowrap">neuroscience-based</span> wellness
               app into an <span className="whitespace-nowrap">AI-first</span> coaching
               experience.
             </p>
-            <p className="t-intro text-[14px]">
+            <p className="t-intro text-[14px] text-gray-500">
               Now I’m exploring{" "}
               <Link to="/ai-playground" className={INTRO_LINK}>human–AI interaction</Link>{" "}
               through independent experiments.
             </p>
+            {/* Starts on the intro's left edge, 40px between columns; a little
+                wider than the intro, so it runs past its right edge. */}
+            <dl className="mt-13 grid grid-cols-2 gap-x-4 gap-y-5 md:mt-25 md:flex md:w-max md:gap-x-10">
+              {FACTS.map(({ label, lines }) => (
+                <div key={label}>
+                  <dt className="mb-1 font-geist-mono text-[12px] tracking-wide whitespace-nowrap text-[#b4b9c2] uppercase">{label}</dt>
+                  {lines.map((line, i) => (
+                    <dd key={i} className="ds-card-text whitespace-nowrap text-gray-500">{line}</dd>
+                  ))}
+                </div>
+              ))}
+            </dl>
           </div>
         )}
       </section>

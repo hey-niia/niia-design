@@ -88,7 +88,8 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
         {fitsInline ? (
           <>
             <nav className="flex items-center gap-x-[var(--nav-gap)] text-gray-500">
-              <Link to="/" state={{ scrollTo: "work" }} className={`soft-hover ${pathname === "/" ? "nav-active" : ""}`}>
+              {/* Never pressed in: it jumps to the projects, and home isn't "Work". */}
+              <Link to="/" state={{ scrollTo: "work" }} className="soft-hover">
                 Work
               </Link>
               <AIPlaygroundNavLink className="soft-hover" />
@@ -143,7 +144,6 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
             to="/"
             state={{ scrollTo: "work" }}
             onClick={() => setIsMenuOpen(false)}
-            className={pathname === "/" ? "nav-active" : undefined}
           >
             Work
           </Link>
