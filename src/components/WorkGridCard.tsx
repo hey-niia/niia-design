@@ -7,17 +7,33 @@ import KanbanDragCover from "./KanbanDragCover";
 // The flat colour along the bottom edge of a cover, so a stretched card can
 // grow downward in the same colour (the top of the card doesn't change).
 const COVER_EDGE: Record<string, string> = {
-  "other-projects": "#d9d9d9",
   hirement: "#b8b4c3",
 };
 
+export type Caption = { eyebrow: string; title: string; text: string };
+
+/** The home page's caption: what it is, the story in a few words, one line.
+ * The eyebrow is set like the labels in the facts row above the grid. */
+export function CardCaption({ eyebrow, title, text }: Caption) {
+  return (
+    <div className="mt-3">
+      <p className="font-geist-mono text-[12px] tracking-wide text-[#b4b9c2] uppercase">{eyebrow}</p>
+      <p className="t-card-title ds-card-title mt-1.5">{title}</p>
+      <p className="ds-card-text mt-0.5">{text}</p>
+    </div>
+  );
+}
+
 export default function WorkGridCard({
   project,
+  caption,
   titleClassName,
   uniform = false,
   fill = false,
 }: {
   project: Project;
+  /** Replaces the name, year and line under the cover (the home page). */
+  caption?: Caption;
   /** Override the title's text size — e.g. a smaller size for a denser grid. */
   titleClassName?: string;
   /** Every card's cover in the same 4:3 box, so cards in a row line up (the
@@ -98,13 +114,17 @@ export default function WorkGridCard({
       </div>
       {/* Caption after amberlle.com: the name and the year on one line, then
           one plain line about the project. No tags. */}
-      <div className="mt-2.5">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className={`t-card-title ds-card-title ${titleClassName ?? ""}`}>{name}</p>
-          <p className="t-card-meta ds-card-year shrink-0">{year}</p>
+      {caption ? (
+        <CardCaption {...caption} />
+      ) : (
+        <div className="mt-2.5">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className={`t-card-title ds-card-title ${titleClassName ?? ""}`}>{name}</p>
+            <p className="t-card-meta ds-card-year shrink-0">{year}</p>
+          </div>
+          {cardLine && <p className="ds-card-text mt-1">{cardLine}</p>}
         </div>
-        {cardLine && <p className="ds-card-text mt-1">{cardLine}</p>}
-      </div>
+      )}
     </Link>
   );
 }

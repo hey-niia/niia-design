@@ -1,20 +1,53 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Nav from "../components/Nav";
-import WorkGridCard from "../components/WorkGridCard";
-import { projects } from "../data/projects";
+import WorkGridCard, { CardCaption, type Caption } from "../components/WorkGridCard";
+import BrickCover from "../components/BrickCover";
+import { projects, type Project } from "../data/projects";
 import { splitIntoColumns } from "../lib/columns";
 import AgentProfile from "../components/AgentProfile";
 import NewYorkTime from "../components/NewYorkTime";
 
-// The order projects appear in on the home page. Separate from the data's order,
-// which the case studies' previous/next links follow.
-const HOME_ORDER = ["ios-app", "hirement", "connectiq", "other-projects"];
-const rank = (slug: string) => {
-  const i = HOME_ORDER.indexOf(slug);
-  return i === -1 ? HOME_ORDER.length : i;
-};
-const homeProjects = [...projects].sort((a, b) => rank(a.slug) - rank(b.slug));
+// The work grid, in order: the first half is the left column, the rest the
+// right. A card is a case study, or (no project) the AI Playground.
+const bySlug = (slug: string) => projects.find((p) => p.slug === slug);
+const CARDS: { slug: string; project?: Project; caption: Caption }[] = [
+  {
+    slug: "ios-app",
+    project: bySlug("ios-app"),
+    caption: {
+      eyebrow: "Neuroscience app · Consumer AI",
+      title: "From wellness app to AI coach",
+      text: "Rethinking how users interact with a neuroscience-based product.",
+    },
+  },
+  {
+    slug: "hirement",
+    project: bySlug("hirement"),
+    caption: {
+      eyebrow: "Hirement · HR Tech",
+      title: "Rethinking digital hiring workflows",
+      text: "Early-stage product design.",
+    },
+  },
+  {
+    slug: "connectiq",
+    project: bySlug("connectiq"),
+    caption: {
+      eyebrow: "ConnectIQ · Enterprise SaaS",
+      title: "Making complex field operations manageable",
+      text: "Designing an enterprise experience for operational workflows.",
+    },
+  },
+  {
+    slug: "experiments",
+    caption: {
+      eyebrow: "Independent projects",
+      title: "Experiments in human–AI interaction",
+      text: "Working prototypes and personal explorations.",
+    },
+  },
+];
 
 // The links keep the page's dark ink; the text around them is the header
 // buttons' grey.
@@ -37,15 +70,20 @@ export default function Home() {
   const [params, setParams] = useSearchParams();
   const agent = params.get("mode") === "agent";
   const setAgent = (on: boolean) =>
-    setParams(on ? { mode: "agent" } : {}, { replace: true });
+    // Keeps the state, so Work stays pressed in when you flip the view, but
+    // marked as settled, so the page doesn't jump to the projects again.
+    setParams(on ? { mode: "agent" } : {}, {
+      replace: true,
+      state: location.state ? { ...location.state, settled: true } : null,
+    });
 
   // "Work" in the header lands on the project grid, with the same 16px above
   // it as the page has on its sides. Coming from another page the images are
   // still loading, so the page grows after the first scroll: keep it on
   // target until the layout settles (or the visitor scrolls themselves).
   useEffect(() => {
-    const state = location.state as { scrollTo?: string } | null;
-    if (!state?.scrollTo) return;
+    const state = location.state as { scrollTo?: string; settled?: boolean } | null;
+    if (!state?.scrollTo || state.settled) return;
     const id = state.scrollTo;
     const go = () => {
       const el = document.getElementById(id);
@@ -158,14 +196,14 @@ export default function Home() {
       {/* On phones the columns dissolve into one list that reads across the rows
           (left, right, left, right), not down the first column and then the second. */}
       <section id="work" className="flex flex-col gap-8 sm:flex-row">
-        {splitIntoColumns(homeProjects).map((column, i) => (
+        {splitIntoColumns(CARDS).map((column, i) => (
           <div
             key={i}
             className="max-sm:contents sm:flex sm:flex-1 sm:flex-col sm:gap-8"
           >
-            {column.map((project, row) => (
+            {column.map(({ slug, project, caption }, row) => (
               <div
-                key={project.slug}
+                key={slug}
                 // The last card in each column stretches (side by side only),
                 // so both columns end on the same line.
                 className={row === column.length - 1 ? "sm:flex-1" : undefined}
@@ -173,7 +211,21 @@ export default function Home() {
                 // Neuroscience App comes first.
                 style={{ order: row * 2 + i }}
               >
-                <WorkGridCard project={project} fill={row === column.length - 1} />
+                {project ? (
+                  <WorkGridCard project={project} caption={caption} fill={row === column.length - 1} />
+                ) : (
+                  <Link to="/ai-playground" className="flex h-full flex-col">
+                    {/* 4:3, or taller when its column has room: the cover fills
+                        it and centres itself. */}
+                    <div className="relative flex-1">
+                      <div className="aspect-[4/3]" />
+                      <div className="absolute inset-0">
+                        <BrickCover label="Brick, a checklist app: a note is jotted down, dragged into the marathon goal, and shows up in the calendar" />
+                      </div>
+                    </div>
+                    <CardCaption {...caption} />
+                  </Link>
+                )}
               </div>
             ))}
           </div>

@@ -5,7 +5,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 
 const PINK_BRICK = studTile("#ef7fb2", "#7a2149", true);
@@ -42,25 +41,13 @@ export type CanvasCard = {
 
 type Props = {
   cards: CanvasCard[];
-  /** Shown at the centre of the world. */
-  center: ReactNode;
-  /** Size of the area kept clear around the centre (counts towards the bounds). */
-  centerW: number;
-  centerH: number;
-  /** Where the centre block sits in the world (default 0,0). */
-  centerX?: number;
-  centerY?: number;
   /** Centre of the pink smiley (a stud centre: 22k + 11). */
   smileAt?: { x: number; y: number };
   /** Dev only: drag the blocks around instead of panning. `id` is the card's
-   * title, or "center". */
-  /** Where the view starts: centred on the title block (default), or at the
-   * canvas's top-left corner, at the given zoom. */
-  start?:
-    | { corner: "top-left"; zoom: number }
-    /** This world point sits at the canvas's top-left corner (an exact,
-     * hand-picked opening view). */
-    | { at: { x: number; y: number }; zoom: number };
+   * title. */
+  /** Where the view starts: on the topmost project (default), or with
+   * this world point at the canvas's top-left corner (a hand-picked view). */
+  start?: { at: { x: number; y: number }; zoom: number };
   /** Room kept between the blocks and the screen edge at the canvas's edges,
    * in world px (default 60 on both axes). */
   margin?: { x: number; y: number };
@@ -87,11 +74,6 @@ const FRICTION = 0.92;
  */
 export default function InfiniteCanvas({
   cards,
-  center,
-  centerW,
-  centerH,
-  centerX = 0,
-  centerY = 0,
   smileAt: SMILE_AT = DEFAULT_SMILE_AT,
   start,
   margin = { x: FIT_MARGIN, y: FIT_MARGIN },
@@ -118,22 +100,19 @@ export default function InfiniteCanvas({
     {
       // The smiley sits one stud in from the canvas's bottom left corner
       // (the bounds sit inside it by the margin, minus one stud).
-      minX: Math.min(
-        centerX - centerW / 2,
-        SMILE_AT.x - 2.5 * STUD_PITCH - STUD_PITCH + margin.x,
-      ),
-      maxX: centerX + centerW / 2,
-      minY: centerY - centerH / 2,
-      maxY: Math.max(
-        centerY + centerH / 2,
-        SMILE_AT.y + 2.5 * STUD_PITCH + STUD_PITCH - margin.y,
-      ),
+      minX: SMILE_AT.x - 3.5 * STUD_PITCH + margin.x,
+      maxX: -Infinity,
+      minY: Infinity,
+      maxY: SMILE_AT.y + 3.5 * STUD_PITCH - margin.y,
     },
   );
   const boundsRef = useRef(bounds);
   const marginRef = useRef(margin);
   marginRef.current = margin;
   boundsRef.current = bounds;
+  // Without `start`, it opens on the top of the projects, centred.
+  const openX = (bounds.minX + bounds.maxX) / 2;
+  const openY = bounds.minY;
 
   // Zoomed all the way out, every project fits on screen (never past 100%).
   const minZoom = () => {
@@ -147,10 +126,10 @@ export default function InfiniteCanvas({
   };
 
   // Where the world's centre sits relative to the screen's centre, and the zoom.
-  // It opens on the title block (as near the screen's middle as the canvas
-  // edges allow), or, with `start`, in the top-left corner (the clamp stops a
-  // far-off camera at the canvas edges). Phones start zoomed out a little so
-  // the title and a project or two show.
+  // It opens on the topmost project (as near the screen's middle as the canvas
+  // edges allow), or, with `start`, exactly where it says.
+  // Phones start zoomed out a little so
+  // a project or two show.
   // Phones: the column of projects fills the screen's width, minus the side
   // margin, so each project keeps some studs on its left and right.
   const initialZoom = () => {
@@ -160,14 +139,19 @@ export default function InfiniteCanvas({
     return Math.min(1, v.w / (b.maxX - b.minX + marginRef.current.x * 2));
   };
   const [cam, setCam] = useState(() => {
-    if (start) return { x: 1e6, y: 1e6, z: start.zoom };
+    // Put in place once the canvas has been measured.
+    if (start) return { x: 0, y: 0, z: start.zoom };
     const z = initialZoom();
-    return { x: -centerX * z, y: -centerY * z, z };
+    return { x: -openX * z, y: -openY * z, z };
   });
   const camRef = useRef(cam);
-  // Until the visitor pans or zooms, a resize keeps the starting view (with
-  // `start`, the top-left corner) instead of the old centre point.
+  // Until the visitor pans or zooms, a resize keeps the starting view
+  // instead of the old centre point.
   const touched = useRef(false);
+  // With `start`, the plate (the studs and the smiley on them) is shifted by
+  // under one stud, so the opening view begins on whole studs at the top and
+  // left edges while the cards stay exactly where placed.
+  const plate = useRef({ x: 0, y: 0 });
   const raf = useRef<number | null>(null);
   const velocity = useRef({ x: 0, y: 0 });
   const drag = useRef<{
@@ -254,37 +238,27 @@ export default function InfiniteCanvas({
       setView(v);
       camRef.current = clamp(
         start && !touched.current
-          ? "at" in start
-            ? {
-                x: -start.at.x * start.zoom - v.w / 2,
-                y: -start.at.y * start.zoom - v.h / 2,
-                z: start.zoom,
-              }
-            : { x: 1e6, y: 1e6, z: start.zoom }
+          ? {
+              x: -start.at.x * start.zoom - v.w / 2,
+              y: -start.at.y * start.zoom - v.h / 2,
+              z: start.zoom,
+            }
           : !touched.current
             ? // Untouched: the opening view again, worked out from the
               // current size (the first measure can come before layout and
               // would otherwise leave a too-close zoom behind).
               {
-                x: -centerX * initialZoom(),
-                y: -centerY * initialZoom(),
+                x: -openX * initialZoom(),
+                y: -openY * initialZoom(),
                 z: initialZoom(),
               }
             : camRef.current,
       );
-      // Opening view: nudge (by under one stud) so the plate starts on a
-      // whole row and column at the top and left edges, instead of a sliver
-      // of cut-off studs under the header.
-      if (start && !touched.current && !("at" in start)) {
+      if (start && !touched.current) {
         const c = camRef.current;
         const tile = STUD_PITCH * c.z;
-        const mod = (n: number) => ((n % tile) + tile) % tile;
-        camRef.current = {
-          ...c,
-          // nudge down/right (never up/left), so the edge gap only grows
-          x: c.x + (tile - mod(v.w / 2 + c.x)) % tile,
-          y: c.y + (tile - mod(v.h / 2 + c.y)) % tile,
-        };
+        const cut = (n: number) => -((((n % tile) + tile) % tile) / c.z);
+        plate.current = { x: cut(v.w / 2 + c.x), y: cut(v.h / 2 + c.y) };
       }
       setCam(camRef.current);
     };
@@ -457,18 +431,8 @@ export default function InfiniteCanvas({
   const z = cam.z;
   const originX = view.w / 2 + cam.x;
   const originY = view.h / 2 + cam.y;
-  // With an exact `start.at`, the plate (studs and the smiley on them) is
-  // shifted by a constant, so it starts on whole studs at the top and left
-  // edges of that opening view while the cards stay exactly where placed.
-  const plate =
-    start && "at" in start
-      ? {
-          x: -(((-start.at.x % STUD_PITCH) + STUD_PITCH) % STUD_PITCH),
-          y: -(((-start.at.y % STUD_PITCH) + STUD_PITCH) % STUD_PITCH),
-        }
-      : { x: 0, y: 0 };
-  const plateX = originX + plate.x * z;
-  const plateY = originY + plate.y * z;
+  const plateX = originX + plate.current.x * z;
+  const plateY = originY + plate.current.y * z;
 
   return (
     <div
@@ -496,22 +460,6 @@ export default function InfiniteCanvas({
         backgroundPosition: `${plateX}px ${plateY}px`,
       }}
     >
-      <div
-        className="pointer-events-none absolute z-[2]"
-        style={{
-          left: originX + centerX * z,
-          top: originY + centerY * z,
-          transform: `translate(-50%, -50%) scale(${z})`,
-        }}
-      >
-        <div
-          data-item="center"
-          className={`pointer-events-auto ${arrange ? ARRANGE_RING : ""}`}
-        >
-          {center}
-        </div>
-      </div>
-
       {SMILE.map(([cx, cy]) => {
         const size = STUD_PITCH * z;
         return (

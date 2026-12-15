@@ -9,7 +9,11 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/niia-bieliavtseva/";
  * puts its Human / Agent switch there). The menu keeps both links. When the
  * header collapses into the menu, `aside` is not shown here. */
 export default function Nav({ aside }: { aside?: ReactNode } = {}) {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  // Home on its own isn't "Work": the key goes in once Work has been clicked,
+  // and stays in until you leave the page or click the name.
+  const workActive =
+    pathname === "/" && (state as { scrollTo?: string } | null)?.scrollTo === "work";
   const { openWelcome, close, isOpen: isChatOpen } = useNiiaChat();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [fitsInline, setFitsInline] = useState(true);
@@ -88,8 +92,7 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
         {fitsInline ? (
           <>
             <nav className="flex items-center gap-x-[var(--nav-gap)] text-gray-500">
-              {/* Never pressed in: it jumps to the projects, and home isn't "Work". */}
-              <Link to="/" state={{ scrollTo: "work" }} className="soft-hover">
+              <Link to="/" state={{ scrollTo: "work" }} className={`soft-hover ${workActive ? "nav-active" : ""}`}>
                 Work
               </Link>
               <AIPlaygroundNavLink className="soft-hover" />
@@ -144,6 +147,7 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
             to="/"
             state={{ scrollTo: "work" }}
             onClick={() => setIsMenuOpen(false)}
+            className={workActive ? "nav-active" : undefined}
           >
             Work
           </Link>

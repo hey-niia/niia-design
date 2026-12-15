@@ -972,9 +972,10 @@ export default function DrawingPad() {
             onClick={startDrawing}
             onPointerMove={addTrailPoint}
             aria-label="Start drawing"
-            className="group absolute inset-0 flex cursor-crosshair items-center justify-center"
+            className="group absolute inset-0 flex cursor-crosshair items-start justify-start p-4 md:p-6"
           >
-            {/* The whole pad is clickable; the raised key is what you see. */}
+            {/* The whole pad is clickable; the raised key is what you see. It
+                sits top-left, where the niia.design key appears once open. */}
             <span className="soft-raised soft-pill">
               <span className="sm:hidden">Tap to draw</span>
               <span className="hidden sm:inline">Click to draw</span>

@@ -150,7 +150,7 @@ export default function About() {
                 ),
                 title: "I draw",
                 label: "Sketchbook",
-                text: "My sketchbook is where I get to be wrong without consequences — no user testing, no stakeholders, just deciding something looks right and moving on. It's the fastest way I know to reset a design brain that's been staring at the same Figma file too long.",
+                text: "My sketchbook is where I get to be wrong without consequences: no user testing, no stakeholders, just deciding something looks right and moving on. It's the fastest way I know to reset a design brain that's been staring at the same Figma file too long.",
               },
               {
                 id: "yoga",
