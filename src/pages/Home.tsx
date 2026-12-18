@@ -188,7 +188,9 @@ export default function Home() {
       </section>
 
       {agent ? (
-        <div className="pt-8 md:pt-10">
+        // Right under the switch; the gap is only there when the switch is in
+        // the header (see .agent-view in index.css).
+        <div className="agent-view">
           <AgentProfile />
         </div>
       ) : (

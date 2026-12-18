@@ -40,8 +40,8 @@ export default function AgentProfile() {
   }, [format, current.url, text]);
 
   return (
-    <section className="mx-auto max-w-5xl overflow-hidden rounded-[32px] bg-neutral-100 px-4 py-6 sm:px-8 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-2 font-mono text-xs tracking-widest text-neutral-500 uppercase">
+    <section className="mx-auto max-w-5xl">
+      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs tracking-widest text-neutral-500 uppercase">
         <p>Agent view</p>
         <div className="flex gap-1" role="tablist" aria-label="Format">
           {FORMATS.map((f) => (

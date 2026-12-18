@@ -766,6 +766,10 @@ header[data-inline="true"] ~ #about .seg-under {
   display: none;
 }
 
+header[data-inline="true"] ~ .agent-view {
+  padding-top: 40px;
+}
+
 /* Always keep room for the scrollbar, so nothing shifts sideways when a page
    gets shorter or longer (e.g. flipping Human / Agent on Home). */
 html {
