@@ -156,9 +156,15 @@ export default function Home() {
           <div className="flex max-w-[34rem] flex-col gap-3 text-left text-pretty md:mx-auto md:w-fit">
             <p className="t-intro text-[14px] text-gray-500">
               I work across{" "}
-              <Link to="/work/ios-app" className={INTRO_LINK}>consumer AI</Link>,{" "}
-              <Link to="/work/connectiq" className={INTRO_LINK}>complex B2B</Link>, and
-              early-stage product development.
+              {/* A comma never starts a line: it stays with its link. */}
+              <span className="whitespace-nowrap">
+                <Link to="/work/ios-app" className={INTRO_LINK}>consumer AI</Link>,
+              </span>{" "}
+              <span className="whitespace-nowrap">
+                <Link to="/work/connectiq" className={INTRO_LINK}>complex B2B</Link>,
+              </span>{" "}
+              and <span className="whitespace-nowrap">early-stage</span> product
+              development.
             </p>
             <p className="t-intro text-[14px] text-gray-500">
               Most recently, I worked on transforming a{" "}
