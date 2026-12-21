@@ -181,7 +181,9 @@ export default function MemoryFlow({
       style={{
         backgroundImage: `${
           fadeOut
-            ? "linear-gradient(rgba(18, 20, 22, 0) 40%, rgba(18, 20, 22, 0.3) 60%, rgba(18, 20, 22, 0.75) 82%, #121416), "
+            ? // Solid for the last few pixels, so no sky shows through on the
+            // bottom row at a fractional position.
+            "linear-gradient(rgba(18, 20, 22, 0) 40%, rgba(18, 20, 22, 0.3) 58%, rgba(18, 20, 22, 0.75) 78%, #121416 94%), "
             : ""
         }linear-gradient(rgba(12, 14, 24, 0.3), rgba(12, 14, 24, 0.3)), url(/projects/ios-app/cover-bg.webp)`,
         backgroundSize: "cover",
