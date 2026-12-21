@@ -494,12 +494,14 @@ html[data-page-accent] {
        card text #a9a8a3   ~6.5:1 on a card
        quiet     (labels, numbers) stay grey-400
      Everything is neutral, not warm, so the accents carry the colour. */
-  --nd-black: #242525;
+  /* The app's own black, so the dark half runs straight on from the scroll
+     scenes above it, and its cards' grey and hairline. */
+  --nd-black: #121416;
   --nd-page: var(--nd-black);
-  --nd-box: #2c2d2d;
-  --nd-area: #2c2d2d;
+  --nd-box: #1b1f22;
+  --nd-area: #1b1f22;
   --nd-area-dot: transparent;
-  --nd-box-ring: #3f4040;
+  --nd-box-ring: #2b3031;
   --nd-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.28);
   --nd-ink-strong: #f0efeb;
   --nd-ink: #e6e5e1;
@@ -774,4 +776,71 @@ header[data-inline="true"] ~ .agent-view {
    gets shorter or longer (e.g. flipping Human / Agent on Home). */
 html {
   scrollbar-gutter: stable;
+}
+
+/* SkillCards.tsx: one card of the deck. Where it sits is set inline from the
+   scroll; it springs between places. */
+.skill-card {
+  /* The app's own card (Joyalties, Molecular balance): flat, a hairline edge,
+     the same corner at this size. */
+  min-height: 300px;
+  padding: 28px;
+  border: 1px solid #2b3031;
+  border-radius: 22px;
+  background: #1b1f22;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skill-card {
+    transition:
+      transform 600ms cubic-bezier(0.34, 1.45, 0.64, 1),
+      opacity 220ms ease;
+  }
+}
+
+/* SkillCards.tsx: the top card's icon pops up, then its tag. */
+@keyframes skill-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  55% { opacity: 1; transform: scale(1.12); }
+  78% { transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skill-pop > img,
+  .skill-pop > span {
+    transform-origin: 0% 50%;
+    animation: skill-pop 520ms ease-out 150ms both;
+  }
+  .skill-pop > span {
+    animation-delay: 320ms;
+  }
+}
+
+/* MemoryFlow.tsx: the tap on the photo icon, the picked photo's press, and
+   the glow on Oxytocin's bar as it fills. */
+@keyframes memory-tap {
+  0% { opacity: 0.45; scale: 0.4; }
+  100% { opacity: 0; scale: 1.6; }
+}
+@keyframes memory-pick {
+  0% { scale: 1; }
+  25% { scale: 0.88; }
+  60% { scale: 1.28; }
+  100% { scale: 1; }
+}
+@keyframes memory-pop {
+  0% { scale: 0.7; opacity: 0; }
+  45% { scale: 1.05; opacity: 1; }
+  72% { scale: 0.98; }
+  100% { scale: 1; }
+}
+@keyframes memory-pump {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.22); }
+  60% { transform: scale(0.95); }
+  80% { transform: scale(1.04); }
+}
+@keyframes memory-glow {
+  0% { box-shadow: 0 0 0 rgba(47, 184, 157, 0); filter: brightness(1); }
+  60% { box-shadow: 0 0 3cqw rgba(47, 184, 157, 0.9); filter: brightness(1.25); }
+  100% { box-shadow: 0 0 1.2cqw rgba(47, 184, 157, 0.55); filter: brightness(1.05); }
 }

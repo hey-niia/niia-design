@@ -9,8 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import TimeAssignHero from "../components/TimeAssignHero";
-import { Link, useParams } from "react-router-dom";
-import { getProject, projects, type ContentBlock, type Credit } from "../data/projects";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+import { getProject, projects, resultBlocks, type ContentBlock, type Credit } from "../data/projects";
 import AnnotatedImage from "../components/AnnotatedImage";
 import BeforeAfter from "../components/BeforeAfter";
 import CardCarousel from "../components/CardCarousel";
@@ -44,7 +44,10 @@ import ToolMap from "../components/ToolMap";
 import UserGroups from "../components/UserGroups";
 import WiggleText from "../components/WiggleText";
 import SkillsBackdrop from "../components/SkillsBackdrop";
+import MemoryFlow from "../components/MemoryFlow";
 import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
+import LevelTransition from "../components/LevelTransition";
+import YouScreenBuild from "../components/YouScreenBuild";
 import WorkGridCard from "../components/WorkGridCard";
 import { splitIntoColumns } from "../lib/columns";
 import { useAutoplayInView } from "../lib/useAutoplayInView";
@@ -106,7 +109,7 @@ function CreditAvatars({ credits }: { credits: Credit[] }) {
   return (
     <div
       ref={containerRef}
-      className="mt-2 flex -space-x-2"
+      className="mt-2 flex flex-wrap -space-x-2 gap-y-1"
       onMouseLeave={() => setHover({ index: null, phase: "out" })}
     >
       {credits.map((credit, i) => {
@@ -135,10 +138,13 @@ function CreditAvatars({ credits }: { credits: Credit[] }) {
             >
               {credit.initials}
             </button>
+            {/* Not laid out while hidden: an invisible label still made a
+                phone's page wider than the screen. The right half's labels
+                hang left from their avatar, so they stay on screen too. */}
             <span
-              className={`pointer-events-none absolute top-full left-1/2 z-20 mt-2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white transition-opacity group-hover:opacity-100 ${
-                activeIndex === i ? "opacity-100" : "opacity-0"
-              }`}
+              className={`pointer-events-none absolute top-full z-20 mt-2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white group-hover:block ${
+                i >= credits.length / 2 ? "right-0" : "left-1/2 -translate-x-1/2"
+              } ${activeIndex === i ? "block" : "hidden"}`}
             >
               {credit.label}
             </span>
@@ -806,11 +812,11 @@ function Block({
       return (
         <div className="my-4 flex flex-col gap-6 sm:flex-row">
           {block.images.map((img) => (
-            <div key={img.src} className="sm:flex-1">
+            <div key={img.src} className={block.phones ? "mx-auto w-full max-w-[280px] sm:flex-1" : "sm:flex-1"}>
               <img
                 src={img.src}
                 alt={img.alt}
-                className={`w-full cursor-none ${
+                className={`w-full cursor-none ${block.phones ? "aspect-[1179/2556] object-cover object-top" : ""} ${
                   block.plain
                     ? `${FRAME_RADIUS} shadow-[0_2px_4px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.08)] ring-1 ring-black/10`
                     : ""
@@ -845,9 +851,108 @@ const TOGGLE_TONE: Record<string, ToggleTone> = {
   hirement: "purple",
 };
 
+/**
+ * A locked case study asks for a code first. The site is static, so this
+ * only keeps a page out of casual view: the content still ships in the
+ * bundle. Only the code's SHA-256 is here; once it's right, this browser
+ * remembers it.
+ */
+const PASSWORD_SHA256 = "2cb6318b9f4550a828e3567463a256327bc37dc992c988810cf4a4a8ed8ce5d9";
+const UNLOCK_KEY = "niia-unlocked";
+
+async function sha256(text: string) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function PasswordGate({ name, onUnlock }: { name: string; onUnlock: () => void }) {
+  const [value, setValue] = useState("");
+  const [wrong, setWrong] = useState(false);
+  return (
+    <main className="pb-12">
+      <Nav />
+      <section className="mx-auto flex max-w-[22rem] flex-col gap-4 pt-24 pb-32">
+        <p className="font-geist-mono text-[12px] tracking-wide text-[#b4b9c2] uppercase">
+          Locked
+        </p>
+        <h1 className="ds-card-title">{name}</h1>
+        <p className="ds-body text-gray-500">
+          This case study is under NDA. Enter the code to read it.
+        </p>
+        <form
+          className="flex items-center gap-2"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if ((await sha256(value.trim())) === PASSWORD_SHA256) {
+              localStorage.setItem(UNLOCK_KEY, PASSWORD_SHA256);
+              onUnlock();
+            } else {
+              setWrong(true);
+            }
+          }}
+        >
+          <input
+            type="password"
+            autoFocus
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              setWrong(false);
+            }}
+            aria-label="Code"
+            placeholder="Code"
+            className="ds-body !my-0 h-9 min-w-0 flex-1 rounded-full bg-white px-4 ring-1 ring-black/10 outline-none focus:ring-neutral-400"
+          />
+          <button type="submit" className="soft-hover soft-key gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase">
+            Open
+          </button>
+        </form>
+        {wrong && <p className="ds-body text-[#e65f2e]">That's not it. Try again?</p>}
+        <Link to="/" className="ds-body text-gray-500 underline underline-offset-4">
+          ← Back to work
+        </Link>
+      </section>
+    </main>
+  );
+}
+
 export default function CaseStudy() {
   const { slug } = useParams<{ slug: string }>();
   const project = slug ? getProject(slug) : undefined;
+  const [unlocked, setUnlocked] = useState(
+    () => localStorage.getItem(UNLOCK_KEY) === PASSWORD_SHA256,
+  );
+  if (project?.locked && !unlocked) {
+    return <PasswordGate name={project.name} onUnlock={() => setUnlocked(true)} />;
+  }
+  return <CaseStudyPage key={slug} />;
+}
+
+function CaseStudyPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const project = slug ? getProject(slug) : undefined;
+  // A case study opens on the short version: the problem, the task, and the
+  // finished screens. "Process" opens the whole story; ?view=process links
+  // straight to it, and so does a link to one of its sections.
+  const [params, setParams] = useSearchParams();
+  const { hash } = useLocation();
+  const process =
+    params.get("view") === "process" ||
+    !!project?.content.some((b) => b.type === "section" && `#${b.id}` === hash);
+  const setProcess = (on: boolean) =>
+    setParams(on ? { view: "process" } : {}, { replace: true });
+  const content = useMemo(
+    () =>
+      !project
+        ? []
+        : process
+          ? // The memory walkthrough's older phone version gives way to the
+            // memory flow above the dark half (heroAnimation).
+            project.content.filter((b) => !(project.heroAnimation === "skill-tags" && b.type === "flow-animation"))
+          : resultBlocks(project),
+    [project, process],
+  );
+  const viewRef = useRef<HTMLDivElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeId, setActiveId] = useState("overview");
   // True once the dark half has scrolled up behind the contents list.
@@ -858,11 +963,11 @@ export default function CaseStudy() {
   const images = useMemo(() => {
     const list: { src: string; alt: string }[] = [];
     if (project?.hero) list.push(project.hero);
-    if (project?.featured) {
+    if (process && project?.featured) {
       list.push({ src: project.featured.before, alt: project.featured.beforeAlt });
       list.push({ src: project.featured.after, alt: project.featured.afterAlt });
     }
-    for (const block of project?.content ?? []) {
+    for (const block of content) {
       if (block.type === "image") list.push({ src: block.src, alt: block.alt });
       else if (block.type === "annotated-image") {
         list.push({ src: block.src, alt: block.alt });
@@ -877,7 +982,7 @@ export default function CaseStudy() {
       }
     }
     return list;
-  }, [project]);
+  }, [project, process, content]);
   // A page with its own accent paints the whole window in it, the nav
   // included (it sits outside this page). index.css gives it priority over the
   // Tweak panel's accent while the page is open.
@@ -918,11 +1023,11 @@ export default function CaseStudy() {
 
   const toc = useMemo(() => {
     const items = [{ id: "overview", title: "Overview" }];
-    for (const block of project?.content ?? []) {
+    for (const block of content) {
       if (block.type === "section") items.push({ id: block.id, title: block.title });
     }
     return items;
-  }, [project]);
+  }, [content]);
 
   useEffect(() => {
     if (toc.length <= 1) return;
@@ -974,15 +1079,14 @@ export default function CaseStudy() {
     );
   }
 
-  const hasToc = toc.length > 1;
   // Every case study numbers its sections ("01/"); on the dark-visuals pages
   // `groupVisuals` does the counting.
   let sectionCount = 0;
-  const numberedContent = project.content.map((block) => ({
+  const numberedContent = content.map((block) => ({
     block,
     sectionNumber: block.type === "section" ? ++sectionCount : undefined,
   }));
-  const impactCards = project.impact && project.impact.length > 0 && (
+  const impactCards = process && project.impact && project.impact.length > 0 && (
     // A Nadiia card on its dotted field, the same one the research columns use;
     // on a dark page the field and the card repaint themselves (see index.css).
     // Body text matches Role and Team above (14px).
@@ -1009,7 +1113,7 @@ export default function CaseStudy() {
   );
   const openImage = (src: string) =>
     setLightboxIndex(images.findIndex((img) => img.src === src));
-  const featuredToggle = project.featured && (
+  const featuredToggle = process && project.featured && (
     <BeforeAfter {...project.featured} onImageClick={openImage} zoomCursor={zoomCursor} />
   );
 
@@ -1044,42 +1148,43 @@ export default function CaseStudy() {
               so it starts at the top of the page, opposite the content start.
               Needs real estate beyond max-w-4xl on both sides, hence the wide
               custom breakpoint. */}
-          {hasToc && (
-            <aside className="hidden min-[1360px]:absolute min-[1360px]:inset-y-0 min-[1360px]:right-full min-[1360px]:mr-20 min-[1360px]:block min-[1360px]:w-32">
-              <div className="min-[1360px]:sticky min-[1360px]:top-24">
-                <Link
-                  to="/"
-                  className={`mb-6 block text-sm hover:text-[var(--site-accent)] ${
-                    tocOnDark ? "text-neutral-400" : "text-gray-400"
-                  }`}
-                >
-                  <WiggleText>← Back</WiggleText>
-                </Link>
-                <nav>
-                  <ul className="flex flex-col gap-3">
-                    {toc.map((item) => (
-                      <li key={item.id}>
-                        <a
-                          href={`#${item.id}`}
-                          className={`text-sm transition-colors hover:text-[var(--site-accent)] ${
-                            activeId === item.id
-                              ? tocOnDark
-                                ? "font-medium text-neutral-100"
-                                : "font-medium text-black"
-                              : tocOnDark
-                                ? "text-neutral-400"
-                                : "text-gray-400"
-                          }`}
-                        >
-                          {item.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              </div>
-            </aside>
-          )}
+          <aside className="hidden min-[1360px]:absolute min-[1360px]:inset-y-0 min-[1360px]:right-full min-[1360px]:mr-20 min-[1360px]:block min-[1360px]:w-32">
+            <div className="min-[1360px]:sticky min-[1360px]:top-24">
+              <Link
+                to="/"
+                className={`mb-6 block text-sm hover:text-[var(--site-accent)] ${
+                  tocOnDark ? "text-neutral-400" : "text-gray-400"
+                }`}
+              >
+                <WiggleText>← Back</WiggleText>
+              </Link>
+              {/* The contents list belongs to the full story. */}
+              {process && (
+              <nav>
+                <ul className="flex flex-col gap-3">
+                  {toc.map((item) => (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        className={`text-sm transition-colors hover:text-[var(--site-accent)] ${
+                          activeId === item.id
+                            ? tocOnDark
+                              ? "font-medium text-neutral-100"
+                              : "font-medium text-black"
+                            : tocOnDark
+                              ? "text-neutral-400"
+                              : "text-gray-400"
+                        }`}
+                      >
+                        {item.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              )}
+            </div>
+          </aside>
 
           <header className="border-b border-gray-200 pb-8">
             <p className="ds-eyebrow">
@@ -1149,12 +1254,66 @@ export default function CaseStudy() {
             {!project.darkPage && impactCards}
           </section>
 
+          <div ref={viewRef} className="scroll-mt-8 pt-8 pb-10">
+            <div
+              role="group"
+              aria-label="How much to show"
+              className="seg font-geist-mono text-[12px] tracking-wide uppercase"
+            >
+              {([
+                ["Results", false],
+                ["Process", true],
+              ] as const).map(([label, on]) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={process === on}
+                  onClick={() => setProcess(on)}
+                  className="uppercase"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {!process && (
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10">
+                <div>
+                  <h2 className="ds-card-title">Problem</h2>
+                  <p className="ds-body">{project.brief.problem}</p>
+                </div>
+                <div>
+                  <h2 className="ds-card-title">What I had to do</h2>
+                  <p className="ds-body">{project.brief.task}</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* The memory flow on its sky, edge to edge, sinking into black; the
+              black runs on without a break through the You screen scene (it
+              builds itself, scrolls on to the skill cards, then deals them one
+              by one) into the dark half below. The same in Results and
+              Process. `clip`, not `hidden`: hidden would unpin the scene. */}
+          {project.heroAnimation === "skill-tags" && (
+            <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
+              <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
+              <YouScreenBuild label="The You screen: profile, level, streaks, molecular balance and joyalties fly in one by one and form the screen" />
+            </div>
+          )}
+
           {/* Impact down, on Dark Matter's charcoal: the page's own components
               follow through the Nadiia variables the wrapper repaints. */}
           <DarkHalf on={!!project.darkPage} onEnter={setTocOnDark}>
 
           {/* After the overview, so its rule stays right under Role / Team / Timeline. */}
-          {project.heroAnimation === "connectiq-time-assign" && project.hero ? (
+          {project.heroAnimation === "skill-tags" ? (
+            // Results: the progress card opening into the Levels screen.
+            !process && (
+              <div>
+                <LevelTransition label="In the coach chat, the 'You are making huge progress! 67%' card is tapped and opens into the Levels screen: Level 4, Practitioner, 67% of the way to Level 5" />
+              </div>
+            )
+          ) : project.heroAnimation === "connectiq-time-assign" && project.hero ? (
             <div className="pt-8">
               <div className={`overflow-hidden ${FRAME_RADIUS} shadow-[0_2px_4px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.08)] ring-1 ring-black/10`}>
                 <TimeAssignHero label="A job's time is set to 8:00 from the time-slot dropdown, then the job moves from To do into In progress" />
@@ -1177,7 +1336,7 @@ export default function CaseStudy() {
 
           <section className="py-8">
             {project.darkVisuals
-              ? groupVisuals(project.content).map((group) => {
+              ? groupVisuals(content).map((group) => {
                   const blocks = group.map(({ block, index, sectionNumber }) => (
                     <Block
                       key={index}
@@ -1219,6 +1378,21 @@ export default function CaseStudy() {
               {project.darkPage && impactCards}
             </section>
           </DarkHalf>
+
+          {!process && (
+            <div className="flex justify-center pt-14">
+              <button
+                type="button"
+                onClick={() => {
+                  setProcess(true);
+                  viewRef.current?.scrollIntoView();
+                }}
+                className="soft-hover soft-key cursor-pointer gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
+              >
+                Read the full process
+              </button>
+            </div>
+          )}
         </div>
 
         {moreProjects.length > 0 && (

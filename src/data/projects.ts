@@ -93,6 +93,8 @@ export type ContentBlock =
       images: { src: string; alt: string; caption?: string }[];
       /** Each screen in the case study's frame (rounded, hairline, soft shadow) on the white page. */
       plain?: boolean;
+      /** Phone screens side by side, long ones cut to the first screenful (the zoom shows it all). */
+      phones?: boolean;
     }
   /**
    * Toggle between one surface before and after the redesign.
@@ -208,6 +210,17 @@ export interface ImpactStat {
   result: string;
 }
 
+/** The short version a case study opens with: what was wrong, what had to be
+ * done, and the finished screens. The full story is behind "Process". */
+export interface Brief {
+  problem: string;
+  task: string;
+  /** Pictures out of `content`, by file, in this order: an image's `src`, a
+   *  before/after's `after`, or "flow" for the flow animation. A nested list
+   *  sits side by side, as phones. */
+  results: (string | string[])[];
+}
+
 /** One avatar in the team credit row next to `team` — placeholder initials, not real photos. */
 export interface Credit {
   /** Short text shown inside the circle, e.g. "Me" or "RA". */
@@ -254,7 +267,9 @@ export interface Project {
   /** Screenshot shown right under Role / Team / Timeline, before `featured`. */
   hero?: { src: string; alt: string };
   /** A coded animation shown in place of `hero` (which stays as its label). */
-  heroAnimation?: "connectiq-time-assign";
+  heroAnimation?: "connectiq-time-assign" | "skill-tags";
+  /** Behind a password on this site (see CaseStudy's PasswordGate). */
+  locked?: boolean;
   /** Before/after toggle shown right under Role / Team / Timeline. */
   featured?: Extract<ContentBlock, { type: "before-after" }>;
   /** Every visual sits on a full-bleed dark grey band, and sections are numbered — the PDF case study look. */
@@ -262,6 +277,7 @@ export interface Project {
   /** Sections are numbered ("01/"), and everything from Impact down is on
    *  Dark Matter's charcoal — for a case study whose product is dark. */
   darkPage?: boolean;
+  brief: Brief;
   content: ContentBlock[];
 }
 
@@ -314,6 +330,10 @@ export const projects: Project[] = [
     tools: ["Figma", "Claude", "Notion", "Amplitude"],
     // Home page: the same memory flow the case study opens with.
     coverAnimation: "matter-flow",
+    // The memory flow, then the icon set with its six cards (Results).
+    heroAnimation: "skill-tags",
+    // Password gate (CaseStudy.tsx) off for now; set true to lock again.
+    locked: false,
     darkPage: true,
     screenshots: [
       // The video's own first frame: shown before it plays, and instead of it
@@ -341,6 +361,19 @@ export const projects: Project[] = [
         result: "selected again, across multiple countries, after the redesign shipped.",
       },
     ],
+    brief: {
+      problem:
+        "Only 39% of people who started a trial ever logged a single memory, the one action the whole product is built on. The home screen asked for four things at once and explained none of them.",
+      task:
+        "Turn a complex multi-feature app into one guided AI coach, so a new user gets to that first memory without having to learn six neurotransmitter systems first.",
+      results: [
+        // The memory walkthrough now opens Results (MemoryFlow), so the older
+        // phone walkthrough is left to Process.
+        // The You screen, the skill cards and the progress card opening into
+        // Levels are live above this (YouScreenBuild, LevelTransition).
+        "/projects/ios-app/5.webp",
+      ],
+    },
     content: [
       {
         // Replaces the old hero-coaching.mp4 screen recording. Built from the
@@ -1035,6 +1068,18 @@ export const projects: Project[] = [
       plain: true,
     },
     darkVisuals: true,
+    brief: {
+      problem:
+        "Every install, broken screen, and renewed contract ran through Airtable, Fillout forms, and Slack messages. Field installers had no tool of their own, and clients had no view of their jobs.",
+      task:
+        "Design one platform for planning, dispatch, installation, and reporting, shared by the internal team, partners, and clients.",
+      results: [
+        "/projects/connectiq/internal-dashboard.webp",
+        "/projects/connectiq/dispatch-map.webp",
+        "/projects/connectiq/client-dashboard-figma.webp",
+        "/projects/connectiq/job-modal-dark.webp",
+      ],
+    },
     content: [
       { type: "section", id: "problem", title: "Problem" },
       {
@@ -1602,6 +1647,7 @@ export const projects: Project[] = [
         plain: true,
         // From Niia's own 3× export (Desktop/Dashboard.png), downsized to 2×; new name so old caches don't linger.
         src: "/projects/connectiq/client-dashboard-figma.webp",
+        caption: "Client portal, concept",
         alt: "Client portal concept: a greeting, tiles for installations done, in progress, tickets open, and subscriptions expiring, a location table with hardware serials and warranty dates, an installations-over-time chart, SLA compliance, and issues by category",
       },
 
@@ -1658,6 +1704,18 @@ export const projects: Project[] = [
       alt: "Hirement's loops list, grouped by role: candidates, interview progress, interviewers and ratings in one table",
     },
     lastUpdated: "2023",
+    brief: {
+      problem:
+        "Hiring teams ran ad hoc interview rounds with no shared rubric, so different interviewers couldn't evaluate the same candidate consistently.",
+      task:
+        "Turn the founder's early idea into a complete product design: structured, repeatable interview loops, with one side for the recruiter and one for the candidate.",
+      results: [
+        "/projects/hirement/3.webp",
+        "/projects/hirement/4.webp",
+        "/projects/hirement/5.webp",
+        "/projects/hirement/6.webp",
+      ],
+    },
     content: [
       { type: "section", id: "problem", title: "Problem" },
       {
@@ -1809,6 +1867,15 @@ export const projects: Project[] = [
       },
     ],
     lastUpdated: "2023–2026",
+    brief: {
+      problem:
+        "The client had no website, and needed one that could explain digital signage technology to potential customers.",
+      task:
+        "Design it from scratch in a month, and make it read as a real company, not a spec sheet.",
+      results: [
+        "/projects/digitalscreen/1.png",
+      ],
+    },
     content: [
       { type: "section", id: "problem", title: "Problem" },
       {
@@ -1855,6 +1922,24 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+/** The pictures a project's brief asks for, as blocks ready to render. */
+export function resultBlocks(project: Project): ContentBlock[] {
+  const find = (key: string): ContentBlock | undefined => {
+    for (const b of project.content) {
+      if (b.type === "flow-animation" && key === "flow") return b;
+      if (b.type === "image" && b.src === key) return b;
+      if (b.type === "before-after" && b.after === key) {
+        return { type: "image", src: b.after, alt: b.afterAlt, maxWidth: b.maxWidth, viewportHeight: b.viewportHeight, plain: b.plain };
+      }
+    }
+  };
+  return project.brief.results.flatMap((entry): ContentBlock[] => {
+    if (typeof entry === "string") return [find(entry) ?? []].flat();
+    const images = entry.map(find).filter((b) => b?.type === "image");
+    return [{ type: "gallery", plain: true, phones: true, images: images.map(({ src, alt }) => ({ src, alt })) }];
+  });
+}
 
 export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
