@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NTS } from "../data/neurotransmitters";
+import { useScrollProgress } from "../lib/useScrollProgress";
 
 /**
  * The Neuroscience App case study's Results animation: logging a memory, in
@@ -16,7 +17,11 @@ import { NTS } from "../data/neurotransmitters";
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
  *    whole screen comes back.
  *
- * Moves between shots overshoot and settle, so each action lands with a bounce.
+ * It plays as you scroll: the sky stays put and fills the window while the
+ * page scrolls through it, each stretch of scroll moves the story on a shot
+ * (the typing follows the scroll letter by letter), and scrolling back plays
+ * it backwards. Moves between shots overshoot and settle, so each action
+ * lands with a bounce.
  *
  * The phone is the still cover-screen.webp (923×2000); everything that moves
  * is drawn over it in the app's colours. Positions inside the phone are in
@@ -83,6 +88,11 @@ const HOLD: Record<Phase, number> = {
   out: 2100,
 };
 const TYPE_MS = 55;
+// How much of the scroll each shot gets, in the same units as the old timed
+// version: typing takes as long as it did, every other shot its hold.
+const TYPING = 700 + MESSAGE.length * TYPE_MS;
+const SPANS = ORDER.map((p) => (p === "type" ? TYPING + HOLD.type : HOLD[p]));
+const TOTAL = SPANS.reduce((a, b) => a + b, 0);
 
 const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 /** Overshoots a little and settles: every move between shots lands with a bounce. */
@@ -99,21 +109,22 @@ export default function MemoryFlow({
 }) {
   const [phase, setPhase] = useState<Phase>("type");
   const [chars, setChars] = useState(0);
-  const [running, setRunning] = useState(false);
   const [fit, setFit] = useState(2.6);
   const [stageH, setStageH] = useState(600);
+  const track = useRef<HTMLDivElement>(null);
+  const pinned = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
 
-  // Play only while on screen.
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(([e]) => setRunning(e.isIntersecting), { threshold: 0.4 });
-    io.observe(el);
-    return () => io.disconnect();
+  // The scroll picks the shot, and how much of the message is typed.
+  const onProgress = useCallback((p: number) => {
+    let t = p * TOTAL;
+    let i = 0;
+    while (i < ORDER.length - 1 && t >= SPANS[i]) t -= SPANS[i++];
+    setPhase(ORDER[i]);
+    setChars(i > 0 ? MESSAGE.length : Math.max(0, Math.min(MESSAGE.length, Math.ceil((t - 700) / TYPE_MS))));
   }, []);
+  useScrollProgress(track, pinned, onProgress, 0);
 
   // How far the camera can move in and still keep the phone's width in frame.
   useEffect(() => {
@@ -128,20 +139,6 @@ export default function MemoryFlow({
     return () => window.removeEventListener("resize", measure);
   }, []);
 
-  useEffect(() => {
-    if (!running) return;
-    let t: number;
-    if (phase === "type" && chars < MESSAGE.length) {
-      t = window.setTimeout(() => setChars(chars + 1), chars === 0 ? 700 : TYPE_MS);
-    } else {
-      t = window.setTimeout(() => {
-        const next = ORDER[(ORDER.indexOf(phase) + 1) % ORDER.length];
-        if (next === "type") setChars(0);
-        setPhase(next);
-      }, HOLD[phase]);
-    }
-    return () => window.clearTimeout(t);
-  }, [running, phase, chars]);
 
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const sheetUp = at("sheet") && !at("fly");
@@ -172,11 +169,12 @@ export default function MemoryFlow({
   const pickRect = sent ? BUBBLE : tileAt(PICK);
 
   return (
+    // Tall, so there's scroll to play it through; the sky inside is held
+    // full-window while that scroll goes by.
+    <div ref={track} role="img" aria-label={label} className="h-[450vh]">
     <div
-      ref={stage}
-      role="img"
-      aria-label={label}
-      className="relative h-[440px] w-full overflow-hidden sm:h-[600px]"
+      ref={pinned}
+      className="sticky top-0 h-[100svh] w-full overflow-hidden"
       // The app's own sky, dimmed enough for the bars' white labels.
       style={{
         backgroundImage: `${
@@ -190,6 +188,8 @@ export default function MemoryFlow({
         backgroundPosition: "center",
       }}
     >
+      {/* The frame the camera works in, in the middle of the window. */}
+      <div ref={stage} className="absolute inset-x-0 top-1/2 h-[440px] -translate-y-1/2 sm:h-[600px]">
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={phone}
@@ -454,6 +454,8 @@ export default function MemoryFlow({
           </div>
         </div>
       </div>
+      </div>
+    </div>
     </div>
   );
 }
