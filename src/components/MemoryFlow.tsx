@@ -9,7 +9,7 @@ import SceneCaption from "./SceneCaption";
  *
  * 1. Only the Message field, on its own: a memory is typed. Then
  *    the camera pulls back and the rest of the Coaching screen appears
- *    around it.
+ *    around it, with the coach's greeting.
  * 2. A tap on the photo icon in the field.
  * 3. The photo sheet rises and the pictures whoosh in, one after another.
  * 4. One is picked: it grows, settles, and flies up into the chat as your
@@ -25,12 +25,14 @@ import SceneCaption from "./SceneCaption";
  * it backwards. Moves between shots overshoot and settle, so each action
  * lands with a bounce.
  *
- * The phone is the still cover-screen.webp (923×2000); everything that moves
+ * The phone is the still chat-empty.webp (923×2000: cover-screen.webp with
+ * nothing in the chat); everything that moves
  * is drawn over it in the app's colours. Positions inside the phone are in
  * cqw (1cqw = 1% of the phone's width), so the whole phone scales as one.
  * The photos are cut from the app's Moment ideas sheet (memory-photos/).
  */
 const MESSAGE = "Had dinner with old friends tonight";
+const GREETING = "Hi Niia, how are you doing today?";
 const REPLY =
   "Close friends, a long table, a lot of laughing: that's an oxytocin moment. It's the signal behind trust and belonging.";
 
@@ -236,7 +238,7 @@ export default function MemoryFlow({
         >
           {/* Everything but the field, which appears as the camera pulls back. */}
           <img
-            src="/projects/ios-app/cover-screen.webp"
+            src="/projects/ios-app/chat-empty.webp"
             alt=""
             className="block size-full rounded-[28px]"
             style={{
@@ -246,7 +248,7 @@ export default function MemoryFlow({
           />
           {/* The field on its own: the same picture, cut to the field. */}
           <img
-            src="/projects/ios-app/cover-screen.webp"
+            src="/projects/ios-app/chat-empty.webp"
             alt=""
             className="absolute inset-0 block size-full"
             style={{
@@ -263,11 +265,24 @@ export default function MemoryFlow({
             className="absolute inset-0 overflow-hidden rounded-[28px]"
             style={layer}
           >
-          {/* 4: the chat clears for your new message and the coach's reply. */}
-          <div
-            className="absolute inset-x-0 bg-[#121416] transition-opacity duration-300"
-            style={{ top: "37cqw", height: `${185 - 37}cqw`, opacity: sent ? 1 : 0 }}
-          />
+          {/* 1: the coach's greeting; it goes up and off for your message. */}
+          <p
+            className="absolute text-white"
+            style={{
+              left: "6cqw",
+              right: "8cqw",
+              top: `${BUBBLE.top}cqw`,
+              fontFamily: "Geist, sans-serif",
+              fontSize: "3.9cqw",
+              lineHeight: 1.45,
+              opacity: alone || sent ? 0 : 1,
+              transform: alone ? BELOW : sent ? "translateY(-8cqw)" : "none",
+              transition: alone ? "none" : sent ? `transform 400ms ${EASE}, opacity 250ms ease` : IN(450),
+            }}
+          >
+            {GREETING}
+          </p>
+          {/* 4: your message, and the coach's reply. */}
           <p
             className="absolute rounded-[3cqw] bg-[#2a2e33] text-white "
             style={{
