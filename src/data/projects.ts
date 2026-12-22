@@ -326,7 +326,7 @@ export const projects: Project[] = [
     // The small line above the title, since the title is now the project name.
     eyebrow: "iOS App · Client (NDA)",
     summary:
-      "Redesigned an Apple App of the Day: a neuroscience-backed wellness app, taken from a complex multi-feature product to a single guided AI coach. First-memory activation went from 39% to 60%.",
+      "From a complex multi-feature product to a single guided AI coach. First-memory activation went from 39% to 60%.",
     client: "Client (NDA)",
     role: "Product design, design systems, UX research, App Store creative",
     team: "Product manager, three engineers, a co-founder, and neuroscience research advisors from university partnerships",
