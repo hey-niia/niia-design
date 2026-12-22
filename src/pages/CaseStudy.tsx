@@ -1316,12 +1316,12 @@ function CaseStudyPage() {
                       {project.brief.outcomes.items.map((o) => (
                         <div key={o.metric}>
                           <dt className="ds-body !my-0">{o.metric}</dt>
-                          <dd className="ds-title !mb-0 tabular-nums">{o.value}</dd>
-                          <dd className="ds-body !mt-1 !mb-0">{o.text}</dd>
+                          <dd className="ds-body !my-0 !text-neutral-900 tabular-nums">{o.value}</dd>
+                          <dd className="ds-body !my-0">{o.text}</dd>
                         </div>
                       ))}
                     </dl>
-                    <p className="ds-card-text mt-5">{project.brief.outcomes.note}</p>
+                    <p className="ds-body !mt-5">{project.brief.outcomes.note}</p>
                   </div>
                 )}
               </div>
