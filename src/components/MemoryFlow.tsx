@@ -26,7 +26,7 @@ import SceneCaption from "./SceneCaption";
  * lands with a bounce.
  *
  * The phone is the still chat-empty.webp (923×2000: cover-screen.webp with
- * nothing in the chat); everything that moves
+ * nothing in the chat and no header bars); everything that moves
  * is drawn over it in the app's colours. Positions inside the phone are in
  * cqw (1cqw = 1% of the phone's width), so the whole phone scales as one.
  * The photos are cut from the app's Moment ideas sheet (memory-photos/).
@@ -187,7 +187,8 @@ export default function MemoryFlow({
   // to the field, so the last loop's chat doesn't fade out behind it.
   const layer = {
     opacity: alone || bare ? 0 : 1,
-    transition: alone ? "none" : "opacity 350ms ease",
+    // In step with the still behind it.
+    transition: alone ? "none" : bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
   };
 
   const pickRect = sent ? BUBBLE : tileAt(PICK);
@@ -233,7 +234,7 @@ export default function MemoryFlow({
             // The jump back to the field at the start of a loop is a cut.
             transition: alone
               ? "none"
-              : `transform 950ms ${SPRING}, box-shadow 600ms ease ${bare ? 0 : 300}ms`,
+              : `transform 950ms ${SPRING}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms`,
           }}
         >
           {/* Everything but the field, which appears as the camera pulls back. */}
@@ -442,24 +443,21 @@ export default function MemoryFlow({
           />
 
           </div>
-          {/* 5: the header's six neurotransmitter bars, redrawn crisp and
-              bright over the screenshot's dimmed ones so they read when the
-              camera is close; Oxytocin's fills slowly and glows. */}
+          {/* 5: the header's six neurotransmitter bars, drawn here and not in
+              the still, so they stay on their own when the screen fades, with
+              nothing behind them; Oxytocin's fills slowly and glows. */}
           <div
             className="absolute inset-x-0"
             style={{
               top: `${HEADER.top}cqw`,
               height: `${HEADER.height}cqw`,
-              // Inside the screen it covers the screenshot's own bars; on its
-              // own there's no panel, just the bars on the sky.
-              background: bare ? "rgba(18, 20, 22, 0)" : "rgba(18, 20, 22, 1)",
               // On the field alone there are no bars yet.
               opacity: alone ? 0 : 1,
               // Under the sheet's scrim too (it sits over the screen layer).
               filter: sheetUp ? "brightness(0.45)" : "none",
               transition: alone
                 ? "none"
-                : `background 350ms ease, opacity 500ms ease 120ms, filter ${sheetUp ? 400 : 300}ms ease`,
+                : `opacity 500ms ease 120ms, filter ${sheetUp ? 400 : 300}ms ease`,
             }}
           >
             {NTS.map((nt, i) => {
