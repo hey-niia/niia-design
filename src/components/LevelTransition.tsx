@@ -33,9 +33,12 @@ const SHOWN = CARD.height / SMALL; // in the screen's own cqw
 type Phase = "chat" | "tap" | "open" | "count" | "all" | "stack";
 const ORDER: Phase[] = ["chat", "tap", "open", "count", "all", "stack"];
 /** Where each shot starts, as part of the whole scroll. */
-const STARTS = [0, 0.08, 0.12, 0.22, 0.6, 0.72];
+const STARTS = [0, 0.085, 0.13, 0.2, 0.6, 0.74];
 /** The Levels screen scrolls over this stretch, to its end. */
-const PAGE_SCROLL = [0.32, 0.54];
+const PAGE_SCROLL = [0.26, 0.54];
+/** Then the stacked list scrolls to its end, past the locked levels. */
+const STACK_SCROLL = [0.8, 0.98];
+const STACK_PT = 1439; // the collapsed frame's height
 
 // All Levels, in the frames' points (393 wide): 1pt = 100/393 cqw.
 const PT = 100 / 393;
@@ -67,6 +70,7 @@ export default function LevelTransition({ label }: { label: string }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
 
   const onProgress = useCallback((p: number) => {
     let i = STARTS.length - 1;
@@ -75,6 +79,8 @@ export default function LevelTransition({ label }: { label: string }) {
     // The Levels screen's own scroll follows the page's, point for point.
     const t = Math.min(1, Math.max(0, (p - PAGE_SCROLL[0]) / (PAGE_SCROLL[1] - PAGE_SCROLL[0])));
     if (page.current) page.current.style.transform = `translateY(${-t * (PAGE_PT - SCREEN_PT) * PT}cqw)`;
+    const u = Math.min(1, Math.max(0, (p - STACK_SCROLL[0]) / (STACK_SCROLL[1] - STACK_SCROLL[0])));
+    if (list.current) list.current.style.transform = `translateY(${-u * (STACK_PT - SCREEN_PT) * PT}cqw)`;
   }, []);
   useScrollProgress(track, stage, onProgress);
 
@@ -85,7 +91,7 @@ export default function LevelTransition({ label }: { label: string }) {
   const spread = !at("stack"); // the list, before it gathers into the stack
 
   return (
-    <div ref={track} role="img" aria-label={label} className="h-[650vh]">
+    <div ref={track} role="img" aria-label={label} className="h-[430vh]">
     <div
       ref={stage}
       className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
@@ -266,6 +272,34 @@ export default function LevelTransition({ label }: { label: string }) {
                 }}
               />
             </div>
+            {/* Big Five Personality Test: a line of copy where the
+                screenshot has a blurred placeholder. */}
+            <div
+              className="absolute"
+              style={{
+                left: cq(36),
+                top: cq(1279),
+                width: cq(274),
+                height: cq(48),
+                background:
+                  "linear-gradient(90deg, rgb(35,38,39), rgb(32,36,37) 17%, rgb(30,32,33) 36%, rgb(26,28,30) 54%, rgb(28,30,31) 72%, rgb(32,36,37) 90%, rgb(35,37,38))",
+                maskImage: `linear-gradient(90deg, transparent, #000 ${cq(4)}, #000 calc(100% - ${cq(4)}), transparent)`,
+              }}
+            />
+            <p
+              className="absolute text-[#a3a8ae]"
+              style={{
+                left: cq(45),
+                top: cq(1291),
+                width: cq(255),
+                fontFamily: "Geist, sans-serif",
+                fontSize: cq(13),
+                lineHeight: 19 / 13,
+                WebkitFontSmoothing: "antialiased",
+              }}
+            >
+              Map the five traits behind how you feel, connect and grow.
+            </p>
           </div>
           {/* The status bar stays put while the screen scrolls under it. */}
           <div
@@ -287,7 +321,7 @@ export default function LevelTransition({ label }: { label: string }) {
             transition: `transform 650ms ${ZOOM}`,
           }}
         >
-          <div className="absolute inset-x-0 top-0">
+          <div ref={list} className="absolute inset-x-0 top-0">
             {LIST.map((c, i) => {
               // Collapsed: the levels done so far sit behind the current one,
               // each a little higher and smaller; the rest come below.
@@ -323,7 +357,7 @@ export default function LevelTransition({ label }: { label: string }) {
                     // A locked card is shorter: show only that much until it opens.
                     clipPath:
                       i > CURRENT && !spread
-                        ? `inset(0 0 ${cq(c.h - 218)} 0 round ${cq(20)})`
+                        ? `inset(0 0 ${cq(c.h - 216.5)} 0 round ${cq(20)})`
                         : `inset(0 0 0 0 round ${cq(20)})`,
                     transition: `transform 900ms ${ZOOM} ${i * 30}ms, filter 600ms ease, clip-path 700ms ${ZOOM} 150ms`,
                   }}
@@ -350,9 +384,11 @@ export default function LevelTransition({ label }: { label: string }) {
           <div
             className="absolute inset-x-0 top-0"
             style={{
-              height: cq(HEADER_PT),
+              // With a soft edge, so cards fade away under it.
+              height: cq(HEADER_PT + 20),
               backgroundImage: "url(/projects/ios-app/level-flow/all-levels-expanded.webp)",
               backgroundSize: "100cqw auto",
+              maskImage: `linear-gradient(#000 ${cq(HEADER_PT)}, transparent)`,
             }}
           />
         </div>

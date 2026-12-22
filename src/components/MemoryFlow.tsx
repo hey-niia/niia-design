@@ -398,7 +398,8 @@ export default function MemoryFlow({
             {NTS.map((nt, i) => {
               const left = (HEADER.firstX + i * HEADER.stepX) / 9.23;
               const oxy = nt.label === "Oxy";
-              const fill = oxy && phase === "fill" ? 1 : nt.fill;
+              // Once it has risen it stays full, through the end of the scene.
+              const fill = oxy && at("fill") ? 1 : nt.fill;
               return (
                 <div
                   key={nt.label}
