@@ -57,13 +57,16 @@ const STARTS = [0, 0.085, 0.13, 0.2, 0.4, 0.52];
 const PAGE_SCROLL = [0.25, 0.37];
 /** Then the stacked list scrolls until every open level has piled up on top. */
 const STACK_SCROLL = [0.56, 0.97];
-/** How much lower than the collapsed frame the stack sits (clear of the header's fade). */
-const DROP = 22;
+/** Where the stack sits against the collapsed frame: a little higher, so that
+ *  at the end the whole of Expert, Virtuoso and Catalyst fit on the screen. */
+const DROP = -12;
+/** How far each card in the pile steps up behind the one in front. */
+const PEEK = 8;
 
 // All Levels, in the frames' points (393 wide): 1pt = 100/393 cqw.
 const PT = 100 / 393;
 const cq = (pt: number) => `${pt * PT}cqw`;
-const HEADER_PT = 108; // status bar and "All Levels", fixed on top
+const HEADER_PT = 92; // status bar and "All Levels", fixed on top
 const SCREEN_PT = 852; // the phone's height
 const PAGE_PT = 3298 / 3; // the Levels screen's full height (levels-page.webp is 3x)
 /** Total Memories on the Levels screen: its count's last two digits, and its bar. */
@@ -78,8 +81,7 @@ const LIST = [0, 288, 554, 842, 1130, 1418, 1696, 1984].map((y, i) => ({
 }));
 const CURRENT = 3; // Level 4, Practitioner
 /** In the collapsed frame: the current card, and the locked ones under it.
-    Stacked, it all sits DROP lower than the frame, so the cards peeking out
-    behind the current one clear the header's fade. */
+    Stacked, it all sits DROP off the frame. */
 const STACK = { x: 26, y: 146 + DROP };
 const LOCKED = [292, 530, 768, 1006].map((y) => ({ x: 26, y: 146 + y, w: 342, h: 218 }));
 /** Stacked, Levels 5-6 stay open under the current card, 20pt apart; from
@@ -89,11 +91,7 @@ const FIRST_LOCKED = 6;
 // 207pt, which Safari let peek through at a deeper cut), 20pt apart.
 const LOCKED_H = 206;
 const LOCKED_GAP = 12;
-const BELOW = [438, 730, 1012, 1012 + LOCKED_H + LOCKED_GAP].map((y) => y + DROP);
-/** Expert, on top of the pile, gives up its foot (the bar) to Virtuoso coming
- *  up under it, never less than this much of it showing, so the locked levels
- *  never ride over it. */
-const EXPERT_MIN = 198; // above its own bar (which starts just under 208)
+const BELOW = [438, 730, 730 + LIST[5].h + LOCKED_GAP, 730 + LIST[5].h + LOCKED_H + 2 * LOCKED_GAP].map((y) => y + DROP);
 const lockedAt = (i: number) => LOCKED[i - CURRENT - 1];
 /** iOS's own zoom curve: quick off the mark, long soft landing. */
 const ZOOM = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -102,14 +100,14 @@ const ZOOM = "cubic-bezier(0.32, 0.72, 0, 1)";
 const FROM = LIST.map((c, i) => {
   const behind = CURRENT - i;
   return i < CURRENT
-    ? { x: STACK.x, y: STACK.y - behind * 12, s: 1 - behind * 0.05 }
+    ? { x: STACK.x, y: STACK.y - behind * PEEK, s: 1 - behind * 0.05 }
     : i === CURRENT
       ? { x: STACK.x, y: STACK.y, s: 1 }
       : { x: i >= FIRST_LOCKED ? lockedAt(i).x : c.x, y: BELOW[i - CURRENT - 1], s: 1 };
 });
 /** As the stacked list scrolls, a card reaching the stack's top stops there
  *  and the next one slides up over it; those under it step back like the
- *  done levels do (12pt up, 5% smaller, 15% darker each), and fade past
+ *  done levels do (PEEK up, 5% smaller, 15% darker each), and fade past
  *  three deep. `pile(s)` is every card's look with the list `s`pt along. */
 const PITCH = 292; // a card and its gap
 const LIST_Y = LIST.map((_, i) => (i <= CURRENT ? STACK.y : BELOW[i - CURRENT - 1]));
@@ -122,20 +120,13 @@ function pile(s: number) {
     // ride over anything.
     for (let j = i + 1; j < FIRST_LOCKED; j++) depth += clamp01((STACK.y + PITCH - raw[j]) / PITCH);
     const d = Math.min(depth, 3);
-    return { top: Math.max(r, STACK.y) - 12 * d, scale: 1 - 0.05 * d, bright: 1 - 0.15 * d, opacity: clamp01(4 - depth) };
+    return { top: Math.max(r, STACK.y) - PEEK * d, scale: 1 - 0.05 * d, bright: 1 - 0.15 * d, opacity: clamp01(4 - depth) };
   });
 }
 const PILE0 = pile(0);
-// Until the last open level (Expert) is on top, and on until Catalyst is
-// whole on screen: Expert shortens from the bottom as Virtuoso comes up,
-// keeping their gap, down to EXPERT_MIN.
-const PILE_END = Math.max(
-  LIST_Y[FIRST_LOCKED - 1] - STACK.y,
-  LIST_Y[FIRST_LOCKED] - STACK.y - EXPERT_MIN - LOCKED_GAP,
-);
-/** How much of Expert shows with the list `s`pt along. */
-const expertShown = (s: number) =>
-  Math.min(LIST[FIRST_LOCKED - 1].h, Math.max(EXPERT_MIN, LIST_Y[FIRST_LOCKED] - s - LOCKED_GAP - STACK.y));
+// Until the last open level (Expert) is on top, whole; the locked ones stop
+// right under it.
+const PILE_END = LIST_Y[FIRST_LOCKED - 1] - STACK.y;
 // final-level.webp without the "What you're training" card (cut out, 980px).
 const LEVELS = "/projects/ios-app/level-flow/levels-page.webp";
 
@@ -189,19 +180,6 @@ export default function LevelTransition({ label }: { label: string }) {
       el.style.transform = `translateY(${cq(n.top - o.top)}) scale(${n.scale / o.scale})`;
       el.style.filter = n.bright === o.bright ? "none" : `brightness(${n.bright / o.bright})`;
       el.style.opacity = String(n.opacity);
-      // Expert's foot is cut back from the bottom as Virtuoso arrives, and
-      // the pile behind it is cut at the same line, so none of it shows below.
-      if (i < FIRST_LOCKED) {
-        const c = LIST[i];
-        const off = FROM[i].y - c.y; // the card sits this far from its box
-        const bottom = STACK.y + expertShown(u * PILE_END); // where Expert now ends
-        const k = n.scale / o.scale; // this wrapper's own scale
-        const local = (bottom - n.top) / k; // how much of the card to keep, before that scale
-        el.style.clipPath =
-          local < c.h * o.scale - 0.5
-            ? `inset(${cq(off - 40)} -8px ${cq(c.h - off - local)} -8px round 0 0 ${cq(20 / k)} ${cq(20 / k)})`
-            : "none";
-      }
     });
   }, []);
   useScrollProgress(track, stage, onProgress);
@@ -589,7 +567,7 @@ export default function LevelTransition({ label }: { label: string }) {
             className="absolute inset-x-0 top-0"
             style={{
               // With a soft edge, so cards fade away under it.
-              height: cq(HEADER_PT + 20),
+              height: cq(HEADER_PT + 14),
               backgroundImage: "url(/projects/ios-app/level-flow/all-levels-expanded.webp)",
               backgroundSize: "100cqw auto",
               maskImage: `linear-gradient(#000 ${cq(HEADER_PT)}, transparent)`,
