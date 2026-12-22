@@ -7,13 +7,11 @@ import SceneCaption from "./SceneCaption";
  * The Neuroscience App case study's Results animation: logging a memory, in
  * five shots over the app's sky, from Niia's storyboard.
  *
- * 1. Only the Message field, on its own: a memory is typed. Then
- *    the camera pulls back and the rest of the Coaching screen appears
- *    around it, with the coach's greeting. The field stays larger than the
- *    phone, in front of it.
- * 2. A tap on the photo icon in the field.
- * 3. The photo sheet comes up over the field, as large, and the pictures
- *    whoosh in, one after another.
+ * 1. Only the Message field, on its own: a memory is typed.
+ * 2. A tap on the photo icon in it, still close up.
+ * 3. The camera pulls back: the Coaching screen appears, with the coach's
+ *    greeting, and the photo sheet comes up in front of it, larger than the
+ *    phone. The pictures whoosh in, one after another.
  * 4. One is picked: it grows, settles, and flies up into the chat as your
  *    message, with the typed text under it and the coach's reply after.
  * 5. The rest of the screen fades away and only the header's bars stay, in
@@ -43,12 +41,12 @@ const PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const PICK = 3;
 
 // The photo sheet and its 3×3 grid, in cqw.
-// Lower, so the sheet ends just under the grid; the grid sits 17cqw into it
-// for air under "Moment ideas" (the phone is 216.8cqw tall).
-const SHEET_TOP = 104;
+// Lower, so the sheet ends just under the grid; the grid sits 14cqw into it,
+// under its header (the phone is 216.8cqw tall).
+const SHEET_TOP = 107;
 const TILE = 27.6;
 const GAP = 2.6;
-const GRID = { left: 6, top: SHEET_TOP + 17 };
+const GRID = { left: 6, top: SHEET_TOP + 14 };
 const tileAt = (i: number) => ({
   left: GRID.left + (i % 3) * (TILE + GAP),
   top: GRID.top + Math.floor(i / 3) * (TILE + GAP),
@@ -94,9 +92,8 @@ const HEADER = {
 
 type Phase =
   | "type" // close on the field, typing
-  | "pull" // camera pulls back
-  | "tap" // tap on the photo icon
-  | "sheet" // sheet rises, photos whoosh in
+  | "tap" // tap on the photo icon, still close
+  | "sheet" // camera pulls back, the sheet rises, photos whoosh in
   | "pick" // picked photo grows and settles
   | "fly" // sheet drops, photo flies into the chat
   | "reply" // the coach answers
@@ -104,12 +101,11 @@ type Phase =
   | "fill" // Oxytocin's bar fills
   | "out" // camera pulls back to the whole screen, two cards come up under the reply
   | "cards"; // the second one lands
-const ORDER: Phase[] = ["type", "pull", "tap", "sheet", "pick", "fly", "reply", "header", "fill", "out", "cards"];
+const ORDER: Phase[] = ["type", "tap", "sheet", "pick", "fly", "reply", "header", "fill", "out", "cards"];
 const HOLD: Record<Phase, number> = {
-  type: 500, // after the last letter
-  pull: 1150,
-  tap: 450,
-  sheet: 2000, // room for the photos to settle
+  type: 250, // after the last letter
+  tap: 700,
+  sheet: 2200, // room for the photos to settle
   pick: 600,
   fly: 850,
   reply: 1700,
@@ -184,14 +180,14 @@ export default function MemoryFlow({
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const sheetUp = at("sheet") && !at("fly");
   const sent = at("fly");
-  // The field in front of the phone, larger; the sheet then covers it.
-  const popped = at("pull") && !sent;
+  // The field, larger than the phone as the camera pulls back, under the sheet.
+  const popped = sheetUp;
 
   // The camera: on the field, the whole phone, or the header. On the field,
   // the phone also moves up so the field sits in the middle of the frame:
   // the field's centre (92.75% down the phone) starts 7% + 0.9275 × 86% of
   // the frame's height down.
-  const alone = phase === "type";
+  const alone = phase === "type" || phase === "tap";
   // Only the header's bars on screen.
   const bare = phase === "header" || phase === "fill";
   const camera =
@@ -202,12 +198,11 @@ export default function MemoryFlow({
           { scale: fit, origin: "50% 14.1%", shift: (0.5 - (0.07 + 0.141 * 0.86)) * stageH }
         : { scale: 1, origin: at("out") ? "50% 14.1%" : "50% 92.75%", shift: 0 };
 
-  // What's drawn on the screen goes with it. Hidden at once on the cut back
-  // to the field, so the last loop's chat doesn't fade out behind it.
+  // What's drawn on the screen goes with it.
   const layer = {
     opacity: alone || bare ? 0 : 1,
     // In step with the still behind it.
-    transition: alone ? "none" : bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
+    transition: alone || bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
   };
 
   const pickRect = sent ? BUBBLE : poppedTile(PICK, pop);
@@ -215,7 +210,7 @@ export default function MemoryFlow({
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="relative h-[589vh] md:h-[428vh]">
+    <div ref={track} role="img" aria-label={label} className="relative h-[556vh] md:h-[406vh]">
     {/* Over the seam where the sky ends: at a fractional position its last row
         of pixels let the sky through as a hairline. */}
     {fadeOut && <div className="absolute inset-x-0 -bottom-[2px] z-10 h-[4px] bg-[#121416]" />}
@@ -250,10 +245,7 @@ export default function MemoryFlow({
             transform: `translateY(${camera.shift}px) scale(${camera.scale})`,
             transformOrigin: camera.origin,
             boxShadow: alone || bare ? "none" : "0 24px 60px rgba(0,0,0,0.35)",
-            // The jump back to the field at the start of a loop is a cut.
-            transition: alone
-              ? "none"
-              : `transform 950ms ${SPRING}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms`,
+            transition: `transform 950ms ${SPRING}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms`,
           }}
         >
           {/* Everything but the field, which appears as the camera pulls back. */}
@@ -263,7 +255,7 @@ export default function MemoryFlow({
             className="block size-full rounded-[28px]"
             style={{
               opacity: alone || bare ? 0 : 1,
-              transition: alone ? "none" : bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
+              transition: alone || bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
             }}
           />
           {/* Inside the screen only. */}
@@ -283,7 +275,7 @@ export default function MemoryFlow({
               lineHeight: 1.45,
               opacity: alone || sent ? 0 : 1,
               transform: alone ? BELOW : sent ? "translateY(-8cqw)" : "none",
-              transition: alone ? "none" : sent ? `transform 400ms ${EASE}, opacity 250ms ease` : IN(450),
+              transition: alone ? "opacity 200ms ease, transform 0s 200ms" : sent ? `transform 400ms ${EASE}, opacity 250ms ease` : IN(450),
             }}
           >
             {GREETING}
@@ -353,15 +345,15 @@ export default function MemoryFlow({
           />
           </div>
 
-          {/* The field, with what's typed in it: in front of the phone and larger
-              than it, until the message is sent. */}
+          {/* The field, with what's typed in it: in front of the phone, until
+              the message is sent. */}
           <div
             className="absolute inset-0"
             style={{
               transform: `scale(${popped ? pop : 1})`,
               transformOrigin: "50% 92.75%",
               filter: popped ? "drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45))" : "none",
-              transition: alone ? "none" : `transform ${popped ? 950 : 500}ms ${popped ? SPRING : EASE}`,
+              transition: `transform ${popped ? 950 : 500}ms ${popped ? SPRING : EASE}`,
             }}
           >
           {/* The field on its own: the same picture, cut to the field. */}
@@ -375,7 +367,7 @@ export default function MemoryFlow({
               // Back in the screen it's one with the still, and can go.
               transition: alone || popped ? "none" : bare ? "opacity 200ms ease" : `clip-path 350ms ${EASE}, opacity 0ms linear 800ms`,
               transformOrigin: "50% 92.75%",
-              animation: alone ? "memory-pop 550ms ease-out" : "none",
+              animation: phase === "type" && chars === 0 ? "memory-pop 550ms ease-out" : "none",
             }}
           />
 
@@ -419,7 +411,8 @@ export default function MemoryFlow({
 
           </div>
 
-          <div className="absolute inset-0" style={layer}>
+          {/* Not with the screen's own fade in: the sheet is solid from the start. */}
+          <div className="absolute inset-0" style={{ opacity: bare ? 0 : 1, transition: layer.transition }}>
           {/* 3: the photo sheet, as large as the field it covers. Solid all
               the way: up from under the window, and back down there. */}
           <div
@@ -432,13 +425,10 @@ export default function MemoryFlow({
             }}
           >
             <div
-              className="absolute inset-x-0 bottom-0 rounded-[6cqw] bg-[#1b1d20] shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
+              className="absolute inset-x-0 bottom-0 rounded-[6cqw] bg-[#141618] shadow-[0_12px_40px_rgba(0,0,0,0.5)]"
               style={{ top: `${SHEET_TOP}cqw` }}
             >
-              <div className="mx-auto mt-[2.4cqw] h-[1.2cqw] w-[10cqw] rounded-full bg-white/25" />
-              <p className="mt-[3.6cqw] text-center text-white" style={{ fontFamily: "Geist, sans-serif", fontSize: "4.2cqw" }}>
-                Moment ideas
-              </p>
+              <img src="/projects/ios-app/memory-photos/sheet-header.webp" alt="" className="absolute top-0 left-0 w-full max-w-none" />
             </div>
             {PHOTOS.map((n, i) => {
               if (i === PICK) return null;
@@ -500,9 +490,7 @@ export default function MemoryFlow({
               opacity: alone ? 0 : 1,
               // Under the sheet's scrim too (it sits over the screen layer).
               filter: sheetUp ? "brightness(0.45)" : "none",
-              transition: alone
-                ? "none"
-                : `opacity 500ms ease 120ms, filter ${sheetUp ? 400 : 300}ms ease`,
+              transition: `${alone ? "opacity 300ms ease" : "opacity 500ms ease 120ms"}, filter ${sheetUp ? 400 : 300}ms ease`,
             }}
           >
             {NTS.map((nt, i) => {
