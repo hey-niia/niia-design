@@ -12,6 +12,7 @@ import TimeAssignHero from "../components/TimeAssignHero";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { getProject, projects, resultBlocks, type ContentBlock, type Credit } from "../data/projects";
 import AnnotatedImage from "../components/AnnotatedImage";
+import BackArrow from "../components/BackArrow";
 import BeforeAfter from "../components/BeforeAfter";
 import { AFTER_BUILDS } from "../data/afterBuilds";
 import CardCarousel from "../components/CardCarousel";
@@ -505,6 +506,7 @@ function DarkHalf({
   return (
     <div
       ref={ref}
+      data-ground="dark"
       className="dark-matter ml-[calc(50%-50vw)] w-screen px-4 py-10 sm:px-10"
     >
       <div className="mx-auto max-w-4xl">{children}</div>
@@ -1197,20 +1199,7 @@ function CaseStudyPage() {
             </div>
           </aside>
 
-          {/* Back to the work: over the title, and from there on it stays under
-              the header all the way down, over the scenes too. Its own light
-              ground, so it reads on white, on the sky and on charcoal. Where
-              there's a margin for the contents list it sits there instead, and
-              takes no room in the column. */}
-          <Link
-            to="/"
-            aria-label="Back to all work"
-            className="sticky top-[calc(var(--header-h)+12px)] z-20 mb-5 flex size-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-colors hover:text-[var(--site-accent)] min-[1360px]:-mb-9 min-[1360px]:-ml-52"
-          >
-            <svg viewBox="0 0 16 16" className="block size-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M13 8H3.2M7.2 3.8 3 8l4.2 4.2" />
-            </svg>
-          </Link>
+          <BackArrow />
 
           <header className="border-b border-gray-200 pb-8">
             <p className="ds-eyebrow">
@@ -1347,12 +1336,12 @@ function CaseStudyPage() {
               the scene. */}
           {project.heroAnimation === "skill-tags" && process && (
             // Over the contents list, which is dark until the dark half below.
-            <div className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] pb-[40px] md:pt-[120px] md:pb-[80px]">
+            <div data-ground="dark" className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] pb-[40px] md:pt-[120px] md:pb-[80px]">
               <OldHomeScreen />
             </div>
           )}
           {project.heroAnimation === "skill-tags" && !process && (
-            <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
+            <div data-ground="dark" className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
               <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />
               <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />
