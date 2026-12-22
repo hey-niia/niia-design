@@ -183,7 +183,7 @@ export default function MemoryFlow({
     <div ref={track} role="img" aria-label={label} className="h-[620vh] md:h-[450vh]">
     <div
       ref={pinned}
-      className="sticky top-0 h-[100svh] w-full overflow-hidden"
+      className="sticky top-0 h-[100lvh] w-full overflow-hidden"
       // The app's own sky, dimmed enough for the bars' white labels.
       style={{
         backgroundImage: `${
@@ -191,9 +191,9 @@ export default function MemoryFlow({
             ? // Solid for the last few pixels, so no sky shows through on the
             // bottom row at a fractional position.
             // Late, so the sky shows most of the window.
-            "linear-gradient(rgba(18, 20, 22, 0) 80%, rgba(18, 20, 22, 0.4) 89%, rgba(18, 20, 22, 0.85) 95%, #121416 99%), "
+            "linear-gradient(rgba(18, 20, 22, 0) 74%, rgba(18, 20, 22, 0.08) 80%, rgba(18, 20, 22, 0.24) 85%, rgba(18, 20, 22, 0.46) 89.5%, rgba(18, 20, 22, 0.7) 93.5%, rgba(18, 20, 22, 0.9) 97%, #121416 100%), "
             : ""
-        }linear-gradient(rgba(12, 14, 24, 0.12), rgba(12, 14, 24, 0.12)), url(/projects/ios-app/cover-bg.webp)`,
+        }linear-gradient(rgba(12, 14, 24, 0.22), rgba(12, 14, 24, 0.22)), url(/projects/ios-app/cover-bg.webp)`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -330,6 +330,11 @@ export default function MemoryFlow({
             }}
           />
 
+          {/* While the sheet is up, the rest of the screen sits under a scrim. */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-black"
+            style={{ opacity: sheetUp ? 0.55 : 0, transition: `opacity ${sheetUp ? 400 : 300}ms ease` }}
+          />
           {/* 3: the photo sheet. */}
           <div
             // Runs past the bottom, so the bounce never lifts its edge into view.
@@ -403,7 +408,11 @@ export default function MemoryFlow({
               background: bare ? "rgba(18, 20, 22, 0)" : "rgba(18, 20, 22, 1)",
               // On the field alone there are no bars yet.
               opacity: alone ? 0 : 1,
-              transition: alone ? "none" : "background 350ms ease, opacity 500ms ease 120ms",
+              // Under the sheet's scrim too (it sits over the screen layer).
+              filter: sheetUp ? "brightness(0.45)" : "none",
+              transition: alone
+                ? "none"
+                : `background 350ms ease, opacity 500ms ease 120ms, filter ${sheetUp ? 400 : 300}ms ease`,
             }}
           >
             {NTS.map((nt, i) => {

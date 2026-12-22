@@ -36,7 +36,8 @@ export function useScrollProgress(
     const update = () => {
       if (!track.current || !stage.current) return;
       const vh = viewHeight();
-      const pinTop = (vh - stage.current.offsetHeight) / 2;
+      // A stage as tall as the window (or taller) is pinned at the top.
+      const pinTop = Math.max(0, (vh - stage.current.offsetHeight) / 2);
       const early = lead * vh;
       const room = track.current.offsetHeight - stage.current.offsetHeight + early;
       const gone = pinTop + early - track.current.getBoundingClientRect().top;
