@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NTS } from "../data/neurotransmitters";
 import { useScrollProgress } from "../lib/useScrollProgress";
+import SceneCaption from "./SceneCaption";
 
 /**
  * The Neuroscience App case study's Results animation: logging a memory, in
@@ -79,7 +80,7 @@ const HOLD: Record<Phase, number> = {
   type: 500, // after the last letter
   pull: 1150,
   tap: 450,
-  sheet: 1400,
+  sheet: 2000, // room for the photos to settle
   pick: 600,
   fly: 850,
   reply: 1700,
@@ -98,6 +99,14 @@ const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 /** Overshoots a little and settles: every move between shots lands with a bounce. */
 const SPRING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
 const SPRING_BIG = "cubic-bezier(0.34, 1.6, 0.64, 1)";
+/** How the sheet's photos come in, as the You screen's sections do (after
+ *  mi.nds.et's Tomo screens): up a little from below, quick to show, long
+ *  soft settle, no overshoot. */
+const RISE = "linear(0, .073, .22, .38, .525, .645, .74, .812, .866, .905, .934, .954, .968, .978, .985, .99, .993, .995, .997, .998, 1)";
+const SHOW = "cubic-bezier(.22, 1, .36, 1)";
+const BELOW = "translateY(4cqw) scale(0.97)";
+const IN = (delay: number) => `transform 1100ms ${RISE} ${delay}ms, opacity 700ms ${SHOW} ${delay}ms`;
+const STAGGER = 90;
 
 export default function MemoryFlow({
   label,
@@ -171,7 +180,7 @@ export default function MemoryFlow({
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="h-[450vh]">
+    <div ref={track} role="img" aria-label={label} className="h-[720vh] md:h-[450vh]">
     <div
       ref={pinned}
       className="sticky top-0 h-[100svh] w-full overflow-hidden"
@@ -188,6 +197,8 @@ export default function MemoryFlow({
         backgroundPosition: "center",
       }}
     >
+      {/* Only once the camera is back on the whole phone, not on the field or the bars. */}
+      <SceneCaption text="Primary action" show={!alone && !bare} />
       {/* The frame the camera works in, in the middle of the window. */}
       <div ref={stage} className="absolute inset-x-0 top-1/2 h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
@@ -347,10 +358,9 @@ export default function MemoryFlow({
                   top: `${r.top}cqw`,
                   width: `${r.width}cqw`,
                   opacity: sheetUp ? 1 : 0,
-                  // Whoosh in from the top right, each a beat after the last.
-                  transform: sheetUp ? "none" : "translate(70cqw, -60cqw) rotate(18deg) scale(0.5)",
-                  transition: `transform 600ms ${SPRING}, opacity 200ms`,
-                  transitionDelay: sheetUp ? `${250 + i * 70}ms` : "0ms",
+                  // Up into place, each a beat after the last.
+                  transform: sheetUp ? "none" : BELOW,
+                  transition: IN(sheetUp ? 250 + i * STAGGER : 0),
                 }}
               />
             );
@@ -369,12 +379,12 @@ export default function MemoryFlow({
               opacity: at("sheet") ? 1 : 0,
               transform:
                 !at("sheet") && !sent
-                  ? "translate(70cqw, -60cqw) rotate(18deg) scale(0.5)"
+                  ? BELOW
                   : "none",
               animation: phase === "pick" ? "memory-pick 600ms ease-in-out" : "none",
               transition: sent
                 ? `left 700ms ${SPRING}, top 700ms ${SPRING}, width 700ms ${SPRING}`
-                : `transform 600ms ${SPRING} ${250 + PICK * 70}ms, opacity 200ms ${250 + PICK * 70}ms`,
+                : IN(250 + PICK * STAGGER),
             }}
           />
 

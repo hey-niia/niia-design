@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import AfterBuild from "./AfterBuild";
 import AnnotatedImage, { type Pin } from "./AnnotatedImage";
+import type { AfterBuildSpec } from "../data/afterBuilds";
 import PillToggle from "./PillToggle";
 import { FRAME_RADIUS, ScrollHint } from "./ScreenshotFrame";
 
@@ -38,6 +40,7 @@ export default function BeforeAfter({
   plain = false,
   beforePins,
   startBefore = false,
+  afterBuild,
 }: {
   before: string;
   after: string;
@@ -61,6 +64,8 @@ export default function BeforeAfter({
   beforePins?: Pin[];
   /** Open on the "before" state instead of "after". */
   startBefore?: boolean;
+  /** The after screen builds itself each time it shows. */
+  afterBuild?: AfterBuildSpec;
 }) {
   const [showAfter, setShowAfter] = useState(!startBefore);
   // Per-pane, because the two states are rarely the same length.
@@ -170,6 +175,18 @@ export default function BeforeAfter({
                       onMouseLeave: zoomCursor.onMouseLeave,
                     }
                   }
+                />
+              ) : i === 1 && afterBuild ? (
+                <AfterBuild
+                  src={state.src}
+                  alt={state.alt}
+                  spec={afterBuild}
+                  shown={state.shown}
+                  onLoad={() => {
+                    readRatios();
+                    requestAnimationFrame(measure);
+                  }}
+                  onClick={onImageClick ? () => onImageClick(state.src) : undefined}
                 />
               ) : (
                 <img

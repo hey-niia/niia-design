@@ -8,6 +8,24 @@ import { useEffect, type RefObject } from "react";
  *
  * `onProgress` gets 0 to 1 over the pinned stretch.
  */
+// The window's height without the browser's bars (100svh). On phones the
+// address bar shrinks and grows as you scroll, and window.innerHeight with it,
+// which made the scenes jump: measure once, and again only when the width
+// changes (turning the phone).
+let viewH = 0;
+let viewW = 0;
+function viewHeight() {
+  if (!viewH || window.innerWidth !== viewW) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(probe);
+    viewH = probe.offsetHeight || window.innerHeight;
+    probe.remove();
+    viewW = window.innerWidth;
+  }
+  return viewH;
+}
+
 export function useScrollProgress(
   track: RefObject<HTMLElement | null>,
   stage: RefObject<HTMLElement | null>,
@@ -17,8 +35,9 @@ export function useScrollProgress(
   useEffect(() => {
     const update = () => {
       if (!track.current || !stage.current) return;
-      const pinTop = (window.innerHeight - stage.current.offsetHeight) / 2;
-      const early = lead * window.innerHeight;
+      const vh = viewHeight();
+      const pinTop = (vh - stage.current.offsetHeight) / 2;
+      const early = lead * vh;
       const room = track.current.offsetHeight - stage.current.offsetHeight + early;
       const gone = pinTop + early - track.current.getBoundingClientRect().top;
       onProgress(Math.min(1, Math.max(0, gone / room)));

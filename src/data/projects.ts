@@ -30,6 +30,10 @@ export type ContentBlock =
       plain?: boolean;
       alt: string;
       caption?: string;
+      /** A short name over the image in Results ("Store listing"), set
+       *  from `resultsLabel`; Process has its heading instead. */
+      label?: string;
+      resultsLabel?: string;
       maxWidth?: number;
       /** Sit the image on a panel — for screenshots with no background of
        *  their own. "dark" for light-coloured assets that vanish on white. */
@@ -116,6 +120,8 @@ export type ContentBlock =
       /** Height of the scroll window, in px. Taller screens scroll inside it. */
       viewportHeight?: number;
       caption?: string;
+      /** The after screen builds itself as it shows (data/afterBuilds). */
+      afterBuild?: "coach" | "you";
       /** Numbered markers on the before screen, with notes on hover. */
       beforePins?: { x: number; y: number; title: string; body: string }[];
       /** Dark grey (#292929) panel, matching the PDF case study. */
@@ -658,6 +664,7 @@ export const projects: Project[] = [
         plain: true,
         before: "/projects/ios-app/before-today.webp",
         after: "/projects/ios-app/final-coach-tagging.webp",
+        afterBuild: "coach",
         beforeAlt:
           "The old Today screen: an unexplained composite wellbeing score, neurotransmitter suggestion pills, photos from today, and an add-a-past-memory prompt",
         afterAlt:
@@ -692,6 +699,7 @@ export const projects: Project[] = [
         plain: true,
         before: "/projects/ios-app/before-you.webp",
         after: "/projects/ios-app/you-page.webp",
+        afterBuild: "you",
         beforeAlt:
           "The old Stats tab: a composite score chart across a week, with a paragraph explaining the chart underneath it",
         afterAlt:
@@ -909,6 +917,7 @@ export const projects: Project[] = [
         type: "image",
         src: "/projects/ios-app/5.webp",
         alt: "App Store marketing screenshots for the wellness app",
+        resultsLabel: "Store listing",
       },
 
       { type: "heading", mono: true, text: "Icons" },
@@ -1933,7 +1942,7 @@ export function resultBlocks(project: Project): ContentBlock[] {
   const find = (key: string): ContentBlock | undefined => {
     for (const b of project.content) {
       if (b.type === "flow-animation" && key === "flow") return b;
-      if (b.type === "image" && b.src === key) return b;
+      if (b.type === "image" && b.src === key) return b.resultsLabel ? { ...b, label: b.resultsLabel } : b;
       if (b.type === "before-after" && b.after === key) {
         return { type: "image", src: b.after, alt: b.afterAlt, maxWidth: b.maxWidth, viewportHeight: b.viewportHeight, plain: b.plain };
       }

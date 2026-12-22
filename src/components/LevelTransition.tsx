@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { NTS } from "../data/neurotransmitters";
 import { useScrollProgress } from "../lib/useScrollProgress";
+import SceneCaption from "./SceneCaption";
 
 /**
  * The Neuroscience App case study's progress animation: in the coach chat,
@@ -20,11 +21,29 @@ import { useScrollProgress } from "../lib/useScrollProgress";
  *
  * The chat is flow/coach-base.webp (786 × 1704) with the coach's message
  * drawn over it and the card cut from ds-chat-cards.webp
- * (level-flow/progress-card.webp). The Levels screen is final-level.webp,
+ * (level-flow/progress-card.webp). The Levels screen is level-flow/levels-page.webp,
  * which has the same proportions. Positions are in cqw (1cqw = 1% of the
  * phone's width), so the phone scales as one.
  */
 const CARD = { left: 6, top: 72, width: 49.5, height: 49.5 * (273 / 389), radius: 4.4 };
+/** Next to it in the chat's row of cards, running off the edge: Share as
+ *  joyalties (level-flow/joyalties-card.webp, cut from ds-chat-cards.webp). */
+const JOY = { ...CARD, left: CARD.left + CARD.width + 2 };
+/** The opening, before the old timeline: the two cards alone and larger,
+ *  centred on the phone, coming in one after the other; then they shrink
+ *  into their places and the rest of the chat fades in around them. */
+// Progress starts counting while the phone is still coming up (about 0.08
+// in), so the cards come in with it and shrink once it's held.
+// One card, then the other, once the phone is held.
+// The first comes up with the phone, so the screen is never empty for long.
+const INTRO = 0.24; // the old timeline runs over the rest
+const CARDS_IN = [[0, 0.06], [0.06, 0.12]];
+const SHRINK = [0.14, 0.2];
+const CHAT_IN = [0.18, 0.24];
+const BIG = 1.25;
+const PAIR = { x: (CARD.left + JOY.left + JOY.width) / 2, y: CARD.top + CARD.height / 2 };
+const span = (p: number, [a, b]: number[]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+const smooth = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const PHONE_H = 100 * (1704 / 786); // the phone's height in cqw
 /** The Levels screen, shrunk into the card: how much, and how much of it shows. */
 const SMALL = CARD.width / 100;
@@ -33,19 +52,20 @@ const SHOWN = CARD.height / SMALL; // in the screen's own cqw
 type Phase = "chat" | "tap" | "open" | "count" | "all" | "stack";
 const ORDER: Phase[] = ["chat", "tap", "open", "count", "all", "stack"];
 /** Where each shot starts, as part of the whole scroll. */
-const STARTS = [0, 0.085, 0.13, 0.2, 0.6, 0.74];
+const STARTS = [0, 0.085, 0.13, 0.2, 0.4, 0.52];
 /** The Levels screen scrolls over this stretch, to its end. */
-const PAGE_SCROLL = [0.26, 0.54];
-/** Then the stacked list scrolls to its end, past the locked levels. */
-const STACK_SCROLL = [0.8, 0.98];
-const STACK_PT = 1439; // the collapsed frame's height
+const PAGE_SCROLL = [0.25, 0.37];
+/** Then the stacked list scrolls until every open level has piled up on top. */
+const STACK_SCROLL = [0.56, 0.97];
+/** How much lower than the collapsed frame the stack sits (clear of the header's fade). */
+const DROP = 22;
 
 // All Levels, in the frames' points (393 wide): 1pt = 100/393 cqw.
 const PT = 100 / 393;
 const cq = (pt: number) => `${pt * PT}cqw`;
 const HEADER_PT = 108; // status bar and "All Levels", fixed on top
 const SCREEN_PT = 852; // the phone's height
-const PAGE_PT = 4278 / 3; // the Levels screen's full height (final-level.webp is 3x)
+const PAGE_PT = 3298 / 3; // the Levels screen's full height (levels-page.webp is 3x)
 /** Total Memories on the Levels screen: its count's last two digits, and its bar. */
 const COUNT = { x: 53, y: 485, w: 18, h: 15 };
 const BAR = { x: 45, y: 509, w: 300, h: 3 };
@@ -57,12 +77,55 @@ const LIST = [0, 288, 554, 842, 1130, 1418, 1696, 1984].map((y, i) => ({
   h: [272, 250, 272, 272, 272, 262, 272, 250][i],
 }));
 const CURRENT = 3; // Level 4, Practitioner
-/** In the collapsed frame: the current card, and the locked ones under it. */
-const STACK = { x: 26, y: 146 };
+/** In the collapsed frame: the current card, and the locked ones under it.
+    Stacked, it all sits DROP lower than the frame, so the cards peeking out
+    behind the current one clear the header's fade. */
+const STACK = { x: 26, y: 146 + DROP };
 const LOCKED = [292, 530, 768, 1006].map((y) => ({ x: 26, y: 146 + y, w: 342, h: 218 }));
+/** Stacked, Levels 5-6 stay open under the current card, 20pt apart; from
+    Level 7 on they're locked (drawn from the collapsed frame). */
+const FIRST_LOCKED = 6;
+const BELOW = [438, 730, 1012, 1250].map((y) => y + DROP);
+const lockedAt = (i: number) => LOCKED[i - CURRENT - 1];
 /** iOS's own zoom curve: quick off the mark, long soft landing. */
 const ZOOM = "cubic-bezier(0.32, 0.72, 0, 1)";
-const LEVELS = "/projects/ios-app/final-level.webp";
+/** Stacked, each card's place before the list scrolls: those done so far
+ *  behind the current one, a little higher and smaller; the rest below. */
+const FROM = LIST.map((c, i) => {
+  const behind = CURRENT - i;
+  return i < CURRENT
+    ? { x: STACK.x, y: STACK.y - behind * 12, s: 1 - behind * 0.05 }
+    : i === CURRENT
+      ? { x: STACK.x, y: STACK.y, s: 1 }
+      : { x: i >= FIRST_LOCKED ? lockedAt(i).x : c.x, y: BELOW[i - CURRENT - 1], s: 1 };
+});
+/** As the stacked list scrolls, a card reaching the stack's top stops there
+ *  and the next one slides up over it; those under it step back like the
+ *  done levels do (12pt up, 5% smaller, 15% darker each), and fade past
+ *  three deep. `pile(s)` is every card's look with the list `s`pt along. */
+const PITCH = 292; // a card and its gap
+const LIST_Y = LIST.map((_, i) => (i <= CURRENT ? STACK.y : BELOW[i - CURRENT - 1]));
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+function pile(s: number) {
+  const raw = LIST_Y.map((y) => y - s);
+  return raw.map((r, i) => {
+    let depth = 0;
+    // The locked levels stay in the list, under the pile.
+    for (let j = i + 1; j < FIRST_LOCKED; j++) depth += clamp01((STACK.y + PITCH - raw[j]) / PITCH);
+    const d = Math.min(depth, 3);
+    return { top: Math.max(r, STACK.y) - 12 * d, scale: 1 - 0.05 * d, bright: 1 - 0.15 * d, opacity: clamp01(4 - depth) };
+  });
+}
+const PILE0 = pile(0);
+// Until the last open level (Expert) is on top, the locked ones staying
+// below; and on until Catalyst is whole on screen (Virtuoso slides over
+// Expert's foot for that).
+const PILE_END = Math.max(
+  LIST_Y[FIRST_LOCKED - 1] - STACK.y,
+  LIST_Y[LIST_Y.length - 1] + 217 + 20 - SCREEN_PT,
+);
+// final-level.webp without the "What you're training" card (cut out, 980px).
+const LEVELS = "/projects/ios-app/level-flow/levels-page.webp";
 
 
 export default function LevelTransition({ label }: { label: string }) {
@@ -70,9 +133,33 @@ export default function LevelTransition({ label }: { label: string }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
+  const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const frame = useRef<HTMLDivElement>(null);
+  const opening = useRef<HTMLDivElement>(null);
+  const openers = useRef<(HTMLImageElement | null)[]>([]);
+  const chatCards = useRef<(HTMLImageElement | null)[]>([]);
+  const chatRest = useRef<(HTMLElement | null)[]>([]);
 
-  const onProgress = useCallback((p: number) => {
+  const onProgress = useCallback((whole: number) => {
+    // The opening.
+    const z = smooth(span(whole, SHRINK));
+    const a = span(whole, CHAT_IN);
+    if (opening.current) {
+      opening.current.style.visibility = z < 1 ? "visible" : "hidden";
+      const group = opening.current.firstElementChild as HTMLElement;
+      group.style.transform = `translate(${(50 - PAIR.x) * (1 - z)}cqw, ${(PHONE_H / 2 - PAIR.y) * (1 - z)}cqw) scale(${1 + (BIG - 1) * (1 - z)})`;
+      openers.current.forEach((el, k) => {
+        if (!el) return;
+        const t = span(whole, CARDS_IN[k]);
+        el.style.opacity = String(t);
+        el.style.translate = `0 ${(1 - smooth(t)) * 6}cqw`;
+      });
+    }
+    chatCards.current.forEach((el) => el && (el.style.visibility = z < 1 ? "hidden" : "visible"));
+    chatRest.current.forEach((el) => el && (el.style.opacity = String(a)));
+    if (frame.current) frame.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.08 * a})`;
+
+    const p = Math.max(0, (whole - INTRO) / (1 - INTRO));
     let i = STARTS.length - 1;
     while (p < STARTS[i]) i--;
     setPhase(ORDER[i]);
@@ -80,7 +167,17 @@ export default function LevelTransition({ label }: { label: string }) {
     const t = Math.min(1, Math.max(0, (p - PAGE_SCROLL[0]) / (PAGE_SCROLL[1] - PAGE_SCROLL[0])));
     if (page.current) page.current.style.transform = `translateY(${-t * (PAGE_PT - SCREEN_PT) * PT}cqw)`;
     const u = Math.min(1, Math.max(0, (p - STACK_SCROLL[0]) / (STACK_SCROLL[1] - STACK_SCROLL[0])));
-    if (list.current) list.current.style.transform = `translateY(${-u * (STACK_PT - SCREEN_PT) * PT}cqw)`;
+    // Each card's move on top of its stacked place (none at u = 0).
+    // Far enough that every card, Catalyst last, ends on the pile.
+    const now = pile(u * PILE_END);
+    now.forEach((n, i) => {
+      const el = cards.current[i];
+      if (!el) return;
+      const o = PILE0[i];
+      el.style.transform = `translateY(${cq(n.top - o.top)}) scale(${n.scale / o.scale})`;
+      el.style.filter = n.bright === o.bright ? "none" : `brightness(${n.bright / o.bright})`;
+      el.style.opacity = String(n.opacity);
+    });
   }, []);
   useScrollProgress(track, stage, onProgress);
 
@@ -91,21 +188,64 @@ export default function LevelTransition({ label }: { label: string }) {
   const spread = !at("stack"); // the list, before it gathers into the stack
 
   return (
-    <div ref={track} role="img" aria-label={label} className="h-[430vh]">
+    <div ref={track} role="img" aria-label={label} className="h-[760vh] md:h-[480vh]">
     <div
       ref={stage}
       className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
       style={{ top: "calc((100svh - var(--phone-h) / 0.9) / 2)" }}
     >
+      {/* Only once the Levels screen has opened. */}
+      <SceneCaption text="Gamification and levels" show={open} />
+      {/* The opening's two cards, outside the phone so they can be larger
+          than it; they hand over to the chat's own once in place. */}
       <div
-        className="relative h-[90%] overflow-hidden rounded-[28px] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+        ref={opening}
+        className="pointer-events-none absolute top-1/2 left-1/2 z-10 h-[90%] -translate-x-1/2 -translate-y-1/2"
         style={{ aspectRatio: "786 / 1704", containerType: "inline-size" }}
       >
-        <img src="/projects/ios-app/flow/coach-base.webp" alt="" className="absolute inset-0 size-full" />
+        <div className="absolute inset-0" style={{ transformOrigin: `${PAIR.x}cqw ${PAIR.y}cqw` }}>
+          {["progress-card", "joyalties-card"].map((name, k) => {
+            const c = k ? JOY : CARD;
+            return (
+              <img
+                key={name}
+                ref={(el) => {
+                  openers.current[k] = el;
+                }}
+                src={`/projects/ios-app/level-flow/${name}.webp`}
+                alt=""
+                className="absolute"
+                style={{ left: `${c.left}cqw`, top: `${c.top}cqw`, width: `${c.width}cqw`, borderRadius: `${c.radius}cqw`, opacity: 0 }}
+              />
+            );
+          })}
+        </div>
+      </div>
+      <div
+        ref={frame}
+        className="relative h-[90%] overflow-hidden rounded-[28px]"
+        style={{ aspectRatio: "786 / 1704", containerType: "inline-size" }}
+      >
+        <img
+          ref={(el) => {
+            chatRest.current[0] = el;
+          }}
+          src="/projects/ios-app/flow/coach-base.webp"
+          alt=""
+          className="absolute inset-0 size-full"
+        />
 
         {/* The header's bars, as on the final Coaching screen (MemoryFlow),
             over the older row of dots in coach-base. */}
-        <div className="absolute inset-x-0 bg-[#121416]" style={{ top: "24cqw", height: "15cqw" }}>
+        {/* Solid from the start, over coach-base's old dots; the bars on it fade in. */}
+        <div className="absolute inset-x-0 bg-[#121416]" style={{ top: "24cqw", height: "15cqw" }} />
+        <div
+          ref={(el) => {
+            chatRest.current[1] = el;
+          }}
+          className="absolute inset-x-0"
+          style={{ top: "24cqw", height: "15cqw" }}
+        >
           {NTS.map((nt, i) => {
             const left = (58 + i * 136) / 9.23;
             return (
@@ -136,6 +276,9 @@ export default function LevelTransition({ label }: { label: string }) {
 
         {/* The coach's message, in the app's own type. */}
         <p
+          ref={(el) => {
+            chatRest.current[2] = el;
+          }}
           className="absolute text-[#e4e6e8]"
           style={{
             left: "6cqw",
@@ -153,8 +296,28 @@ export default function LevelTransition({ label }: { label: string }) {
           today.
         </p>
 
+        {/* Share as joyalties, beside it, running off the edge. */}
+        <img
+          ref={(el) => {
+            chatCards.current[1] = el;
+          }}
+          src="/projects/ios-app/level-flow/joyalties-card.webp"
+          alt=""
+          className="absolute"
+          style={{
+            left: `${JOY.left}cqw`,
+            top: `${JOY.top}cqw`,
+            width: `${JOY.width}cqw`,
+            borderRadius: `${JOY.radius}cqw`,
+            opacity: open ? 0 : 1,
+            transition: `opacity ${open ? "120ms ease" : "200ms ease 550ms"}`,
+          }}
+        />
         {/* The card, pressed when tapped. */}
         <img
+          ref={(el) => {
+            chatCards.current[0] = el;
+          }}
           src="/projects/ios-app/level-flow/progress-card.webp"
           alt=""
           className="absolute"
@@ -278,7 +441,7 @@ export default function LevelTransition({ label }: { label: string }) {
               className="absolute"
               style={{
                 left: cq(36),
-                top: cq(1279),
+                top: cq(1279 - 980 / 3),
                 width: cq(274),
                 height: cq(48),
                 background:
@@ -290,7 +453,7 @@ export default function LevelTransition({ label }: { label: string }) {
               className="absolute text-[#a3a8ae]"
               style={{
                 left: cq(45),
-                top: cq(1291),
+                top: cq(1291 - 980 / 3),
                 width: cq(255),
                 fontFamily: "Geist, sans-serif",
                 fontSize: cq(13),
@@ -301,14 +464,15 @@ export default function LevelTransition({ label }: { label: string }) {
               Map the five traits behind how you feel, connect and grow.
             </p>
           </div>
-          {/* The status bar stays put while the screen scrolls under it. */}
+          {/* The status bar and the nav row (back, share; 75-90pt down)
+              stay put while the screen scrolls under them. */}
           <div
             className="absolute inset-x-0 top-0"
             style={{
-              height: cq(60),
+              height: cq(114),
               backgroundImage: `url(${LEVELS})`,
               backgroundSize: "100% auto",
-              maskImage: "linear-gradient(#000 75%, transparent)",
+              maskImage: `linear-gradient(#000 ${cq(100)}, transparent)`,
             }}
           />
         </div>
@@ -321,17 +485,10 @@ export default function LevelTransition({ label }: { label: string }) {
             transition: `transform 650ms ${ZOOM}`,
           }}
         >
-          <div ref={list} className="absolute inset-x-0 top-0">
+          <div className="absolute inset-x-0 top-0">
             {LIST.map((c, i) => {
-              // Collapsed: the levels done so far sit behind the current one,
-              // each a little higher and smaller; the rest come below.
               const behind = CURRENT - i;
-              const from =
-                i < CURRENT
-                  ? { x: STACK.x, y: STACK.y - behind * 12, s: 1 - behind * 0.05 }
-                  : i === CURRENT
-                    ? { x: STACK.x, y: STACK.y, s: 1 }
-                    : { x: LOCKED[i - CURRENT - 1].x, y: LOCKED[i - CURRENT - 1].y, s: 1 };
+              const from = FROM[i];
               const style = (src: string, sx: number, sy: number, w: number, h: number) => ({
                 left: cq(sx),
                 top: cq(sy),
@@ -343,12 +500,30 @@ export default function LevelTransition({ label }: { label: string }) {
                 borderRadius: cq(20),
               });
               return (
+                // Outer: the scroll's pile-up, set straight from the scroll.
+                // Inner: the card, gathering into the stack on its own spring.
                 <div
                   key={i}
+                  ref={(el) => {
+                    cards.current[i] = el;
+                  }}
+                  className="absolute"
+                  style={{
+                    left: cq(c.x),
+                    top: cq(c.y),
+                    width: cq(c.w),
+                    height: cq(c.h),
+                    // Later cards slide over earlier ones.
+                    zIndex: 10 + i,
+                    transformOrigin: `calc(50% + ${cq(from.x - c.x)}) ${cq(from.y - c.y)}`,
+                  }}
+                >
+                <div
                   className="absolute"
                   style={{
                     ...style("all-levels-expanded.webp", c.x, c.y, c.w, c.h),
-                    zIndex: i <= CURRENT ? 10 + i : 5,
+                    left: 0,
+                    top: 0,
                     transformOrigin: "50% 0",
                     transform: spread
                       ? "none"
@@ -356,26 +531,30 @@ export default function LevelTransition({ label }: { label: string }) {
                     filter: !spread && i < CURRENT ? `brightness(${1 - behind * 0.15})` : "none",
                     // A locked card is shorter: show only that much until it opens.
                     clipPath:
-                      i > CURRENT && !spread
+                      i >= FIRST_LOCKED && !spread
                         ? `inset(0 0 ${cq(c.h - 216.5)} 0 round ${cq(20)})`
                         : `inset(0 0 0 0 round ${cq(20)})`,
                     transition: `transform 900ms ${ZOOM} ${i * 30}ms, filter 600ms ease, clip-path 700ms ${ZOOM} 150ms`,
                   }}
                 >
                   {/* A level still locked, as the collapsed list shows it. */}
-                  {i > CURRENT && (
+                  {i >= FIRST_LOCKED && (
                     <div
                       className="absolute inset-0"
                       style={{
-                        ...style("all-levels-collapsed.webp", LOCKED[i - CURRENT - 1].x, LOCKED[i - CURRENT - 1].y, c.w, LOCKED[i - CURRENT - 1].h),
+                        ...style("all-levels-collapsed.webp", lockedAt(i).x, lockedAt(i).y, c.w, lockedAt(i).h),
                         left: 0,
                         top: 0,
                         width: "100%",
+                        // Down to the card's foot, so no row of the open card's
+                        // bar shows at the clip's edge (Catalyst's sits high).
+                        height: "100%",
                         opacity: spread ? 0 : 1,
                         transition: "opacity 500ms ease 200ms",
                       }}
                     />
                   )}
+                </div>
                 </div>
               );
             })}

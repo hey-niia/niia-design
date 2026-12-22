@@ -13,6 +13,7 @@ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom"
 import { getProject, projects, resultBlocks, type ContentBlock, type Credit } from "../data/projects";
 import AnnotatedImage from "../components/AnnotatedImage";
 import BeforeAfter from "../components/BeforeAfter";
+import { AFTER_BUILDS } from "../data/afterBuilds";
 import CardCarousel from "../components/CardCarousel";
 import FlowAnimation from "../components/FlowAnimation";
 import ClickThrough from "../components/ClickThrough";
@@ -668,6 +669,12 @@ function Block({
               : "my-4"
           }
         >
+          {/* The same small name the scroll scenes carry over their phones. */}
+          {block.label && (
+            <p className="mb-6 text-center font-geist-mono text-[12px] tracking-wide text-neutral-400 uppercase">
+              {block.label}
+            </p>
+          )}
           <ScrollableImage
             src={block.src}
             alt={block.alt}
@@ -775,6 +782,7 @@ function Block({
             caption={block.caption}
             plain={block.plain}
             startBefore={block.startBefore}
+            afterBuild={block.afterBuild && AFTER_BUILDS[block.afterBuild]}
             dark={block.dark ?? dark}
             onImageClick={onImageClick}
             zoomCursor={zoomCursor}
@@ -1121,7 +1129,12 @@ function CaseStudyPage() {
   const openImage = (src: string) =>
     setLightboxIndex(images.findIndex((img) => img.src === src));
   const featuredToggle = process && project.featured && (
-    <BeforeAfter {...project.featured} onImageClick={openImage} zoomCursor={zoomCursor} />
+    <BeforeAfter
+      {...project.featured}
+      afterBuild={project.featured.afterBuild && AFTER_BUILDS[project.featured.afterBuild]}
+      onImageClick={openImage}
+      zoomCursor={zoomCursor}
+    />
   );
 
   return (
@@ -1316,7 +1329,8 @@ function CaseStudyPage() {
           {project.heroAnimation === "skill-tags" ? (
             // Results: the progress card opening into the Levels screen.
             !process && (
-              <div>
+              // More air between the skill deck and this scene.
+              <div className="pt-[170px]">
                 <LevelTransition label="In the coach chat, the 'You are making huge progress! 67%' card is tapped and opens into the Levels screen: Level 4, Practitioner, 67% of the way to Level 5" />
               </div>
             )
