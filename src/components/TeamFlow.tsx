@@ -202,16 +202,21 @@ function pieceIn(shown: boolean, delay: number) {
   return { ...r, transition: r.transition.replace("opacity 600ms", "opacity 200ms") };
 }
 
-/** The locked memories: three blurred cards, back to front (8pt of blur around each). */
+/** The locked memories: three blurred cards, back to front (8pt of blur around
+ *  each). `mid` is the first step, the front card in the middle of the screen
+ *  and the others out from behind it, one on each side: how far the card is
+ *  from its own place, and how much larger. */
 const LOCKED = [
-  at("locked-1", 0.4 - 8, 70.5 - 8, 145.4 + 16),
-  at("locked-2", 27 - 8, 60.7 - 8, 166.5 + 16),
-  at("locked-3", 65.4 - 8, 53.9 - 8, 180.1 + 16),
+  { ...at("locked-1", 0.4 - 8, 70.5 - 8, 145.4 + 16), mid: { x: 43.7, scale: 1.185 } },
+  { ...at("locked-2", 27 - 8, 60.7 - 8, 166.5 + 16), mid: { x: 106.3, scale: 1.042 } },
+  { ...at("locked-3", 65.4 - 8, 53.9 - 8, 180.1 + 16), mid: { x: 10.6, scale: 1.15 } },
 ];
-/** The middle of those cards, and how far it is from the middle of the screen. */
-const DECK = { x: 24 + 128, y: 132 + 140 };
-const TO_MIDDLE = 393 / 2 - DECK.x;
-const LOCK = at("guide-4-lock", 39.9, 97.6, 63.8);
+/** The middle of each card itself, without its shadow. All three are level. */
+const LOCKED_CENTRE = [78.3, 116.7, 161.9];
+const LEVEL = 139.9;
+/** Their lock, level with them; in the first step, in the middle of the screen. */
+const LOCK = at("guide-4-lock", 39.9, LEVEL - 31.9, 63.8);
+const LOCK_MID = { x: 393 / 2 - LOCK.x - LOCK.w / 2, scale: 1.4 };
 const SHARED = at("guide-4-shared", 115.5, 39.6, 218.8);
 /** On the shared card: the open lock, and the closed one with its body in the same place. */
 const OPEN_LOCK = at("guide-4-unlock", 275.5, 48.4, 49.2);
@@ -234,6 +239,12 @@ function ShareChoice({ shown, sharing }: { shown: boolean; sharing: boolean }) {
     />
   );
   const step = `900ms ${ZOOM}`;
+  // From the middle to its own place on the left, about the point (x, LEVEL).
+  const toLeft = (x: number, mid: { x: number; scale: number }): CSSProperties => ({
+    transformOrigin: `${cq(x)} ${cq(132 + LEVEL)}`,
+    transform: sharing ? "none" : `translateX(${cq(mid.x)}) scale(${mid.scale})`,
+    transition: `transform ${step}`,
+  });
   const LOCK_IN = 200 + LOCKED.length * PIECE_STAGGER + 150;
   const UNLOCK = sharing ? 900 : 0;
   // The first text goes before the second one comes.
@@ -244,25 +255,15 @@ function ShareChoice({ shown, sharing }: { shown: boolean; sharing: boolean }) {
       {/* Dimmed as one, so the cards never show through each other. */}
       <div
         className="absolute inset-0"
-        style={{
-          transformOrigin: `${cq(DECK.x)} ${cq(DECK.y)}`,
-          transform: sharing ? "none" : `translateX(${cq(TO_MIDDLE)}) scale(1.2)`,
-          opacity: sharing ? 0.5 : 0.8,
-          transition: `transform ${step}, opacity ${step}`,
-        }}
+        style={{ opacity: sharing ? 0.5 : 0.8, transition: `opacity ${step}` }}
       >
-        {LOCKED.map((c, i) => img(c, pieceIn(shown, 200 + i * PIECE_STAGGER)))}
+        {LOCKED.map((c, i) => (
+          <div key={c.src} className="absolute inset-0" style={toLeft(24 + LOCKED_CENTRE[i], c.mid)}>
+            {img(c, pieceIn(shown, 200 + i * PIECE_STAGGER))}
+          </div>
+        ))}
       </div>
-      <div
-        className="absolute inset-0"
-        style={{
-          transformOrigin: `${cq(LOCK.x + LOCK.w / 2)} ${cq(LOCK.y + LOCK.w / 2)}`,
-          transform: sharing
-            ? "none"
-            : `translate(${cq(393 / 2 - LOCK.x - LOCK.w / 2)}, ${cq(DECK.y - LOCK.y - LOCK.w / 2)}) scale(1.4)`,
-          transition: `transform ${step}`,
-        }}
-      >
+      <div className="absolute inset-0" style={toLeft(LOCK.x + LOCK.w / 2, LOCK_MID)}>
         {img(LOCK, pieceIn(shown, LOCK_IN))}
       </div>
 
