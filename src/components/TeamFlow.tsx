@@ -15,7 +15,7 @@ import ScreenTap from "./ScreenTap";
  * 3. "Have a look around" is tapped: the guide goes down off the feed, the
  *    posts rise, and the feed scrolls on to the second one.
  *
- * Cut from Niia's frames (Production UI: the four Welcome Guide screens,
+ * Cut from Niia's frames (Production UI: three of the Welcome Guide screens,
  * "posted", "posted - scrolled") into team/. The feed leaves out the post
  * between these two, which has the first one's text again.
  */
@@ -25,7 +25,7 @@ const DIR = "/projects/ios-app/team";
 type Piece = { src: string; x: number; y: number; w: number; fade?: boolean };
 // The picture's box starts here on every page.
 const at = (src: string, x: number, y: number, w: number): Piece => ({ src, x: 24 + x, y: 132 + y, w });
-/** The first three pages' pieces, in the order they come up. */
+/** The first two pages' pieces, in the order they come up. */
 const GUIDE: Piece[][] = [
   [
     at("guide-1-jack", 97.9, 0, 212.4),
@@ -37,11 +37,6 @@ const GUIDE: Piece[][] = [
     at("guide-2-connect", 107.2, 77.3, 145.6),
     at("guide-2-try", 78.7, 142.3, 202.6),
     { ...at("guide-2-not", 69, 219, 210), fade: true },
-  ],
-  [
-    at("guide-3-henry", 14.3, 4.1, 318.1),
-    at("guide-3-kristen", 7.6, 191.8, 253.7),
-    at("guide-3-john", 95.1, 138.7, 249.9),
   ],
 ];
 const LAST = GUIDE.length; // ShareChoice
@@ -55,13 +50,13 @@ const POSTS = [
 ];
 const FEED_SCROLL = 734 - 202;
 
-/** Where each shot starts, as part of the whole scroll: the three pages, the
+/** Where each shot starts, as part of the whole scroll: the two pages, the
  *  last page's two steps, the tap, the feed. */
-const STARTS = [0, 0.335, 0.443, 0.552, 0.665, 0.775, 0.81];
+const STARTS = [0, 0.376, 0.497, 0.624, 0.747, 0.787];
 const SHARE = LAST + 1;
 const TAP = SHARE + 1;
 const FEED = TAP + 1;
-const FEED_MOVE = [0.86, 0.985];
+const FEED_MOVE = [0.843, 0.983];
 
 export default function TeamFlow({ label }: { label: string }) {
   const [shot, setShot] = useState(0);
@@ -82,10 +77,10 @@ export default function TeamFlow({ label }: { label: string }) {
       label={label}
       from="Memories"
       to="Team"
-      pace={0.633}
+      pace={0.71}
       onProgress={onProgress}
       // Pulled up, like Memories: no long black gap above the menu.
-      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[800vh] md:h-[625vh]"
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[719vh] md:h-[563vh]"
     >
       {(open) => (
         <>

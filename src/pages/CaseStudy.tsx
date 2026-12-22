@@ -1334,7 +1334,7 @@ function CaseStudyPage() {
             <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
               {!process && <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />}
-              {!process && <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, four pages on sharing with other members; then the Team feed, where people post their memories" />}
+              {!process && <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />}
               {/* Pulled up (its own margin, 60 / 220px, taken off): it opens on one
                   card in the middle of a phone-tall stage, and the empty half
                   above the card would be a long black gap. */}
