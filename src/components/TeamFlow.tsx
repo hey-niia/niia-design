@@ -211,11 +211,11 @@ function pieceIn(shown: boolean, delay: number) {
 
 /** The locked memories: three blurred cards in a fan, back to front, and the
  *  middle of each card itself on the screen (its picture has a shadow around
- *  it). All three are level, and evenly spaced to the eye: 41.2pt apart, the
- *  dark middle one 2.3pt further left, as its edge is lost in the shadows. */
+ *  it). All three are level. The dark middle one sits 7.3pt left of an even
+ *  spacing, set by eye: its edge is lost in the shadows. */
 const LOCKED = [
   { ...at("locked-1", -7.6, 62.5, 161.4), centre: 101.6 },
-  { ...at("locked-2", 29, 52.7, 182.5), centre: 149.8 },
+  { ...at("locked-2", 24, 52.7, 182.5), centre: 144.8 },
   { ...at("locked-3", 72.5, 45.9, 196.1), centre: 200.2 },
 ];
 const LEVEL = 139.9;
