@@ -85,7 +85,10 @@ const LOCKED = [292, 530, 768, 1006].map((y) => ({ x: 26, y: 146 + y, w: 342, h:
 /** Stacked, Levels 5-6 stay open under the current card, 20pt apart; from
     Level 7 on they're locked (drawn from the collapsed frame). */
 const FIRST_LOCKED = 6;
-const BELOW = [438, 730, 1012, 1250].map((y) => y + DROP);
+// Locked cards show LOCKED_H of themselves (above Catalyst's own bar, at
+// 207pt, which Safari let peek through at a deeper cut), 20pt apart.
+const LOCKED_H = 206;
+const BELOW = [438, 730, 1012, 1012 + LOCKED_H + 20].map((y) => y + DROP);
 const lockedAt = (i: number) => LOCKED[i - CURRENT - 1];
 /** iOS's own zoom curve: quick off the mark, long soft landing. */
 const ZOOM = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -110,8 +113,9 @@ function pile(s: number) {
   const raw = LIST_Y.map((y) => y - s);
   return raw.map((r, i) => {
     let depth = 0;
-    // The locked levels stay in the list, under the pile.
-    for (let j = i + 1; j < FIRST_LOCKED; j++) depth += clamp01((STACK.y + PITCH - raw[j]) / PITCH);
+    // A card slid over by a later one steps back, the locked ones included
+    // (only they never reach the top themselves).
+    for (let j = i + 1; j < raw.length; j++) depth += clamp01((STACK.y + PITCH - raw[j]) / PITCH);
     const d = Math.min(depth, 3);
     return { top: Math.max(r, STACK.y) - 12 * d, scale: 1 - 0.05 * d, bright: 1 - 0.15 * d, opacity: clamp01(4 - depth) };
   });
@@ -122,7 +126,7 @@ const PILE0 = pile(0);
 // Expert's foot for that).
 const PILE_END = Math.max(
   LIST_Y[FIRST_LOCKED - 1] - STACK.y,
-  LIST_Y[LIST_Y.length - 1] + 217 + 20 - SCREEN_PT,
+  LIST_Y[LIST_Y.length - 1] + LOCKED_H + 20 - SCREEN_PT,
 );
 // final-level.webp without the "What you're training" card (cut out, 980px).
 const LEVELS = "/projects/ios-app/level-flow/levels-page.webp";
@@ -188,7 +192,7 @@ export default function LevelTransition({ label }: { label: string }) {
   const spread = !at("stack"); // the list, before it gathers into the stack
 
   return (
-    <div ref={track} role="img" aria-label={label} className="h-[760vh] md:h-[480vh]">
+    <div ref={track} role="img" aria-label={label} className="h-[650vh] md:h-[480vh]">
     <div
       ref={stage}
       className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
@@ -532,7 +536,7 @@ export default function LevelTransition({ label }: { label: string }) {
                     // A locked card is shorter: show only that much until it opens.
                     clipPath:
                       i >= FIRST_LOCKED && !spread
-                        ? `inset(0 0 ${cq(c.h - 216.5)} 0 round ${cq(20)})`
+                        ? `inset(0 0 ${cq(c.h - LOCKED_H)} 0 round ${cq(20)})`
                         : `inset(0 0 0 0 round ${cq(20)})`,
                     transition: `transform 900ms ${ZOOM} ${i * 30}ms, filter 600ms ease, clip-path 700ms ${ZOOM} 150ms`,
                   }}

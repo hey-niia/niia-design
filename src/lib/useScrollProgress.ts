@@ -42,12 +42,22 @@ export function useScrollProgress(
       const gone = pinTop + early - track.current.getBoundingClientRect().top;
       onProgress(Math.min(1, Math.max(0, gone / room)));
     };
+    // One update per frame, read and written together, so the scene keeps up
+    // with the finger instead of queueing work on every scroll event.
+    let frame = 0;
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [track, stage, onProgress, lead]);
 }

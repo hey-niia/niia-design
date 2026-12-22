@@ -126,6 +126,9 @@ export default function YouScreenBuild({ label }: { label: string }) {
   const [onDeck, setOnDeck] = useState(0);
   // …and only once the level card is in place and the phone has come in.
   const [framed, setFramed] = useState(false);
+  // Scrolling back up through the deck spreads it out; down gathers it.
+  const [spread, setSpread] = useState(false);
+  const last = useRef(0);
 
   const draw = useCallback((p: number) => {
     if (!phone.current || !screen.current || !copy.current || !deck.current || !fade.current) return;
@@ -218,7 +221,11 @@ export default function YouScreenBuild({ label }: { label: string }) {
     deck.current.style.opacity = handed ? "1" : "0";
     deck.current.style.transform = `translateY(${(1 - zoom) * offset}px) scale(${small + zoom * (full - small)})`;
 
-    // 4: the deck.
+    // 4: the deck, spread while going back up through it.
+    if (p <= DEAL[0]) setSpread(false);
+    else if (p < last.current - 0.0004) setSpread(true);
+    else if (p > last.current + 0.0004) setSpread(false);
+    last.current = p;
     setCurrent(
       p < DEAL[0] ? 0 : Math.min(SKILLS.length - 1, 1 + Math.floor(part(p, DEAL) * (SKILLS.length - 1))),
     );
@@ -233,7 +240,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
       role="img"
       aria-label={label}
       // Room above, after the memory flow; tall, for the extra opening.
-      className="mt-[220px] mb-[calc(150px-var(--phone-h)/0.92/2)] h-[1000vh] md:h-[640vh]"
+      className="mt-[220px] mb-[calc(150px-var(--phone-h)/0.92/2)] h-[860vh] md:h-[640vh]"
     >
       <div
         ref={stage}
@@ -242,7 +249,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
       >
         <SceneCaption text="User stats" show={framed && onDeck === 0} />
         {/* Over the deck: its cards are about 0.81 as tall as they're wide. */}
-        <SceneCaption text="Iconography" show={onDeck === 2} top="calc(50% - var(--phone-w) * 0.405 - 42px)" />
+        <SceneCaption text="Iconography" show={onDeck === 2 && !spread} top="calc(50% - var(--phone-w) * 0.405 - 42px)" />
         <div
           ref={phone}
           className="relative h-[92%] rounded-[32px] bg-[#121416] shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
@@ -348,7 +355,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
             style={{ ...picture, clipPath: `inset(0 0 ${100 - (HEADER / H) * 100}% 0 round 32px 32px 0 0)` }}
           />
         </div>
-        <SkillDeck ref={deck} current={current} />
+        <SkillDeck ref={deck} current={current} spread={spread} />
       </div>
     </div>
   );

@@ -29,25 +29,34 @@ export function SkillCardFace({ skill, pop = false }: { skill: Skill; pop?: bool
  * forwarded ref. A new card springs up over the last, which drops back into
  * the pile; going back deals them back. The first card arrives from the
  * phone already showing, so only the later ones pop.
+ *
+ * `spread`: scrolling back up, the deck opens into a cascade with every
+ * card's top showing; scrolling down again gathers it back.
  */
-const SkillDeck = forwardRef<HTMLDivElement, { current: number }>(function SkillDeck(
-  { current },
+const SPREAD_GAP = 92; // px between the cascade's cards, at the 380px design size
+const SkillDeck = forwardRef<HTMLDivElement, { current: number; spread?: boolean }>(function SkillDeck(
+  { current, spread = false },
   ref,
 ) {
   return (
-    <div ref={ref} className="pointer-events-none absolute inset-0 grid place-items-center px-4">
+    <div ref={ref} className="pointer-events-none absolute inset-0">
       {/* Always laid out at 380px, the size the card was designed at, and
           scaled to the phones' width from outside, so the proportions hold. */}
-      <ul className="grid w-[380px] shrink-0">
+      {/* Centred by position, not by grid: on a narrow phone the 380px deck
+          is wider than the window, and Safari then aligns an overflowing
+          grid item to the start, which put it off the phone's card. */}
+      <ul className="absolute top-1/2 left-1/2 grid w-[380px] -translate-x-1/2 -translate-y-1/2">
         {SKILLS.map((skill, i) => {
           const behind = current - i; // 0 on top, 1 just under it, …
-          const top = behind === 0;
+          const top = spread || behind === 0;
           return (
             <li
               key={skill.name}
               className="skill-card [grid-area:1/1]"
               style={
-                behind < 0
+                spread
+                  ? { transform: `translateY(${(i - (SKILLS.length - 1) / 2) * SPREAD_GAP}px)`, opacity: 1 }
+                  : behind < 0
                   ? { transform: "translateY(120px) scale(0.85) rotate(4deg)", opacity: 0 }
                   : {
                       transform: `translateY(${behind * -16}px) scale(${1 - behind * 0.06})`,
@@ -57,10 +66,10 @@ const SkillDeck = forwardRef<HTMLDivElement, { current: number }>(function Skill
             >
               {/* A card under the pile dims, so only the top one reads. */}
               <div
-                key={top ? `top-${current}` : "under"}
+                key={spread ? "spread" : top ? `top-${current}` : "under"}
                 style={{ opacity: top ? 1 : 0, transition: "opacity 200ms ease" }}
               >
-                <SkillCardFace skill={skill} pop={top && i > 0} />
+                <SkillCardFace skill={skill} pop={!spread && top && i > 0} />
               </div>
             </li>
           );

@@ -180,7 +180,7 @@ export default function MemoryFlow({
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="h-[720vh] md:h-[450vh]">
+    <div ref={track} role="img" aria-label={label} className="h-[620vh] md:h-[450vh]">
     <div
       ref={pinned}
       className="sticky top-0 h-[100svh] w-full overflow-hidden"
