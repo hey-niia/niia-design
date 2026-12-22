@@ -71,7 +71,8 @@ const ORDER: Phase[] = ["menu", "pick", "screen", "tab", "nts", "people", "place
 /** Where each shot starts, as part of the whole scroll. */
 const STARTS = [0, 0.17, 0.33, 0.61, 0.66, 0.76, 0.86];
 /** These follow the scroll itself. */
-const rowIn = (i: number) => [0.02 + i * 0.025, 0.08 + i * 0.025];
+// The rows come up as soon as the menu enters the window.
+const rowIn = (i: number) => [i * 0.014, 0.035 + i * 0.014];
 const SHRINK = [0.22, 0.32];
 const GRID_MOVE = [0.46, 0.6];
 
@@ -130,7 +131,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
 
     if (grid.current) grid.current.style.transform = `translateY(${cq(-GRID_SCROLL * sine(span(p, GRID_MOVE)))})`;
   }, []);
-  useScrollProgress(track, stage, onProgress);
+  useScrollProgress(track, stage, onProgress, 0.5);
 
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const open = at("screen");
@@ -162,7 +163,9 @@ export default function MemoriesFlow({ label }: { label: string }) {
   );
 
   return (
-    <div ref={track} role="img" aria-label={label} className="mt-[60px] h-[540vh] md:mt-[160px] md:h-[420vh]">
+    <div ref={track} role="img" aria-label={label} // Pulled up over the sky's end: the menu stands in the middle of a stage as
+      // tall as the phone, and the empty half above it would be a black gap.
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[540vh] md:h-[420vh]">
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"

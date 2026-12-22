@@ -193,7 +193,10 @@ export default function MemoryFlow({
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="h-[655vh] md:h-[473vh]">
+    <div ref={track} role="img" aria-label={label} className="relative h-[655vh] md:h-[473vh]">
+    {/* Over the seam where the sky ends: at a fractional position its last row
+        of pixels let the sky through as a hairline. */}
+    {fadeOut && <div className="absolute inset-x-0 -bottom-[2px] z-10 h-[4px] bg-[#121416]" />}
     <div
       ref={pinned}
       className="sticky top-0 h-[100lvh] w-full overflow-hidden"
