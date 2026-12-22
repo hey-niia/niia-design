@@ -13,8 +13,8 @@ import ScreenTap from "./ScreenTap";
  * 4. Collections is tapped: the grid slides off, and the three ways the
  *    memories are grouped come up by name, large and alone, without the
  *    phone: neurotransmitters, people, places. The phone comes back as the
- *    names go to their places as titles, then each group's cards fill in
- *    under its own.
+ *    names go to their places as titles, then all three groups' cards fill
+ *    in at once.
  *
  * Cut from Niia's frames (Production UI: "Memories - All", "Collections -
  * All", "Unselected Tabs") into memories/, 393pt wide like the phone. The
@@ -67,12 +67,12 @@ const NAMES = { x: 43, y: 350, gap: 64, scale: 2.1 };
 /** The tabs' underline, under All and under Collections. */
 const UNDERLINE = { all: { x: 24, w: 25 }, collections: { x: 73, w: 94 }, y: 139.5 };
 
-type Phase = "all" | "tab" | "names" | "nts" | "people" | "places";
-const ORDER: Phase[] = ["all", "tab", "names", "nts", "people", "places"];
+type Phase = "all" | "tab" | "names" | "groups";
+const ORDER: Phase[] = ["all", "tab", "names", "groups"];
 /** Where each shot starts, as part of the whole scroll. */
-const STARTS = [0, 0.525, 0.57, 0.69, 0.78, 0.87];
+const STARTS = [0, 0.618, 0.671, 0.812];
 /** This one follows the scroll itself. */
-const GRID_MOVE = [0.396, 0.516];
+const GRID_MOVE = [0.466, 0.607];
 
 export default function MemoriesFlow({ label }: { label: string }) {
   const [phase, setPhase] = useState<Phase>("all");
@@ -88,7 +88,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
 
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const grouped = at("names");
-  const placed = at("nts");
+  const placed = at("groups");
   const alone = grouped && !placed;
   const line = grouped ? UNDERLINE.collections : UNDERLINE.all;
 
@@ -107,12 +107,12 @@ export default function MemoriesFlow({ label }: { label: string }) {
       label={label}
       from="Coaching"
       to="Memories"
-      pace={0.86}
+      pace={1.012}
       onProgress={onProgress}
       bare={alone}
       // Pulled up over the sky's end: the menu stands in the middle of a stage as
       // tall as the phone, and the empty half above it would be a black gap.
-      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[620vh] md:h-[480vh]"
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[535vh] md:h-[415vh]"
     >
       {(open) => (
         <>
@@ -137,44 +137,39 @@ export default function MemoriesFlow({ label }: { label: string }) {
             </div>
           </div>
 
-          {/* Collections: the names first, then a group's cards at a time. */}
-          {GROUPS.map(({ title, cards }, k) => {
-            const shown = at((["nts", "people", "places"] as const)[k]);
-            return (
-              <Fragment key={title.src}>
-                <div
-                  className="absolute origin-top-left"
-                  style={{
-                    left: cq(24),
-                    top: cq(title.y),
-                    transform: placed
-                      ? "none"
-                      : `translate(${cq(NAMES.x - 24)}, ${cq(NAMES.y + k * NAMES.gap - title.y)}) scale(${NAMES.scale})`,
-                    // A title waits dimmed until its cards come.
-                    opacity: placed && !shown ? 0.4 : 1,
-                    transition: `transform 800ms ${ZOOM}, opacity 500ms ease`,
-                  }}
-                >
+          {/* Collections: the names first, then their cards. */}
+          {GROUPS.map(({ title, cards }, k) => (
+            <Fragment key={title.src}>
+              <div
+                className="absolute origin-top-left"
+                style={{
+                  left: cq(24),
+                  top: cq(title.y),
+                  transform: placed
+                    ? "none"
+                    : `translate(${cq(NAMES.x - 24)}, ${cq(NAMES.y + k * NAMES.gap - title.y)}) scale(${NAMES.scale})`,
+                  transition: `transform 800ms ${ZOOM}`,
+                }}
+              >
+                <img
+                  src={`${DIR}/${title.src}.svg`}
+                  alt=""
+                  className="block max-w-none"
+                  style={{ width: cq(title.w), ...rise(grouped, 250 + k * 180) }}
+                />
+                {title.chevron && (
                   <img
-                    src={`${DIR}/${title.src}.svg`}
+                    src={`${DIR}/chevron.svg`}
                     alt=""
-                    className="block max-w-none"
-                    style={{ width: cq(title.w), ...rise(grouped, 250 + k * 180) }}
+                    className="absolute max-w-none"
+                    style={{ left: cq(55), top: cq(-2), width: cq(20), opacity: placed ? 1 : 0, transition: "opacity 300ms ease 400ms" }}
                   />
-                  {title.chevron && (
-                    <img
-                      src={`${DIR}/chevron.svg`}
-                      alt=""
-                      className="absolute max-w-none"
-                      style={{ left: cq(55), top: cq(-2), width: cq(20), opacity: placed ? 1 : 0, transition: "opacity 300ms ease 400ms" }}
-                    />
-                  )}
-                </div>
-                {/* The first cards wait for the names to get out of their way. */}
-                {cards.map((c, i) => piece(c, shown, (k === 0 ? 450 : 0) + i * STAGGER))}
-              </Fragment>
-            );
-          })}
+                )}
+              </div>
+              {/* The cards wait for the names to get out of their way. */}
+              {cards.map((c, i) => piece(c, placed, 450 + i * STAGGER))}
+            </Fragment>
+          ))}
 
           {/* The header and the tabs stay put, and go with the phone. */}
           <div className="absolute inset-0" style={{ opacity: alone ? 0 : 1, transition: "opacity 450ms ease" }}>
