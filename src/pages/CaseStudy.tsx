@@ -709,6 +709,13 @@ function Block({
           {block.caption && <p className="mt-2 text-sm italic text-gray-400">{block.caption}</p>}
         </div>
       );
+    case "you-build":
+      // Out to the window's edges, like the dark half it sits in.
+      return (
+        <div className="ml-[calc(50%-50vw)] w-screen overflow-clip">
+          <YouScreenBuild label="The You screen: profile, level, streaks, molecular balance and joyalties fly in one by one and form the screen" />
+        </div>
+      );
     case "flow-animation":
       return block.backdrop === "skills" ? (
         // The phone stands in front of the scattered skills; hovering anywhere
@@ -1292,12 +1299,12 @@ function CaseStudyPage() {
           {/* The memory flow on its sky, edge to edge, sinking into black; the
               black runs on without a break through the You screen scene (it
               builds itself, scrolls on to the skill cards, then deals them one
-              by one) into the dark half below. The same in Results and
-              Process. `clip`, not `hidden`: hidden would unpin the scene. */}
+              by one) into the dark half below. Process has the You scene
+              further down instead, under Progress (the "you-build" block). `clip`, not `hidden`: hidden would unpin the scene. */}
           {project.heroAnimation === "skill-tags" && (
             <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
-              <YouScreenBuild label="The You screen: profile, level, streaks, molecular balance and joyalties fly in one by one and form the screen" />
+              {!process && <YouScreenBuild label="The You screen: profile, level, streaks, molecular balance and joyalties fly in one by one and form the screen" />}
             </div>
           )}
 

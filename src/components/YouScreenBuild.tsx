@@ -11,7 +11,7 @@ import SkillDeck, { SkillCardFace } from "./SkillCards";
  * 2. The screen scrolls on: past Joyalties comes the first skill card,
  *    Endurance, as part of the screen, and stops near the bottom of it, the
  *    way a real page ends.
- * 3. The card grows to full size and moves to the middle, while the phone
+ * 3. The card grows to the phones' width and moves to the middle, while the phone
  *    grows with it and fades: the camera moves into the card.
  * 4. The rest of the deck: each stretch of scroll brings the next card up
  *    over the last (SkillDeck).
@@ -96,6 +96,8 @@ export default function YouScreenBuild({ label }: { label: string }) {
     const cardW = card.offsetWidth;
     const cardH = (card.firstElementChild as HTMLElement).offsetHeight;
     const small = (CARD.width * f) / cardW; // the card's size on the phone
+    // Its size in the deck: as wide as the phone, its 380px design scaled.
+    const full = phone.current.offsetWidth / cardW;
 
     // 1: the build.
     const built = p / BUILT;
@@ -132,7 +134,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
     // 3: into the card. The phone grows as much as the card does, and fades.
     const zoom = easeInOut(part(p, ZOOM));
     const rise = 1 - backOut(clamp(built / 0.18));
-    const grow = 1 + zoom * (1 / small - 1);
+    const grow = 1 + zoom * (full / small - 1);
     // Grows around the card, and moves the card up to the middle.
     phone.current.style.transformOrigin = `50% ${((CARD.top + cardTall / 2 - far) / H) * 100}%`;
     phone.current.style.transform = `translateY(calc(${rise * 22}% - ${zoom * offset}px)) scale(${(1 - rise * 0.12) * grow})`;
@@ -140,7 +142,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
     const handed = p >= ZOOM[0];
     copy.current.style.visibility = handed ? "hidden" : "visible";
     deck.current.style.opacity = handed ? "1" : "0";
-    deck.current.style.transform = `translateY(${(1 - zoom) * offset}px) scale(${small + zoom * (1 - small)})`;
+    deck.current.style.transform = `translateY(${(1 - zoom) * offset}px) scale(${small + zoom * (full - small)})`;
 
     // 4: the deck.
     setCurrent(
@@ -156,12 +158,12 @@ export default function YouScreenBuild({ label }: { label: string }) {
       ref={track}
       role="img"
       aria-label={label}
-      className="mb-[calc(150px-min(84svh,680px)/2)] h-[560vh]"
+      className="mb-[calc(150px-var(--phone-h)/0.92/2)] h-[560vh]"
     >
       <div
         ref={stage}
-        className="sticky flex h-[min(84svh,680px)] items-center justify-center"
-        style={{ top: "calc((100svh - min(84svh, 680px)) / 2)" }}
+        className="sticky flex h-[calc(var(--phone-h)/0.92)] items-center justify-center"
+        style={{ top: "calc((100svh - var(--phone-h) / 0.92) / 2)" }}
       >
         <div
           ref={phone}

@@ -189,7 +189,7 @@ export default function MemoryFlow({
       }}
     >
       {/* The frame the camera works in, in the middle of the window. */}
-      <div ref={stage} className="absolute inset-x-0 top-1/2 h-[440px] -translate-y-1/2 sm:h-[600px]">
+      <div ref={stage} className="absolute inset-x-0 top-1/2 h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={phone}

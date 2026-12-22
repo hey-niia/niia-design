@@ -36,7 +36,9 @@ const SkillDeck = forwardRef<HTMLDivElement, { current: number }>(function Skill
 ) {
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0 grid place-items-center px-4">
-      <ul className="grid w-full max-w-[380px]">
+      {/* Always laid out at 380px, the size the card was designed at, and
+          scaled to the phones' width from outside, so the proportions hold. */}
+      <ul className="grid w-[380px] shrink-0">
         {SKILLS.map((skill, i) => {
           const behind = current - i; // 0 on top, 1 just under it, …
           const top = behind === 0;

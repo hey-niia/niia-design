@@ -9,6 +9,9 @@ export type ContentBlock =
     }
   /** Top-level narrative section (Problem framing, Solution, Final design, Results) — anchors the "On this page" TOC. */
   | { type: "section"; id: string; title: string }
+  /** The You screen putting itself together on scroll, then its skill cards
+   *  (YouScreenBuild), edge to edge. */
+  | { type: "you-build" }
   | { type: "list"; items: string[] }
   /** Editorial alternative to a bullet list — large mono numerals, matching About's Values section. */
   | { type: "numbered-list"; items: string[] }
@@ -696,6 +699,8 @@ export const projects: Project[] = [
         maxWidth: 360,
         viewportHeight: 620,
       },
+      // The finished You page, built on scroll (Results shows it up top).
+      { type: "you-build" },
 
       { type: "heading", mono: true, text: "Levels" },
       {
