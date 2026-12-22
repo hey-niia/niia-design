@@ -17,7 +17,7 @@ import SceneCaption from "./SceneCaption";
  * 5. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
  *    whole screen comes back, and two cards come up under the reply, one
- *    after the other: your progress, and more about Oxytocin.
+ *    after the other: more about Oxytocin, and your progress.
  *
  * It plays as you scroll: the sky stays put and fills the window while the
  * page scrolls through it, each stretch of scroll moves the story on a shot
@@ -54,7 +54,7 @@ const tileAt = (i: number) => ({
 const BUBBLE = { left: 50, top: 44, width: 42 };
 // The two cards under the coach's reply, sized and spaced as in the "first
 // message" frame (Production UI, 393pt wide); the second runs off the edge.
-const CARDS = ["progress", "oxytocin"].map((name, i) => ({
+const CARDS = ["oxytocin", "progress"].map((name, i) => ({
   name,
   left: (24 + i * 206) / 3.93,
   top: 127,
