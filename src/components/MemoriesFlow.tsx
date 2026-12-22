@@ -11,9 +11,10 @@ import ScreenTap from "./ScreenTap";
  * 2. The Memories screen slides in; the cards rise one after another.
  * 3. The grid scrolls to its end under the header.
  * 4. Collections is tapped: the grid slides off, and the three ways the
- *    memories are grouped come up by name, large: neurotransmitters, people,
- *    places. The names go to their places as titles, then each group's cards
- *    fill in under its own.
+ *    memories are grouped come up by name, large and alone, without the
+ *    phone: neurotransmitters, people, places. The phone comes back as the
+ *    names go to their places as titles, then each group's cards fill in
+ *    under its own.
  *
  * Cut from Niia's frames (Production UI: "Memories - All", "Collections -
  * All", "Unselected Tabs") into memories/, 393pt wide like the phone. The
@@ -60,8 +61,9 @@ const GROUPS = [
     ],
   },
 ];
-/** The names on their own, before they are titles: large, one under another. */
-const NAMES = { y: 390, gap: 64, scale: 2.1 };
+/** The names on their own, before they are titles: large, one under another,
+ *  in the middle of where the phone was. */
+const NAMES = { x: 43, y: 350, gap: 64, scale: 2.1 };
 /** The tabs' underline, under All and under Collections. */
 const UNDERLINE = { all: { x: 24, w: 25 }, collections: { x: 73, w: 94 }, y: 139.5 };
 
@@ -87,6 +89,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const grouped = at("names");
   const placed = at("nts");
+  const alone = grouped && !placed;
   const line = grouped ? UNDERLINE.collections : UNDERLINE.all;
 
   const piece = (c: { src: string; x: number; y: number; w: number }, shown: boolean, delay: number) => (
@@ -106,6 +109,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
       to="Memories"
       pace={0.86}
       onProgress={onProgress}
+      bare={alone}
       // Pulled up over the sky's end: the menu stands in the middle of a stage as
       // tall as the phone, and the empty half above it would be a black gap.
       className="mt-[calc(230px-var(--phone-h)/1.8)] h-[620vh] md:h-[480vh]"
@@ -117,7 +121,9 @@ export default function MemoriesFlow({ label }: { label: string }) {
             className="absolute inset-0"
             style={{
               transform: grouped ? "translateX(-100%)" : "none",
-              transition: `transform 600ms ${ZOOM}`,
+              // Gone before the phone's edge is, so nothing is cut at an edge that isn't there.
+              opacity: grouped ? 0 : 1,
+              transition: `transform 600ms ${ZOOM}, opacity 300ms ease`,
             }}
           >
             <img src={`${DIR}/toolbar.webp`} alt="" className="absolute left-0 w-full" style={{ top: cq(160) }} />
@@ -143,7 +149,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
                     top: cq(title.y),
                     transform: placed
                       ? "none"
-                      : `translateY(${cq(NAMES.y + k * NAMES.gap - title.y)}) scale(${NAMES.scale})`,
+                      : `translate(${cq(NAMES.x - 24)}, ${cq(NAMES.y + k * NAMES.gap - title.y)}) scale(${NAMES.scale})`,
                     // A title waits dimmed until its cards come.
                     opacity: placed && !shown ? 0.4 : 1,
                     transition: `transform 800ms ${ZOOM}, opacity 500ms ease`,
@@ -170,27 +176,29 @@ export default function MemoriesFlow({ label }: { label: string }) {
             );
           })}
 
-          {/* The header and the tabs stay put. */}
-          <img src={`${DIR}/header.webp`} alt="" className="absolute top-0 left-0 w-full" />
-          {["tabs-all", "tabs-collections"].map((t, i) => (
-            <img
-              key={t}
-              src={`${DIR}/${t}.webp`}
-              alt=""
-              className="absolute left-0 w-full"
-              style={{ top: cq(116), opacity: i && !grouped ? 0 : 1, transition: "opacity 300ms ease" }}
+          {/* The header and the tabs stay put, and go with the phone. */}
+          <div className="absolute inset-0" style={{ opacity: alone ? 0 : 1, transition: "opacity 450ms ease" }}>
+            <img src={`${DIR}/header.webp`} alt="" className="absolute top-0 left-0 w-full" />
+            {["tabs-all", "tabs-collections"].map((t, i) => (
+              <img
+                key={t}
+                src={`${DIR}/${t}.webp`}
+                alt=""
+                className="absolute left-0 w-full"
+                style={{ top: cq(116), opacity: i && !grouped ? 0 : 1, transition: "opacity 300ms ease" }}
+              />
+            ))}
+            <div
+              className="absolute left-0 origin-left bg-white"
+              style={{
+                top: cq(UNDERLINE.y),
+                height: cq(1.7),
+                width: cq(line.w),
+                transform: `translateX(${cq(line.x)})`,
+                transition: `transform 500ms ${ZOOM}, width 500ms ${ZOOM}`,
+              }}
             />
-          ))}
-          <div
-            className="absolute left-0 origin-left bg-white"
-            style={{
-              top: cq(UNDERLINE.y),
-              height: cq(1.7),
-              width: cq(line.w),
-              transform: `translateX(${cq(line.x)})`,
-              transition: `transform 500ms ${ZOOM}, width 500ms ${ZOOM}`,
-            }}
-          />
+          </div>
           <ScreenTap x={120} y={125} on={phase === "tab"} />
         </>
       )}

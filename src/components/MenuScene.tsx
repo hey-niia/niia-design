@@ -33,6 +33,7 @@ export default function MenuScene({
   to,
   pace = 1,
   onProgress,
+  bare = false,
   className,
   children,
 }: {
@@ -44,6 +45,8 @@ export default function MenuScene({
   pace?: number;
   /** 0 to 1 over the whole scene. Keep it stable (useCallback). */
   onProgress: (p: number) => void;
+  /** The phone goes, and its caption: only what `children` still shows is left. */
+  bare?: boolean;
   /** The track's height, and its pull up over what comes before. */
   className: string;
   /** The screen. `open` is true once it slides in. */
@@ -53,6 +56,7 @@ export default function MenuScene({
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const edge = useRef<HTMLDivElement>(null);
   const status = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const rows = useRef<(HTMLImageElement | null)[]>([]);
@@ -78,11 +82,9 @@ export default function MenuScene({
       : BIG;
     if (menu.current)
       menu.current.style.transform = `translate(${cq((393 / 2 - CENTRE.x) * z)}, ${cq((SCREEN_PT / 2 - CENTRE.y) * z)}) scale(${1 + (big - 1) * z})`;
-    if (frame.current) {
-      frame.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.1 * (1 - z)})`;
-      // Large, the menu is wider than the phone; in place, the phone clips it.
-      frame.current.style.overflow = z > 0 ? "visible" : "hidden";
-    }
+    if (edge.current) edge.current.style.opacity = String(1 - z);
+    // Large, the menu is wider than the phone; in place, the phone clips it.
+    if (frame.current) frame.current.style.overflow = z > 0 ? "visible" : "hidden";
     if (status.current) status.current.style.opacity = String(1 - z);
   }, [onProgress, pace]);
   useScrollProgress(track, stage, update, 0.5);
@@ -98,7 +100,7 @@ export default function MenuScene({
         style={{ top: "calc((100svh - var(--phone-h) / 0.9) / 2)" }}
       >
         {/* Only once the screen is in. */}
-        <SceneCaption text={to} show={open} />
+        <SceneCaption text={to} show={open && !bare} />
         <div
           ref={frame}
           className="relative h-[90%] rounded-[28px]"
@@ -110,7 +112,9 @@ export default function MenuScene({
             style={{
               transform: open ? "translateX(-30%)" : "none",
               opacity: open ? 0.4 : 1,
-              transition: `transform 650ms ${ZOOM}, opacity 650ms ease`,
+              // Gone once it's covered, or it shows as a hairline at the phone's edge.
+              visibility: open ? "hidden" : "visible",
+              transition: `transform 650ms ${ZOOM}, opacity 650ms ease, visibility 0s ${open ? 650 : 0}ms`,
             }}
           >
             <div
@@ -153,11 +157,27 @@ export default function MenuScene({
           {/* The screen, pushed in from the right. */}
           <div className="absolute inset-0 overflow-hidden rounded-[28px]">
             <div
-              className="absolute inset-0 overflow-hidden bg-[#121517]"
-              style={{ transform: open ? "none" : "translateX(101%)", transition: `transform 650ms ${ZOOM}` }}
+              className="absolute inset-0 overflow-hidden"
+              style={{
+                backgroundColor: bare ? "rgba(18, 21, 23, 0)" : "rgb(18, 21, 23)",
+                transform: open ? "none" : "translateX(101%)",
+                transition: `transform 650ms ${ZOOM}, background-color 450ms ease`,
+              }}
             >
               {children(open)}
             </div>
+          </div>
+
+          {/* The phone's edge. */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ opacity: bare ? 0 : 1, transition: "opacity 450ms ease" }}
+          >
+            <div
+              ref={edge}
+              className="absolute inset-0 rounded-[28px] opacity-0"
+              style={{ boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.1)" }}
+            />
           </div>
         </div>
       </div>
