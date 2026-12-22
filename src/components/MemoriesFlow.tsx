@@ -15,7 +15,7 @@ import ScreenTap from "./ScreenTap";
  *    memories are grouped come up by name, large and alone, without the
  *    phone: neurotransmitters, people, places. The phone comes back as the
  *    names go to their places as titles, then the groups fill in one after
- *    another; places are pins on a map (PlacesMap).
+ *    another; places are photos on a map (PlacesMap).
  *
  * Cut from Niia's frames (Production UI: "Memories - All", "Collections -
  * All", "Unselected Tabs") into memories/, 393pt wide like the phone. The
