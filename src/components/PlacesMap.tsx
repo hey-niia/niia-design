@@ -9,9 +9,10 @@ import { cq, rise } from "../lib/appScreen";
  */
 const MAP = { x: 24, w: 345, h: 232 };
 const PIN = { w: 86, tipW: 10, tipH: 8 };
-/** `x`, `y`: the place itself on the map, where the point touches. */
+/** `x`, `y`: the place itself on the map, where the point touches. Each lies
+ *  over the one before: Santa Fe a little under Austin. */
 const PLACES = [
-  { name: "denver", x: 52.5, y: 110 },
+  { name: "santa-fe", x: 48.0, y: 148.0 },
   { name: "austin", x: 107.3, y: 196 },
   { name: "st-louis", x: 163.5, y: 120.6 },
   { name: "orlando", x: 229.5, y: 211.8 },
