@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useRef, useState } from "react";
 import { cq, rise, SCREEN_PT, sine, span, STAGGER, ZOOM } from "../lib/appScreen";
 import MenuScene from "./MenuScene";
+import PlacesMap from "./PlacesMap";
 import ScreenTap from "./ScreenTap";
 
 /**
@@ -13,8 +14,8 @@ import ScreenTap from "./ScreenTap";
  * 4. Collections is tapped: the grid slides off, and the three ways the
  *    memories are grouped come up by name, large and alone, without the
  *    phone: neurotransmitters, people, places. The phone comes back as the
- *    names go to their places as titles, then all three groups' cards fill
- *    in at once.
+ *    names go to their places as titles, then the groups fill in one after
+ *    another; places are pins on a map (PlacesMap).
  *
  * Cut from Niia's frames (Production UI: "Memories - All", "Collections -
  * All", "Unselected Tabs") into memories/, 393pt wide like the phone. The
@@ -55,12 +56,12 @@ const GROUPS = [
   },
   {
     title: { src: "title-places", y: TOP + 390, w: 51, chevron: true },
-    cards: [
-      { src: "place-1", x: 23, y: TOP + 415, w: 170 },
-      { src: "place-2", x: 199, y: TOP + 415, w: 170 },
-    ],
+    cards: [], // a map instead: PlacesMap
   },
 ];
+const MAP_TOP = TOP + 416;
+/** The groups fill in one after another, once the names are out of the way. */
+const groupDelay = (k: number) => 450 + k * 600;
 /** The names on their own, before they are titles: large, one under another,
  *  in the middle of where the phone was. */
 const NAMES = { x: 43, y: 350, gap: 64, scale: 2.1 };
@@ -167,9 +168,11 @@ export default function MemoriesFlow({ label }: { label: string }) {
                 )}
               </div>
               {/* The cards wait for the names to get out of their way. */}
-              {cards.map((c, i) => piece(c, placed, 450 + i * STAGGER))}
+              {cards.map((c, i) => piece(c, placed, groupDelay(k) + i * STAGGER))}
             </Fragment>
           ))}
+
+          <PlacesMap top={MAP_TOP} shown={placed} delay={groupDelay(2)} />
 
           {/* The header and the tabs stay put, and go with the phone. */}
           <div className="absolute inset-0" style={{ opacity: alone ? 0 : 1, transition: "opacity 450ms ease" }}>
