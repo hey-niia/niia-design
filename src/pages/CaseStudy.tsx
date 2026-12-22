@@ -48,7 +48,6 @@ import SkillsBackdrop from "../components/SkillsBackdrop";
 import MemoriesFlow from "../components/MemoriesFlow";
 import MemoryFlow from "../components/MemoryFlow";
 import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
-import LevelTransition from "../components/LevelTransition";
 import YouScreenBuild from "../components/YouScreenBuild";
 import WorkGridCard from "../components/WorkGridCard";
 import { splitIntoColumns } from "../lib/columns";
@@ -1329,13 +1328,8 @@ function CaseStudyPage() {
 
           {/* After the overview, so its rule stays right under Role / Team / Timeline. */}
           {project.heroAnimation === "skill-tags" ? (
-            // Results: the progress card opening into the Levels screen.
-            !process && (
-              // More air between the skill deck and this scene.
-              <div className="pt-[170px]">
-                <LevelTransition label="In the coach chat, the 'You are making huge progress! 67%' card is tapped and opens into the Levels screen: Level 4, Practitioner, 67% of the way to Level 5" />
-              </div>
-            )
+            // More air between the skill deck and the App Store screenshots.
+            !process && <div className="pt-[60px] md:pt-[100px]" />
           ) : project.heroAnimation === "connectiq-time-assign" && project.hero ? (
             <div className="pt-8">
               <div className={`overflow-hidden ${FRAME_RADIUS} shadow-[0_2px_4px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.08)] ring-1 ring-black/10`}>

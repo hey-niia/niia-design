@@ -4,6 +4,12 @@ import { useScrollProgress } from "../lib/useScrollProgress";
 import SceneCaption from "./SceneCaption";
 
 /**
+ * SET ASIDE, not on any page right now: Niia took it off Results but may use
+ * it again. To bring it back, put it in pages/CaseStudy.tsx after the You
+ * scene, inside the dark half, with some air above it:
+ *   <div className="pt-[170px]"><LevelTransition label="…" /></div>
+ * Its pictures stay in public/projects/ios-app/level-flow/.
+ *
  * The Neuroscience App case study's progress animation: in the coach chat,
  * the "You are making huge progress!" card is tapped and opens into the
  * Levels screen, the way iOS zooms a tapped card into the screen it opens.

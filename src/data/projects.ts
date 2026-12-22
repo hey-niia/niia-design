@@ -30,7 +30,7 @@ export type ContentBlock =
       plain?: boolean;
       alt: string;
       caption?: string;
-      /** A short name over the image in Results ("Store listing"), set
+      /** A short name over the image in Results ("App Store screenshots"), set
        *  from `resultsLabel`; Process has its heading instead. */
       label?: string;
       resultsLabel?: string;
@@ -378,8 +378,9 @@ export const projects: Project[] = [
       results: [
         // The memory walkthrough now opens Results (MemoryFlow), so the older
         // phone walkthrough is left to Process.
-        // The You screen, the skill cards and the progress card opening into
-        // Levels are live above this (YouScreenBuild, LevelTransition).
+        // Memories, the You screen and the skill cards are live above this
+        // (MemoriesFlow, YouScreenBuild). The Levels scene is set aside in
+        // components/LevelTransition.tsx.
         "/projects/ios-app/5.webp",
       ],
     },
@@ -917,7 +918,7 @@ export const projects: Project[] = [
         type: "image",
         src: "/projects/ios-app/5.webp",
         alt: "App Store marketing screenshots for the wellness app",
-        resultsLabel: "Store listing",
+        resultsLabel: "App Store screenshots",
       },
 
       { type: "heading", mono: true, text: "Icons" },
