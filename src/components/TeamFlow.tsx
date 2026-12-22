@@ -43,7 +43,8 @@ const LAST = GUIDE.length; // ShareChoice
 const PIECE_STAGGER = 160;
 
 /** The feed: two posts, and how far it scrolls to end on the second. */
-const HEADER_H = 109;
+const HEADER_H = 93;
+const FADE = 16; // how far under the header the posts fade out; the tabs start below it
 const POSTS = [
   { src: "post-1", y: 153 },
   { src: "post-2", y: 734 },
@@ -84,21 +85,27 @@ export default function TeamFlow({ label }: { label: string }) {
     >
       {(open) => (
         <>
-          {/* The feed, under its header. */}
-          <div ref={feed} className="absolute inset-0">
-            <img src={`${DIR}/tabs.webp`} alt="" className="absolute max-w-none" style={{ left: cq(24), top: cq(109), width: cq(221), ...rise(inFeed, 150) }} />
-            {POSTS.map((post, i) => (
-              <img
-                key={post.src}
-                src={`${DIR}/${post.src}.webp`}
-                alt=""
-                className="absolute left-0 w-full max-w-none"
-                style={{ top: cq(post.y), ...rise(inFeed, 150 + (i + 1) * STAGGER) }}
-              />
-            ))}
+          {/* The feed, fading out under its header as in Memories. */}
+          <div
+            className="absolute inset-x-0 bottom-0 overflow-hidden"
+            style={{ top: cq(HEADER_H), maskImage: `linear-gradient(transparent, #000 ${cq(FADE)})` }}
+          >
+            <div ref={feed} className="absolute inset-x-0" style={{ top: cq(-HEADER_H) }}>
+              <img src={`${DIR}/tabs.webp`} alt="" className="absolute max-w-none" style={{ left: cq(24), top: cq(109), width: cq(221), ...rise(inFeed, 150) }} />
+              {POSTS.map((post, i) => (
+                <img
+                  key={post.src}
+                  src={`${DIR}/${post.src}.webp`}
+                  alt=""
+                  className="absolute left-0 w-full max-w-none"
+                  style={{ top: cq(post.y), ...rise(inFeed, 150 + (i + 1) * STAGGER) }}
+                />
+              ))}
+            </div>
           </div>
-          <div className="absolute inset-x-0 top-0 bg-[#121517]" style={{ height: cq(HEADER_H) }}>
-            <img src={`${DIR}/header.webp`} alt="" className="absolute left-0 w-full" style={{ top: cq(49) }} />
+          {/* Cut above the fade, which its own dark ground would cover. */}
+          <div className="absolute inset-x-0 overflow-hidden" style={{ top: cq(49), height: cq(HEADER_H - 49) }}>
+            <img src={`${DIR}/header.webp`} alt="" className="absolute top-0 left-0 w-full" />
           </div>
           <img
             src={`${DIR}/new-post.webp`}
@@ -204,11 +211,11 @@ function pieceIn(shown: boolean, delay: number) {
 
 /** The locked memories: three blurred cards in a fan, back to front, and the
  *  middle of each card itself on the screen (its picture has a shadow around
- *  it). All three are level, and their left edges, then the shared card's, are
- *  the same 41.2pt apart: 34.1, 75.3, 116.5, 157.7. */
+ *  it). All three are level, and evenly spaced to the eye: 41.2pt apart, the
+ *  dark middle one 2.3pt further left, as its edge is lost in the shadows. */
 const LOCKED = [
   { ...at("locked-1", -7.6, 62.5, 161.4), centre: 101.6 },
-  { ...at("locked-2", 31.3, 52.7, 182.5), centre: 152.1 },
+  { ...at("locked-2", 29, 52.7, 182.5), centre: 149.8 },
   { ...at("locked-3", 72.5, 45.9, 196.1), centre: 200.2 },
 ];
 const LEVEL = 139.9;
