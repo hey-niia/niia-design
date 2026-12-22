@@ -1,11 +1,16 @@
 import { useCallback, useRef, useState } from "react";
 import { SKILLS } from "../data/skills";
 import { useScrollProgress } from "../lib/useScrollProgress";
+import MenuScene from "./MenuScene";
 import SceneCaption from "./SceneCaption";
 import SkillDeck, { CASCADE_GAP, SkillCardFace } from "./SkillCards";
 
 /**
  * One scroll scene, held in the middle of the window while the page scrolls:
+ *
+ * With `menu`, the app's menu comes first (MenuScene): You is tapped, the
+ * screen slides in with only its title and the Level 3 card, and the card
+ * grows out of it as the phone fades away. Then, or right away without it:
  *
  * 0. It opens on the Level 3 card alone, larger than the phone, its bar
  *    filling from 0 to 67%; then it shrinks into its place on the screen and
@@ -92,6 +97,11 @@ const FIRST = 0.04;
 const STEP = 0.132; // five sections, then the skill card, settling as the build ends
 const SPAN = 0.3;
 
+// With the menu first, as parts of that longer scroll.
+const MENU_PACE = 0.576; // the menu takes as long as in Memories and Team
+const LIFT = [0.237, 0.285]; // the card grows out of the screen
+const START = [LIFT[1], 1]; // everything above
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const part = (p: number, [a, b]: number[]) => clamp((p - a) / (b - a));
 /** mi.nds.et's spring: quick off, long settle, no overshoot (their
@@ -109,7 +119,7 @@ const picture = {
   backgroundSize: "100% auto",
 } as const;
 
-export default function YouScreenBuild({ label }: { label: string }) {
+export default function YouScreenBuild({ label, menu = false }: { label: string; menu?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
@@ -130,6 +140,10 @@ export default function YouScreenBuild({ label }: { label: string }) {
   const [onDeck, setOnDeck] = useState(0);
   // …and only once the level card is in place and the phone has come in.
   const [framed, setFramed] = useState(false);
+
+  // How far the card is out of the screen the menu opened; without it, all the way.
+  const lifted = useRef(1);
+  const [loose, setLoose] = useState(false);
 
   const draw = useCallback((p: number) => {
     if (!phone.current || !screen.current || !copy.current || !deck.current || !fade.current) return;
@@ -161,13 +175,14 @@ export default function YouScreenBuild({ label }: { label: string }) {
       count.current.textContent = `${Math.round(f * 67)}%`;
       // Done filling: the picture's own bar takes over.
       bar.current.style.opacity = f < 1 ? "1" : "0";
-      const z = easeInOut(part(p, SHRINK));
+      const z = Math.max(1 - easeInOut(lifted.current), easeInOut(part(p, SHRINK)));
       intro.current.style.transform = `translateY(${((H / 2 - CARD_MID) * (1 - z) / FULL) * 100}%) scale(${1 + (BIG - 1) * (1 - z)})`;
-      const a = part(p, FRAME);
+      const framing = part(p, FRAME);
+      const a = Math.max(1 - lifted.current, framing);
       phone.current.style.backgroundColor = `rgba(18, 20, 22, ${a})`;
-      phone.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.1 * a})`;
+      phone.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.1 * framing})`; // until it lifts, MenuScene draws the edge
       header.current.style.opacity = String(a);
-      setFramed(a >= 1);
+      setFramed(framing >= 1);
     }
 
     // 1: the build.
@@ -228,7 +243,150 @@ export default function YouScreenBuild({ label }: { label: string }) {
     setDealt(Math.round(part(p, DEAL) * (SKILLS.length - 1) * 1000) / 1000);
     setGathered(Math.round(easeInOut(part(p, GATHER)) * 1000) / 1000);
   }, []);
-  useScrollProgress(track, stage, draw);
+  useScrollProgress(track, stage, draw); // nothing to follow with the menu: MenuScene does
+
+  const drawAfterMenu = useCallback((p: number) => {
+    lifted.current = part(p, LIFT);
+    setLoose(p > LIFT[0]);
+    draw(part(p, START));
+  }, [draw]);
+
+  const scene = (
+    <>
+      <SceneCaption text="User stats" show={framed && onDeck === 0} />
+      {/* Over the deck: its cards are about 0.81 as tall as they're wide. */}
+      <SceneCaption
+        text="Iconography"
+        show={onDeck === 2}
+        // Over the cascade's top card, moving up as it grows.
+        top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${42 + 30 * gathered}px)`}
+      />
+      <div
+        ref={phone}
+        className="relative h-[var(--phone-h)] shrink-0 rounded-[32px] bg-[#121416] shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
+        style={{ aspectRatio: `${W} / ${H}` }}
+      >
+        {/* The screen's content: the whole page, moved up as it scrolls. */}
+        <div
+          ref={screen}
+          className="absolute inset-x-0 top-0 will-change-transform"
+          style={{ aspectRatio: `${W} / ${FULL}`, containerType: "inline-size" }}
+        >
+          {PIECES.map((piece, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                pieces.current[i] = el;
+              }}
+              className="absolute inset-0 will-change-transform"
+              style={{
+                ...picture,
+                opacity: 0,
+                clipPath: outline(piece, true),
+                transformOrigin: `${((piece.left + piece.right) / 2 / W) * 100}% ${((piece.top + piece.bottom) / 2 / FULL) * 100}%`,
+              }}
+            />
+          ))}
+          {/* The level card that opens the scene, with its bar drawn while it fills. */}
+          <div
+            ref={intro}
+            className="absolute inset-0 will-change-transform"
+            style={{ transformOrigin: `50% ${pct(CARD_MID, FULL)}` }}
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                ...picture,
+                clipPath: `inset(${pct(LEVEL_CARD.top, FULL)} ${pct(W - LEVEL_CARD.right, W)} ${pct(FULL - LEVEL_CARD.bottom, FULL)} ${pct(LEVEL_CARD.left, W)} round ${ROUND})`,
+              }}
+            />
+            <div ref={bar} className="absolute inset-0">
+              {/* The card's own colour over the picture's bar and label. */}
+              <div
+                className="absolute bg-[#1b1f22]"
+                style={{ left: pct(BAR.left - 8, W), width: pct(BAR.pitch * BAR.count + 10, W), top: pct(BAR.top - 16, FULL), height: pct(BAR.height + 32, FULL) }}
+              />
+              {Array.from({ length: BAR.count }, (_, k) => (
+                <div
+                  key={k}
+                  ref={(el) => {
+                    pills.current[k] = el;
+                  }}
+                  className="absolute rounded-full"
+                  style={{
+                    left: pct(BAR.left + k * BAR.pitch, W),
+                    width: pct(BAR.width, W),
+                    top: pct(BAR.top, FULL),
+                    height: pct(BAR.height, FULL),
+                    background: GREY,
+                  }}
+                />
+              ))}
+              <div
+                className="absolute flex items-center justify-end bg-[#1b1f22] text-[#f2f2f2]"
+                style={{
+                  left: pct(LABEL.left, W),
+                  width: pct(LABEL.right - LABEL.left, W),
+                  top: pct(LABEL.top, FULL),
+                  height: pct(LABEL.bottom - LABEL.top, FULL),
+                  paddingRight: pct(LABEL.right - 1027, W),
+                  fontFamily: "Geist, sans-serif",
+                  fontSize: `${(36 / W) * 100}cqw`,
+                  lineHeight: 1,
+                  WebkitFontSmoothing: "antialiased",
+                }}
+              >
+                <span ref={count}>0%</span>
+              </div>
+            </div>
+          </div>
+          {/* The first skill card, as part of the screen. */}
+          <div
+            ref={copy}
+            className="skill-card absolute origin-top-left"
+            // Moved by the scroll, so no spring of its own.
+            style={{ transition: "none", left: `${(CARD.left / W) * 100}%`, top: `${(CARD.top / FULL) * 100}%` }}
+          >
+            <SkillCardFace skill={SKILLS[0]} />
+          </div>
+        </div>
+        <div
+          ref={fade}
+          className="pointer-events-none absolute inset-x-0 opacity-0"
+          style={{
+            top: `${(HEADER / H) * 100}%`,
+            height: "9%",
+            background: "linear-gradient(#121416, rgba(18, 20, 22, 0))",
+          }}
+        />
+        {/* The status bar and the title stay put on top. */}
+        <div
+          ref={header}
+          className="absolute inset-0 rounded-[32px]"
+          style={{ ...picture, clipPath: `inset(0 0 ${100 - (HEADER / H) * 100}% 0 round 32px 32px 0 0)` }}
+        />
+      </div>
+      <SkillDeck ref={deck} at={dealt} gather={gathered} />
+    </>
+  );
+
+  if (menu)
+    return (
+      <MenuScene
+        label={label}
+        from="Team"
+        to="You"
+        caption="User stats"
+        pace={MENU_PACE}
+        onProgress={drawAfterMenu}
+        bare={loose}
+        loose={loose}
+        // Pulled up like Team; the gap under the deck as below.
+        className="mt-[calc(230px-var(--phone-h)/1.8)] mb-[calc(150px-var(--phone-h)/1.8)] h-[887vh] md:h-[687vh]"
+      >
+        {() => <div className="absolute inset-0 flex items-center justify-center">{scene}</div>}
+      </MenuScene>
+    );
 
   return (
     // The stage is taller than the last card: let what follows come up into
@@ -245,120 +403,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
         className="sticky flex h-[calc(var(--phone-h)/0.92)] items-center justify-center"
         style={{ top: "calc((100svh - var(--phone-h) / 0.92) / 2)" }}
       >
-        <SceneCaption text="User stats" show={framed && onDeck === 0} />
-        {/* Over the deck: its cards are about 0.81 as tall as they're wide. */}
-        <SceneCaption
-          text="Iconography"
-          show={onDeck === 2}
-          // Over the cascade's top card, moving up as it grows.
-          top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${42 + 30 * gathered}px)`}
-        />
-        <div
-          ref={phone}
-          className="relative h-[92%] rounded-[32px] bg-[#121416] shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
-          style={{ aspectRatio: `${W} / ${H}` }}
-        >
-          {/* The screen's content: the whole page, moved up as it scrolls. */}
-          <div
-            ref={screen}
-            className="absolute inset-x-0 top-0 will-change-transform"
-            style={{ aspectRatio: `${W} / ${FULL}`, containerType: "inline-size" }}
-          >
-            {PIECES.map((piece, i) => (
-              <div
-                key={i}
-                ref={(el) => {
-                  pieces.current[i] = el;
-                }}
-                className="absolute inset-0 will-change-transform"
-                style={{
-                  ...picture,
-                  opacity: 0,
-                  clipPath: outline(piece, true),
-                  transformOrigin: `${((piece.left + piece.right) / 2 / W) * 100}% ${((piece.top + piece.bottom) / 2 / FULL) * 100}%`,
-                }}
-              />
-            ))}
-            {/* The level card that opens the scene, with its bar drawn while it fills. */}
-            <div
-              ref={intro}
-              className="absolute inset-0 will-change-transform"
-              style={{ transformOrigin: `50% ${pct(CARD_MID, FULL)}` }}
-            >
-              <div
-                className="absolute inset-0"
-                style={{
-                  ...picture,
-                  clipPath: `inset(${pct(LEVEL_CARD.top, FULL)} ${pct(W - LEVEL_CARD.right, W)} ${pct(FULL - LEVEL_CARD.bottom, FULL)} ${pct(LEVEL_CARD.left, W)} round ${ROUND})`,
-                }}
-              />
-              <div ref={bar} className="absolute inset-0">
-                {/* The card's own colour over the picture's bar and label. */}
-                <div
-                  className="absolute bg-[#1b1f22]"
-                  style={{ left: pct(BAR.left - 8, W), width: pct(BAR.pitch * BAR.count + 10, W), top: pct(BAR.top - 16, FULL), height: pct(BAR.height + 32, FULL) }}
-                />
-                {Array.from({ length: BAR.count }, (_, k) => (
-                  <div
-                    key={k}
-                    ref={(el) => {
-                      pills.current[k] = el;
-                    }}
-                    className="absolute rounded-full"
-                    style={{
-                      left: pct(BAR.left + k * BAR.pitch, W),
-                      width: pct(BAR.width, W),
-                      top: pct(BAR.top, FULL),
-                      height: pct(BAR.height, FULL),
-                      background: GREY,
-                    }}
-                  />
-                ))}
-                <div
-                  className="absolute flex items-center justify-end bg-[#1b1f22] text-[#f2f2f2]"
-                  style={{
-                    left: pct(LABEL.left, W),
-                    width: pct(LABEL.right - LABEL.left, W),
-                    top: pct(LABEL.top, FULL),
-                    height: pct(LABEL.bottom - LABEL.top, FULL),
-                    paddingRight: pct(LABEL.right - 1027, W),
-                    fontFamily: "Geist, sans-serif",
-                    fontSize: `${(36 / W) * 100}cqw`,
-                    lineHeight: 1,
-                    WebkitFontSmoothing: "antialiased",
-                  }}
-                >
-                  <span ref={count}>0%</span>
-                </div>
-              </div>
-            </div>
-            {/* The first skill card, as part of the screen. */}
-            <div
-              ref={copy}
-              className="skill-card absolute origin-top-left"
-              // Moved by the scroll, so no spring of its own.
-              style={{ transition: "none", left: `${(CARD.left / W) * 100}%`, top: `${(CARD.top / FULL) * 100}%` }}
-            >
-              <SkillCardFace skill={SKILLS[0]} />
-            </div>
-          </div>
-          <div
-            ref={fade}
-            className="pointer-events-none absolute inset-x-0 opacity-0"
-            style={{
-              top: `${(HEADER / H) * 100}%`,
-              height: "9%",
-              background: "linear-gradient(#121416, rgba(18, 20, 22, 0))",
-            }}
-          />
-          {/* The status bar and the title stay put on top. */}
-          <div
-            ref={header}
-            className="absolute inset-0 rounded-[32px]"
-            style={{ ...picture, clipPath: `inset(0 0 ${100 - (HEADER / H) * 100}% 0 round 32px 32px 0 0)` }}
-          />
-        </div>
-        <SkillDeck ref={deck} at={dealt} gather={gathered} />
+        {scene}
       </div>
     </div>
   );
