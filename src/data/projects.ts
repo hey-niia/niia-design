@@ -1109,7 +1109,7 @@ export const projects: Project[] = [
       results: [
         "/projects/connectiq/internal-dashboard.webp",
         "/projects/connectiq/dispatch-map.webp",
-        "/projects/connectiq/client-dashboard-figma.webp",
+        "/projects/connectiq/client-dashboard-cropped.webp",
         "/projects/connectiq/job-modal-dark.webp",
       ],
     },
@@ -1678,10 +1678,10 @@ export const projects: Project[] = [
       {
         type: "image",
         plain: true,
-        // From Niia's own 3× export (Desktop/Dashboard.png), downsized to 2×; new name so old caches don't linger.
-        src: "/projects/connectiq/client-dashboard-figma.webp",
+        // client-dashboard-figma.webp cropped to the frame (2880×2048) so it doesn't scroll, with the menu's Support and Settings moved up to the bottom.
+        src: "/projects/connectiq/client-dashboard-cropped.webp",
         caption: "Client portal, concept",
-        alt: "Client portal concept: a greeting, tiles for installations done, in progress, tickets open, and subscriptions expiring, a location table with hardware serials and warranty dates, an installations-over-time chart, SLA compliance, and issues by category",
+        alt: "Client portal concept: a greeting, tiles for installations done, in progress, tickets open, and subscriptions expiring, a location table with hardware serials and warranty dates, and an installations-over-time chart",
       },
 
       { type: "section", id: "results", title: "Outcome" },

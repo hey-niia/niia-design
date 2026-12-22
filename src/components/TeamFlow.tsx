@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { cq, rise, sine, span, STAGGER, ZOOM } from "../lib/appScreen";
 import MenuScene from "./MenuScene";
 import ScreenTap from "./ScreenTap";
@@ -10,6 +10,8 @@ import ScreenTap from "./ScreenTap";
  * 1. The app's menu again, where Team is tapped (MenuScene).
  * 2. The Welcome Guide, a page at a time: the page's picture builds itself
  *    from its pieces, its text comes up under it. The header and the dots stay.
+ *    The last page has two steps (ShareChoice): "Your data is private", then
+ *    "You choose what to share".
  * 3. "Have a look around" is tapped: the guide goes down off the feed, the
  *    posts rise, and the feed scrolls on to the second one.
  *
@@ -23,7 +25,7 @@ const DIR = "/projects/ios-app/team";
 type Piece = { src: string; x: number; y: number; w: number; fade?: boolean };
 // The picture's box starts here on every page.
 const at = (src: string, x: number, y: number, w: number): Piece => ({ src, x: 24 + x, y: 132 + y, w });
-/** Each page's pieces, in the order they come up. */
+/** The first three pages' pieces, in the order they come up. */
 const GUIDE: Piece[][] = [
   [
     at("guide-1-jack", 97.9, 0, 212.4),
@@ -41,14 +43,8 @@ const GUIDE: Piece[][] = [
     at("guide-3-kristen", 7.6, 191.8, 253.7),
     at("guide-3-john", 95.1, 138.7, 249.9),
   ],
-  [
-    at("guide-4-private", 0.4, 51.5, 249.8),
-    at("guide-4-lock", 39.9, 97.6, 63.8),
-    at("guide-4-shared", 115.5, 39.6, 218.8),
-    at("guide-4-unlock", 275.5, 48.4, 49.2),
-  ],
 ];
-const LAST = GUIDE.length - 1;
+const LAST = GUIDE.length; // ShareChoice
 const PIECE_STAGGER = 160;
 
 /** The feed: two posts, and how far it scrolls to end on the second. */
@@ -59,11 +55,13 @@ const POSTS = [
 ];
 const FEED_SCROLL = 734 - 202;
 
-/** Where each shot starts, as part of the whole scroll: the four pages, the tap, the feed. */
-const STARTS = [0, 0.37, 0.49, 0.61, 0.73, 0.77];
-const TAP = GUIDE.length;
+/** Where each shot starts, as part of the whole scroll: the three pages, the
+ *  last page's two steps, the tap, the feed. */
+const STARTS = [0, 0.335, 0.443, 0.552, 0.665, 0.775, 0.81];
+const SHARE = LAST + 1;
+const TAP = SHARE + 1;
 const FEED = TAP + 1;
-const FEED_MOVE = [0.83, 0.98];
+const FEED_MOVE = [0.86, 0.985];
 
 export default function TeamFlow({ label }: { label: string }) {
   const [shot, setShot] = useState(0);
@@ -84,10 +82,10 @@ export default function TeamFlow({ label }: { label: string }) {
       label={label}
       from="Memories"
       to="Team"
-      pace={0.7}
+      pace={0.633}
       onProgress={onProgress}
       // Pulled up, like Memories: no long black gap above the menu.
-      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[730vh] md:h-[570vh]"
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[800vh] md:h-[625vh]"
     >
       {(open) => (
         <>
@@ -153,6 +151,8 @@ export default function TeamFlow({ label }: { label: string }) {
               );
             })}
 
+            <ShareChoice shown={page === LAST} sharing={shot >= SHARE} />
+
             {/* The first page has nowhere to go back to. */}
             {["guide-header-first", "guide-header"].map((h, i) => (
               <img
@@ -163,12 +163,12 @@ export default function TeamFlow({ label }: { label: string }) {
                 style={{ top: cq(48), opacity: (page > 0) === (i > 0) ? 1 : 0 }}
               />
             ))}
-            {/* The dots, until the last page has the button instead. */}
+            {/* The dots, until the last step has the button instead. */}
             <div
               className="absolute inset-x-0 flex justify-center"
-              style={{ top: cq(786), gap: cq(12), opacity: page < LAST ? 1 : 0, transition: "opacity 300ms ease" }}
+              style={{ top: cq(786), gap: cq(12), opacity: shot < SHARE ? 1 : 0, transition: "opacity 300ms ease" }}
             >
-              {GUIDE.map((_, k) => (
+              {[...GUIDE, null].map((_, k) => (
                 <span
                   key={k}
                   className="rounded-full"
@@ -185,7 +185,7 @@ export default function TeamFlow({ label }: { label: string }) {
               src={`${DIR}/button.webp`}
               alt=""
               className="absolute max-w-none"
-              style={{ left: cq(24), top: cq(780), width: cq(345), ...rise(page === LAST, 600) }}
+              style={{ left: cq(24), top: cq(780), width: cq(345), ...rise(shot >= SHARE, 700) }}
             />
             <ScreenTap x={196.5} y={800} on={shot === TAP} />
           </div>
@@ -205,4 +205,83 @@ export default function TeamFlow({ label }: { label: string }) {
 function pieceIn(shown: boolean, delay: number) {
   const r = rise(shown, delay);
   return { ...r, transition: r.transition.replace("opacity 600ms", "opacity 200ms") };
+}
+
+/** The locked memories: three blurred cards, back to front (8pt of blur around each). */
+const LOCKED = [
+  at("locked-1", 0.4 - 8, 70.5 - 8, 145.4 + 16),
+  at("locked-2", 27 - 8, 60.7 - 8, 166.5 + 16),
+  at("locked-3", 65.4 - 8, 53.9 - 8, 180.1 + 16),
+];
+/** The middle of those cards, and how far it is from the middle of the screen. */
+const DECK = { x: 24 + 128, y: 132 + 140 };
+const TO_MIDDLE = 393 / 2 - DECK.x;
+const LOCK = at("guide-4-lock", 39.9, 97.6, 63.8);
+const SHARED = at("guide-4-shared", 115.5, 39.6, 218.8);
+/** On the shared card: the open lock, and the closed one with its body in the same place. */
+const OPEN_LOCK = at("guide-4-unlock", 275.5, 48.4, 49.2);
+const CLOSED_LOCK = at("guide-4-lock", 267.8, 41.1, 63.8);
+
+/**
+ * The guide's last page, in two steps. The locked memories come up in the
+ * middle, then their lock: "Your data is private". On `sharing` they step
+ * back to the left, one memory comes forward and its lock opens: "You choose
+ * what to share".
+ */
+function ShareChoice({ shown, sharing }: { shown: boolean; sharing: boolean }) {
+  const img = (c: Piece, style: CSSProperties, key = c.src) => (
+    <img
+      key={key}
+      src={`${DIR}/${c.src}.webp`}
+      alt=""
+      className="absolute max-w-none"
+      style={{ left: cq(c.x), top: cq(c.y), width: cq(c.w), ...style }}
+    />
+  );
+  const step = `900ms ${ZOOM}`;
+  const LOCK_IN = 200 + LOCKED.length * PIECE_STAGGER + 150;
+  const UNLOCK = sharing ? 900 : 0;
+  // The first text goes before the second one comes.
+  const firstText = pieceIn(shown, 350);
+
+  return (
+    <div className="absolute inset-0">
+      {/* Dimmed as one, so the cards never show through each other. */}
+      <div
+        className="absolute inset-0"
+        style={{
+          transformOrigin: `${cq(DECK.x)} ${cq(DECK.y)}`,
+          transform: sharing ? "none" : `translateX(${cq(TO_MIDDLE)}) scale(1.2)`,
+          opacity: sharing ? 0.5 : 0.8,
+          transition: `transform ${step}, opacity ${step}`,
+        }}
+      >
+        {LOCKED.map((c, i) => img(c, pieceIn(shown, 200 + i * PIECE_STAGGER)))}
+      </div>
+      <div
+        className="absolute inset-0"
+        style={{
+          transformOrigin: `${cq(LOCK.x + LOCK.w / 2)} ${cq(LOCK.y + LOCK.w / 2)}`,
+          transform: sharing
+            ? "none"
+            : `translate(${cq(393 / 2 - LOCK.x - LOCK.w / 2)}, ${cq(DECK.y - LOCK.y - LOCK.w / 2)}) scale(1.4)`,
+          transition: `transform ${step}`,
+        }}
+      >
+        {img(LOCK, pieceIn(shown, LOCK_IN))}
+      </div>
+
+      {/* The one to share, with its lock. */}
+      <div className="absolute inset-0" style={pieceIn(sharing, 200)}>
+        {img(SHARED, {})}
+        {img(CLOSED_LOCK, { opacity: sharing ? 0 : 1, transition: `opacity 120ms ease ${UNLOCK}ms` })}
+        {img(OPEN_LOCK, { opacity: sharing ? 1 : 0, transition: `opacity 120ms ease ${UNLOCK}ms` })}
+      </div>
+
+      <div style={{ opacity: sharing ? 0 : 1, transition: "opacity 250ms ease" }}>
+        {img(at("text-private", 0, 344, 345), firstText)}
+      </div>
+      {img(at("text-share", 0, 344, 345), pieceIn(sharing, 300))}
+    </div>
+  );
 }
