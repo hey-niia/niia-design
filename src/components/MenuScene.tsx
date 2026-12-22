@@ -102,7 +102,7 @@ export default function MenuScene({
   const row = ROWS.indexOf(step === "menu" ? from : to);
 
   return (
-    <div ref={track} role="img" aria-label={label} className={className}>
+    <div ref={track} id={`scene-${to.toLowerCase()}`} role="img" aria-label={label} className={className}>
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"

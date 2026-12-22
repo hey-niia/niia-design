@@ -390,6 +390,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
     // its empty lower part, so the gap under the deck is an ordinary one.
     <div
       ref={track}
+      id="scene-you"
       role="img"
       aria-label={label}
       // Room above, after the memory flow; tall, for the extra opening.

@@ -12,7 +12,6 @@ import TimeAssignHero from "../components/TimeAssignHero";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { getProject, projects, resultBlocks, type ContentBlock, type Credit } from "../data/projects";
 import AnnotatedImage from "../components/AnnotatedImage";
-import BackArrow from "../components/BackArrow";
 import BeforeAfter from "../components/BeforeAfter";
 import { AFTER_BUILDS } from "../data/afterBuilds";
 import CardCarousel from "../components/CardCarousel";
@@ -45,6 +44,7 @@ import {
 import ToolMap from "../components/ToolMap";
 import UserGroups from "../components/UserGroups";
 import WiggleText from "../components/WiggleText";
+import SideRail from "../components/SideRail";
 import SkillsBackdrop from "../components/SkillsBackdrop";
 import TeamFlow from "../components/TeamFlow";
 import MemoriesFlow from "../components/MemoriesFlow";
@@ -56,6 +56,7 @@ import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
 import YouScreenBuild from "../components/YouScreenBuild";
 import WorkGridCard from "../components/WorkGridCard";
 import { splitIntoColumns } from "../lib/columns";
+import { OLD_HOME, RESULT_SCENES, YOU_SCENES, type RailItem } from "../lib/sceneNav";
 import { useAutoplayInView } from "../lib/useAutoplayInView";
 
 // Keyed by the exact strings used in `tools` across projects.ts.
@@ -472,40 +473,12 @@ function groupVisuals(content: ContentBlock[]) {
 
 /**
  * The lower half of a dark page: full-bleed charcoal, with the Dark Matter
- * variables switched on for everything inside. `onEnter` reports whether that
- * charcoal has reached the sticky table of contents, which then goes light.
+ * variables switched on for everything inside.
  */
-function DarkHalf({
-  on,
-  onEnter,
-  children,
-}: {
-  on: boolean;
-  onEnter: (over: boolean) => void;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!on) return;
-    // The contents list sits at top-24 (96px) and is a few lines tall.
-    const check = () => {
-      const box = ref.current?.getBoundingClientRect();
-      onEnter(!!box && box.top <= 128 && box.bottom > 128);
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
-  }, [on, onEnter]);
-
+function DarkHalf({ on, children }: { on: boolean; children: ReactNode }) {
   if (!on) return <>{children}</>;
   return (
     <div
-      ref={ref}
       data-ground="dark"
       className="dark-matter ml-[calc(50%-50vw)] w-screen px-4 py-10 sm:px-10"
     >
@@ -969,9 +942,6 @@ function CaseStudyPage() {
   );
   const viewRef = useRef<HTMLDivElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [activeId, setActiveId] = useState("overview");
-  // True once the dark half has scrolled up behind the contents list.
-  const [tocOnDark, setTocOnDark] = useState(false);
 
   // Every image/gallery block's images, in document order, so the lightbox
   // can step through them regardless of which block a screenshot came from.
@@ -1036,49 +1006,19 @@ function CaseStudyPage() {
     return [1, 2].map((offset) => projects[(currentIndex + offset) % projects.length]);
   }, [slug]);
 
-  const toc = useMemo(() => {
-    const items = [{ id: "overview", title: "Overview" }];
+  // The list at the page's left edge: the full story's sections, and the
+  // scroll scenes by name.
+  const rail = useMemo(() => {
+    const scenes = project?.heroAnimation === "skill-tags";
+    const items: RailItem[] = [{ id: "overview", title: "Overview" }];
+    if (!process) return scenes ? [...items, ...RESULT_SCENES] : [];
+    if (scenes) items.push(OLD_HOME);
     for (const block of content) {
       if (block.type === "section") items.push({ id: block.id, title: block.title });
+      if (block.type === "you-build") items.push(...YOU_SCENES);
     }
     return items;
-  }, [content]);
-
-  useEffect(() => {
-    if (toc.length <= 1) return;
-    const elements = toc
-      .map((item) => document.getElementById(item.id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
-
-    // "Last heading scrolled past a fixed offset" — simpler and more robust
-    // than an IntersectionObserver band, which a fast or programmatic scroll
-    // can jump straight over without ever firing inside it.
-    const OFFSET = 120;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (atBottom) {
-        setActiveId(elements[elements.length - 1].id);
-        return;
-      }
-      let current = elements[0].id;
-      for (const el of elements) {
-        if (el.getBoundingClientRect().top - OFFSET <= 0) current = el.id;
-      }
-      setActiveId(current);
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [toc]);
+  }, [project, process, content]);
 
   if (!project) {
     return (
@@ -1146,7 +1086,7 @@ function CaseStudyPage() {
     <main className={project.darkVisuals ? "-mx-4 overflow-x-clip px-4" : undefined}>
       <Nav />
       <div
-        className="mx-auto max-w-4xl pt-4 md:pt-12 min-[1360px]:pt-24"
+        className="mx-auto max-w-4xl pt-4 md:pt-12 min-[1200px]:pt-24"
         // Some case studies keep their own accent instead of the site's pink.
         style={
           {
@@ -1162,44 +1102,7 @@ function CaseStudyPage() {
         }
       >
         <div className="relative">
-          {/* Sits further out in the page margin, outside the reading column, so
-              the column itself never has to shrink to make room for it. Spans
-              the full header-to-content height (not just the content section)
-              so it starts at the top of the page, opposite the content start.
-              Needs real estate beyond max-w-4xl on both sides, hence the wide
-              custom breakpoint. */}
-          <aside className="hidden min-[1360px]:absolute min-[1360px]:inset-y-0 min-[1360px]:right-full min-[1360px]:mr-20 min-[1360px]:block min-[1360px]:w-32">
-            {/* Under the back arrow, which sits at the top of the same margin. */}
-            <div className="min-[1360px]:sticky min-[1360px]:top-[calc(var(--header-h)+12px)] min-[1360px]:pt-[60px]">
-              {/* The contents list belongs to the full story. */}
-              {process && (
-              <nav>
-                <ul className="flex flex-col gap-3">
-                  {toc.map((item) => (
-                    <li key={item.id}>
-                      <a
-                        href={`#${item.id}`}
-                        className={`text-sm transition-colors hover:text-[var(--site-accent)] ${
-                          activeId === item.id
-                            ? tocOnDark
-                              ? "font-medium text-neutral-100"
-                              : "font-medium text-black"
-                            : tocOnDark
-                              ? "text-neutral-400"
-                              : "text-gray-400"
-                        }`}
-                      >
-                        {item.title}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              )}
-            </div>
-          </aside>
-
-          <BackArrow />
+          <SideRail items={rail} wide={project.darkVisuals} />
 
           <header className="border-b border-gray-200 pb-8">
             <p className="ds-eyebrow">
@@ -1351,7 +1254,7 @@ function CaseStudyPage() {
 
           {/* Impact down, on Dark Matter's charcoal: the page's own components
               follow through the Nadiia variables the wrapper repaints. */}
-          <DarkHalf on={!!project.darkPage} onEnter={setTocOnDark}>
+          <DarkHalf on={!!project.darkPage}>
 
           {/* After the overview, so its rule stays right under Role / Team / Timeline. */}
           {project.heroAnimation === "skill-tags" ? (

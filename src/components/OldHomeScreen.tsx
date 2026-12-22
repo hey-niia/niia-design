@@ -58,7 +58,7 @@ export default function OldHomeScreen() {
   useScrollProgress(track, stage, update, 0);
 
   return (
-    <div ref={track} className="h-[calc(var(--phone-h)/0.9+360vh)] md:h-[calc(var(--phone-h)/0.9+300vh)]">
+    <div ref={track} id="scene-old-home" className="h-[calc(var(--phone-h)/0.9+360vh)] md:h-[calc(var(--phone-h)/0.9+300vh)]">
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
