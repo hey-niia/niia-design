@@ -223,8 +223,10 @@ export interface ImpactStat {
  * done, and the finished screens. The full story is behind "Process". */
 export interface Brief {
   problem: string;
-  task: string;
-  /** What changed, in numbers, under Problem and What I had to do. */
+  /** Paragraphs, under "What I had to do", or under `taskTitle`. */
+  task: string | string[];
+  taskTitle?: string;
+  /** What changed, in numbers: a third column after the other two. */
   outcomes?: { note: string; items: { metric: string; value: string; text: string }[] };
   /** Pictures out of `content`, by file, in this order: an image's `src`, a
    *  before/after's `after`, or "flow" for the flow animation. A nested list
@@ -375,8 +377,12 @@ export const projects: Project[] = [
     brief: {
       problem:
         "Only 39% of people who started a trial ever logged a single memory, the one action the whole product is built on. The home screen asked for four things at once and explained none of them.",
-      task:
-        "Turn a complex multi-feature app into one guided AI coach, so a new user gets to that first memory without having to learn six neurotransmitter systems first.",
+      taskTitle: "What I did",
+      task: [
+        "Turned a complex multi-feature app into one guided AI coach. It works through progressive disclosure: you log a memory first, and the coach explains the neuroscience as it comes up.",
+        "Separated the stats from that primary action, on a page of their own.",
+        "Introduced a social feature, Team, where members share what helps them.",
+      ],
       // The same figures as the stat row in the full story's Results.
       outcomes: {
         items: [

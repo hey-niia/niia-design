@@ -1297,19 +1297,22 @@ function CaseStudyPage() {
               ))}
             </div>
             {!process && (
-              <div className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10">
+              <div className={`mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10 ${project.brief.outcomes ? "md:grid-cols-3 md:gap-8" : ""}`}>
                 <div>
                   <h2 className="ds-card-title">Problem</h2>
                   <p className="ds-body">{project.brief.problem}</p>
                 </div>
                 <div>
-                  <h2 className="ds-card-title">What I had to do</h2>
-                  <p className="ds-body">{project.brief.task}</p>
+                  <h2 className="ds-card-title">{project.brief.taskTitle ?? "What I had to do"}</h2>
+                  {[project.brief.task].flat().map((text) => (
+                    <p key={text} className="ds-body">{text}</p>
+                  ))}
                 </div>
                 {project.brief.outcomes && (
-                  <div className="sm:col-span-2">
+                  // Under the other two in a narrow window, the numbers side by side there.
+                  <div className="sm:col-span-2 md:col-span-1">
                     <h2 className="ds-card-title">Results</h2>
-                    <dl className="mt-3 grid gap-6 sm:grid-cols-2 sm:gap-10">
+                    <dl className="mt-2 grid gap-5 sm:grid-cols-2 sm:gap-10 md:grid-cols-1 md:gap-5">
                       {project.brief.outcomes.items.map((o) => (
                         <div key={o.metric}>
                           <dt className="ds-body !my-0">{o.metric}</dt>
