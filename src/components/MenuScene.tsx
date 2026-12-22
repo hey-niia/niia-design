@@ -1,0 +1,166 @@
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import { cq, SCREEN_PT, smooth, span, ZOOM } from "../lib/appScreen";
+import { useScrollProgress } from "../lib/useScrollProgress";
+import SceneCaption from "./SceneCaption";
+import ScreenTap from "./ScreenTap";
+
+/**
+ * How the app's scroll scenes open (MemoriesFlow, TeamFlow). The app's menu on
+ * its own, large, on black: its rows come up one by one, one is tapped, then
+ * the menu shrinks into its place in the phone and that row's screen
+ * (`children`) slides in over it. It plays on scroll, and backwards on the
+ * way up.
+ */
+const DIR = "/projects/ios-app/memories";
+
+/** The menu: four 301×48 rows. Where it sits in the phone, and how much larger it starts. */
+const MENU = { x: 24, y: 128, w: 301, row: 48 };
+const ROWS = ["Coaching", "You", "Team", "Memories"] as const;
+type Row = (typeof ROWS)[number];
+const BIG = 2; // less on a narrow window, where it fills 90% of the width
+const CENTRE = { x: MENU.x + MENU.w / 2, y: MENU.y + (ROWS.length * MENU.row) / 2 };
+
+/** When each step comes, as part of the whole scroll in a scene of `pace` 1. */
+// The rows come up as soon as the menu enters the window.
+const rowIn = (i: number) => [i * 0.014, 0.035 + i * 0.014];
+const PICK = 0.17;
+const SHRINK = [0.22, 0.32];
+const OPEN = 0.33;
+
+export default function MenuScene({
+  label,
+  from,
+  to,
+  pace = 1,
+  onProgress,
+  className,
+  children,
+}: {
+  label: string;
+  /** The row that is selected at first, and the one that gets tapped (also the caption). */
+  from: Row;
+  to: Row;
+  /** Below 1 in a scene with more to scroll through, so the menu takes as long as elsewhere. */
+  pace?: number;
+  /** 0 to 1 over the whole scene. Keep it stable (useCallback). */
+  onProgress: (p: number) => void;
+  /** The track's height, and its pull up over what comes before. */
+  className: string;
+  /** The screen. `open` is true once it slides in. */
+  children: (open: boolean) => ReactNode;
+}) {
+  const [step, setStep] = useState<"menu" | "pick" | "open">("menu");
+  const track = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const status = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const rows = useRef<(HTMLImageElement | null)[]>([]);
+  const pill = useRef<HTMLDivElement>(null);
+
+  const update = useCallback((whole: number) => {
+    onProgress(whole);
+    const p = whole / pace;
+    setStep(p < PICK ? "menu" : p < OPEN ? "pick" : "open");
+
+    rows.current.forEach((el, k) => {
+      if (!el) return;
+      const t = span(p, rowIn(k));
+      el.style.opacity = String(t);
+      el.style.translate = `0 ${(1 - smooth(t)) * 5}cqw`;
+    });
+    if (pill.current) pill.current.style.opacity = String(span(p, rowIn(0)));
+
+    // The menu, from the middle of the phone and large, into its place.
+    const z = 1 - smooth(span(p, SHRINK));
+    const big = frame.current
+      ? Math.min(BIG, (window.innerWidth * 0.9) / (frame.current.clientWidth * (MENU.w / 393)))
+      : BIG;
+    if (menu.current)
+      menu.current.style.transform = `translate(${cq((393 / 2 - CENTRE.x) * z)}, ${cq((SCREEN_PT / 2 - CENTRE.y) * z)}) scale(${1 + (big - 1) * z})`;
+    if (frame.current) {
+      frame.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.1 * (1 - z)})`;
+      // Large, the menu is wider than the phone; in place, the phone clips it.
+      frame.current.style.overflow = z > 0 ? "visible" : "hidden";
+    }
+    if (status.current) status.current.style.opacity = String(1 - z);
+  }, [onProgress, pace]);
+  useScrollProgress(track, stage, update, 0.5);
+
+  const open = step === "open";
+  const row = ROWS.indexOf(step === "menu" ? from : to);
+
+  return (
+    <div ref={track} role="img" aria-label={label} className={className}>
+      <div
+        ref={stage}
+        className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
+        style={{ top: "calc((100svh - var(--phone-h) / 0.9) / 2)" }}
+      >
+        {/* Only once the screen is in. */}
+        <SceneCaption text={to} show={open} />
+        <div
+          ref={frame}
+          className="relative h-[90%] rounded-[28px]"
+          style={{ aspectRatio: "393 / 852", containerType: "inline-size" }}
+        >
+          {/* The menu, with the status bar over it once it's in the phone. */}
+          <div
+            className="absolute inset-0"
+            style={{
+              transform: open ? "translateX(-30%)" : "none",
+              opacity: open ? 0.4 : 1,
+              transition: `transform 650ms ${ZOOM}, opacity 650ms ease`,
+            }}
+          >
+            <div
+              ref={status}
+              className="absolute inset-x-0 top-0 opacity-0"
+              style={{ height: cq(52), backgroundImage: `url(${DIR}/header.webp)`, backgroundSize: "100% auto" }}
+            />
+            <div
+              ref={menu}
+              className="absolute"
+              style={{ left: cq(MENU.x), top: cq(MENU.y), width: cq(MENU.w), height: cq(ROWS.length * MENU.row) }}
+            >
+              {/* The selected row's pill: to the tapped row. */}
+              <div
+                ref={pill}
+                className="absolute inset-x-0 top-0 bg-[#212528]"
+                style={{
+                  height: cq(MENU.row),
+                  borderRadius: cq(12),
+                  transform: `translateY(${row * 100}%)`,
+                  transition: `transform 500ms ${ZOOM}`,
+                }}
+              />
+              {ROWS.map((name, i) => (
+                <img
+                  key={name}
+                  ref={(el) => {
+                    rows.current[i] = el;
+                  }}
+                  src={`${DIR}/menu-${i + 1}.webp`}
+                  alt=""
+                  className="absolute left-0 max-w-none"
+                  style={{ top: cq(i * MENU.row), width: cq(140) }}
+                />
+              ))}
+              <ScreenTap x={76} y={(ROWS.indexOf(to) + 0.5) * MENU.row} on={step === "pick"} />
+            </div>
+          </div>
+
+          {/* The screen, pushed in from the right. */}
+          <div className="absolute inset-0 overflow-hidden rounded-[28px]">
+            <div
+              className="absolute inset-0 overflow-hidden bg-[#121517]"
+              style={{ transform: open ? "none" : "translateX(101%)", transition: `transform 650ms ${ZOOM}` }}
+            >
+              {children(open)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

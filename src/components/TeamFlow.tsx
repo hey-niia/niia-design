@@ -1,0 +1,208 @@
+import { useCallback, useRef, useState } from "react";
+import { cq, rise, sine, span, STAGGER, ZOOM } from "../lib/appScreen";
+import MenuScene from "./MenuScene";
+import ScreenTap from "./ScreenTap";
+
+/**
+ * The Neuroscience App case study's Team scene, right after Memories. It plays
+ * on scroll, and backwards on the way up:
+ *
+ * 1. The app's menu again, where Team is tapped (MenuScene).
+ * 2. The Welcome Guide, a page at a time: the page's picture builds itself
+ *    from its pieces, its text comes up under it. The header and the dots stay.
+ * 3. "Have a look around" is tapped: the guide goes down off the feed, the
+ *    posts rise, and the feed scrolls on to the second one.
+ *
+ * Cut from Niia's frames (Production UI: the four Welcome Guide screens,
+ * "posted", "posted - scrolled") into team/. The feed leaves out the post
+ * between these two, which has the first one's text again.
+ */
+const DIR = "/projects/ios-app/team";
+
+/** A piece of a guide page's picture: where it is on the screen, in points. */
+type Piece = { src: string; x: number; y: number; w: number; fade?: boolean };
+// The picture's box starts here on every page.
+const at = (src: string, x: number, y: number, w: number): Piece => ({ src, x: 24 + x, y: 132 + y, w });
+/** Each page's pieces, in the order they come up. */
+const GUIDE: Piece[][] = [
+  [
+    at("guide-1-jack", 97.9, 0, 212.4),
+    at("guide-1-sam", 10.8, 30.5, 212.4),
+    at("guide-1-kristen", 124.6, 130.4, 218.3),
+  ],
+  [
+    at("guide-2-reflect", 113.7, 13.3, 132.6),
+    at("guide-2-connect", 107.2, 77.3, 145.6),
+    at("guide-2-try", 78.7, 142.3, 202.6),
+    { ...at("guide-2-not", 69, 219, 210), fade: true },
+  ],
+  [
+    at("guide-3-henry", 14.3, 4.1, 318.1),
+    at("guide-3-kristen", 7.6, 191.8, 253.7),
+    at("guide-3-john", 95.1, 138.7, 249.9),
+  ],
+  [
+    at("guide-4-private", 0.4, 51.5, 249.8),
+    at("guide-4-lock", 39.9, 97.6, 63.8),
+    at("guide-4-shared", 115.5, 39.6, 218.8),
+    at("guide-4-unlock", 275.5, 48.4, 49.2),
+  ],
+];
+const LAST = GUIDE.length - 1;
+const PIECE_STAGGER = 160;
+
+/** The feed: two posts, and how far it scrolls to end on the second. */
+const HEADER_H = 109;
+const POSTS = [
+  { src: "post-1", y: 153 },
+  { src: "post-2", y: 734 },
+];
+const FEED_SCROLL = 734 - 202;
+
+/** Where each shot starts, as part of the whole scroll: the four pages, the tap, the feed. */
+const STARTS = [0, 0.37, 0.49, 0.61, 0.73, 0.77];
+const TAP = GUIDE.length;
+const FEED = TAP + 1;
+const FEED_MOVE = [0.83, 0.98];
+
+export default function TeamFlow({ label }: { label: string }) {
+  const [shot, setShot] = useState(0);
+  const feed = useRef<HTMLDivElement>(null);
+
+  const onProgress = useCallback((p: number) => {
+    let i = STARTS.length - 1;
+    while (p < STARTS[i]) i--;
+    setShot(i);
+    if (feed.current) feed.current.style.transform = `translateY(${cq(-FEED_SCROLL * sine(span(p, FEED_MOVE)))})`;
+  }, []);
+
+  const page = Math.min(shot, LAST);
+  const inFeed = shot >= FEED;
+
+  return (
+    <MenuScene
+      label={label}
+      from="Memories"
+      to="Team"
+      pace={0.7}
+      onProgress={onProgress}
+      // Pulled up, like Memories: no long black gap above the menu.
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[730vh] md:h-[570vh]"
+    >
+      {(open) => (
+        <>
+          {/* The feed, under its header. */}
+          <div ref={feed} className="absolute inset-0">
+            <img src={`${DIR}/tabs.webp`} alt="" className="absolute max-w-none" style={{ left: cq(24), top: cq(109), width: cq(221), ...rise(inFeed, 150) }} />
+            {POSTS.map((post, i) => (
+              <img
+                key={post.src}
+                src={`${DIR}/${post.src}.webp`}
+                alt=""
+                className="absolute left-0 w-full max-w-none"
+                style={{ top: cq(post.y), ...rise(inFeed, 150 + (i + 1) * STAGGER) }}
+              />
+            ))}
+          </div>
+          <div className="absolute inset-x-0 top-0 bg-[#121517]" style={{ height: cq(HEADER_H) }}>
+            <img src={`${DIR}/header.webp`} alt="" className="absolute left-0 w-full" style={{ top: cq(49) }} />
+          </div>
+          <img
+            src={`${DIR}/new-post.webp`}
+            alt=""
+            className="absolute max-w-none"
+            style={{ left: cq(126.5), top: cq(783), width: cq(140), ...rise(inFeed, 500) }}
+          />
+
+          {/* The Welcome Guide over it, a sheet that goes down in the end. */}
+          <div
+            className="absolute inset-0 bg-[#121517]"
+            style={{ transform: inFeed ? "translateY(101%)" : "none", transition: `transform 650ms ${ZOOM}` }}
+          >
+            {GUIDE.map((pieces, k) => {
+              const shown = open && page >= k;
+              return (
+                // A page that's done fades as one, so its cards never show through each other.
+                <div
+                  key={k}
+                  className="absolute inset-0"
+                  style={{ opacity: page > k ? 0 : 1, transition: "opacity 250ms ease" }}
+                >
+                  {pieces.map((c, i) => (
+                    <img
+                      key={c.src}
+                      src={`${DIR}/${c.src}.webp`}
+                      alt=""
+                      className="absolute max-w-none"
+                      style={{
+                        left: cq(c.x),
+                        top: cq(c.y),
+                        width: cq(c.w),
+                        maskImage: c.fade ? "linear-gradient(rgb(0 0 0 / .6), transparent)" : undefined,
+                        ...pieceIn(shown, 200 + i * PIECE_STAGGER),
+                      }}
+                    />
+                  ))}
+                  <img
+                    src={`${DIR}/text-${k + 1}.webp`}
+                    alt=""
+                    className="absolute max-w-none"
+                    style={{ left: cq(24), top: cq(476), width: cq(345), ...pieceIn(shown, 350) }}
+                  />
+                </div>
+              );
+            })}
+
+            {/* The first page has nowhere to go back to. */}
+            {["guide-header-first", "guide-header"].map((h, i) => (
+              <img
+                key={h}
+                src={`${DIR}/${h}.webp`}
+                alt=""
+                className="absolute left-0 w-full"
+                style={{ top: cq(48), opacity: (page > 0) === (i > 0) ? 1 : 0 }}
+              />
+            ))}
+            {/* The dots, until the last page has the button instead. */}
+            <div
+              className="absolute inset-x-0 flex justify-center"
+              style={{ top: cq(786), gap: cq(12), opacity: page < LAST ? 1 : 0, transition: "opacity 300ms ease" }}
+            >
+              {GUIDE.map((_, k) => (
+                <span
+                  key={k}
+                  className="rounded-full"
+                  style={{
+                    width: cq(8),
+                    height: cq(8),
+                    background: k === page ? "#f8f9fa" : "#212528",
+                    transition: "background 300ms ease",
+                  }}
+                />
+              ))}
+            </div>
+            <img
+              src={`${DIR}/button.webp`}
+              alt=""
+              className="absolute max-w-none"
+              style={{ left: cq(24), top: cq(780), width: cq(345), ...rise(page === LAST, 600) }}
+            />
+            <ScreenTap x={196.5} y={800} on={shot === TAP} />
+          </div>
+
+          {/* The status bar stays put over both. */}
+          <div
+            className="absolute inset-x-0 top-0"
+            style={{ height: cq(48), backgroundImage: "url(/projects/ios-app/memories/header.webp)", backgroundSize: "100% auto" }}
+          />
+        </>
+      )}
+    </MenuScene>
+  );
+}
+
+/** Like `rise`, but solid almost at once: these pieces lie on one another. */
+function pieceIn(shown: boolean, delay: number) {
+  const r = rise(shown, delay);
+  return { ...r, transition: r.transition.replace("opacity 600ms", "opacity 200ms") };
+}
