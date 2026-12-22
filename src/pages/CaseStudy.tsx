@@ -1361,7 +1361,8 @@ function CaseStudyPage() {
             // More air between the skill deck and the App Store screenshots.
             !process && <div className="pt-[60px] md:pt-[100px]" />
           ) : project.heroAnimation === "connectiq-time-assign" && project.hero ? (
-            <div className="pt-8">
+            // Results only: Process goes straight to the story.
+            !process && <div className="pt-8">
               <div className={`overflow-hidden ${FRAME_RADIUS} shadow-[0_2px_4px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.08)] ring-1 ring-black/10`}>
                 <TimeAssignHero label="A job's time is set to 8:00 from the time-slot dropdown, then the job moves from To do into In progress" />
               </div>
