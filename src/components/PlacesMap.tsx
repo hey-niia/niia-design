@@ -37,7 +37,7 @@ export default function PlacesMap({ top, shown, delay }: { top: number; shown: b
             top: cq(p.y - PIN.w - PIN.tipH),
             width: cq(PIN.w),
             height: cq(PIN.w),
-            ...rise(shown, delay + 350 + i * 110),
+            ...rise(shown, delay + 150 + i * 80),
           }}
         >
           <img

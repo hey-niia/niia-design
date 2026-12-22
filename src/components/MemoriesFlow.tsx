@@ -15,7 +15,8 @@ import ScreenTap from "./ScreenTap";
  *    memories are grouped come up by name, large and alone, without the
  *    phone: neurotransmitters, people, places. The phone comes back as the
  *    names go to their places as titles, then the groups fill in one after
- *    another; places are photos on a map (PlacesMap).
+ *    another, each on its own stretch of the scroll, and the screen rests
+ *    before it goes; places are photos on a map (PlacesMap).
  *
  * Cut from Niia's frames (Production UI: "Memories - All", "Collections -
  * All", "Unselected Tabs") into memories/, 393pt wide like the phone. The
@@ -60,20 +61,23 @@ const GROUPS = [
   },
 ];
 const MAP_TOP = TOP + 416;
-/** The groups fill in one after another, once the names are out of the way. */
-const groupDelay = (k: number) => 450 + k * 600;
+/** How long each group waits once it's its turn: the first for the names to
+ *  get out of the way. */
+const GROUP_DELAY = [450, 150, 0];
 /** The names on their own, before they are titles: large, one under another,
  *  in the middle of where the phone was. */
 const NAMES = { x: 43, y: 350, gap: 64, scale: 2.1 };
 /** The tabs' underline, under All and under Collections. */
 const UNDERLINE = { all: { x: 24, w: 25 }, collections: { x: 73, w: 94 }, y: 139.5 };
 
-type Phase = "all" | "tab" | "names" | "groups";
-const ORDER: Phase[] = ["all", "tab", "names", "groups"];
+type Phase = "all" | "tab" | "names" | "nts" | "people" | "places";
+const ORDER: Phase[] = ["all", "tab", "names", "nts", "people", "places"];
+/** The shot each of GROUPS fills in at. */
+const TURN: Phase[] = ["nts", "people", "places"];
 /** Where each shot starts, as part of the whole scroll. */
-const STARTS = [0, 0.618, 0.671, 0.812];
+const STARTS = [0, 0.545, 0.591, 0.715, 0.765, 0.815];
 /** This one follows the scroll itself. */
-const GRID_MOVE = [0.466, 0.607];
+const GRID_MOVE = [0.411, 0.535];
 
 export default function MemoriesFlow({ label }: { label: string }) {
   const [phase, setPhase] = useState<Phase>("all");
@@ -89,7 +93,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
 
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const grouped = at("names");
-  const placed = at("groups");
+  const placed = at("nts");
   const alone = grouped && !placed;
   const line = grouped ? UNDERLINE.collections : UNDERLINE.all;
 
@@ -108,12 +112,12 @@ export default function MemoriesFlow({ label }: { label: string }) {
       label={label}
       from="Coaching"
       to="Memories"
-      pace={1.012}
+      pace={0.892}
       onProgress={onProgress}
       bare={alone}
       // Pulled up over the sky's end: the menu stands in the middle of a stage as
       // tall as the phone, and the empty half above it would be a black gap.
-      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[535vh] md:h-[415vh]"
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[601vh] md:h-[465vh]"
     >
       {(open) => (
         <>
@@ -168,11 +172,11 @@ export default function MemoriesFlow({ label }: { label: string }) {
                 )}
               </div>
               {/* The cards wait for the names to get out of their way. */}
-              {cards.map((c, i) => piece(c, placed, groupDelay(k) + i * STAGGER))}
+              {cards.map((c, i) => piece(c, at(TURN[k]), GROUP_DELAY[k] + i * STAGGER))}
             </Fragment>
           ))}
 
-          <PlacesMap top={MAP_TOP} shown={placed} delay={groupDelay(2)} />
+          <PlacesMap top={MAP_TOP} shown={at("places")} delay={GROUP_DELAY[2]} />
 
           {/* The header and the tabs stay put, and go with the phone. */}
           <div className="absolute inset-0" style={{ opacity: alone ? 0 : 1, transition: "opacity 450ms ease" }}>
