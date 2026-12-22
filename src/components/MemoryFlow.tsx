@@ -14,8 +14,9 @@ import SceneCaption from "./SceneCaption";
  * 4. One is picked: it grows, settles, and drops into the field, which grows
  *    to hold it above the text (as in Production UI's "photo attached"). The
  *    send button turns white, and is tapped.
- * 5. Only now the phone appears: the Coaching screen, with the coach's
- *    greeting, your message in it, and then the coach's reply.
+ * 5. Sent, the field flies up and off, and only now the phone comes up after
+ *    it from below: the Coaching screen, with the coach's greeting. Your
+ *    message lands in it, and then the coach's reply.
  * 6. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
  *    whole screen comes back, and with it two cards under the reply, one
@@ -62,8 +63,8 @@ const FIELD_TOP = 0.855 * PHONE_H;
 const GROW = 34;
 /** The picked photo in the field, above the text (24pt in, 112pt wide). */
 const ATTACHED = { left: 6.1, top: FIELD_TOP - GROW + 6.1, width: 28.5 };
-/** The send button in the still. */
-const SEND = { x: 89.3, y: 204.9, size: 9.3 };
+/** The send button, a hair larger than the grey one in the still. */
+const SEND = { x: 89.34, y: 204.95, size: 9.8 };
 /** How much larger than in the phone the sheet is, where the window has room. */
 const SHEET_ZOOM = 1.7;
 // The coach's greeting, and under it where the picked photo lands, as your message.
@@ -99,7 +100,7 @@ type Phase =
   | "pick" // picked photo grows and settles
   | "attach" // sheet drops, the photo lands in the field
   | "send" // tap on the send button
-  | "sent" // camera pulls back: the phone, with the message in the chat
+  | "sent" // the field goes up and off, the phone comes up from below
   | "reply" // the coach answers
   | "header" // camera moves to the header
   | "fill" // Oxytocin's bar fills
@@ -113,7 +114,7 @@ const HOLD: Record<Phase, number> = {
   pick: 600,
   attach: 1400,
   send: 700,
-  sent: 1300,
+  sent: 1800,
   reply: 1700,
   header: 150, // no wait: Oxytocin starts rising while the camera lands
   fill: 1900, // as long as the bar takes to rise and pump
@@ -130,7 +131,6 @@ const TOTAL = SPANS.reduce((a, b) => a + b, 0);
 const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 /** Overshoots a little and settles: every move between shots lands with a bounce. */
 const SPRING = "cubic-bezier(0.34, 1.4, 0.64, 1)";
-const SPRING_BIG = "cubic-bezier(0.34, 1.6, 0.64, 1)";
 /** How the sheet's photos come in, as the You screen's sections do (after
  *  mi.nds.et's Tomo screens): up a little from below, quick to show, long
  *  soft settle, no overshoot. */
@@ -182,8 +182,8 @@ export default function MemoryFlow({
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const sheetUp = at("sheet") && !at("attach");
   const sent = at("sent");
-  /** The photo is in the field, not sent yet. */
-  const attached = at("attach") && !sent;
+  /** The photo is in the field, and stays in it as it flies off. */
+  const attached = at("attach");
   // No phone: the field on its own, or the sheet over it.
   const alone = !sent;
   // Only the header's bars on screen.
@@ -196,36 +196,40 @@ export default function MemoryFlow({
   // phone) comes to the middle of the frame. The phone starts 7% down it.
   const closeUp = (scale: number, y: number) => ({
     scale,
-    origin: "50% 92.75%",
     shift: 0.43 * size.h - (FIELD_MID + (y - FIELD_MID) * scale) * unit,
   });
-  const camera = sheetUp
+  const near = sheetUp
     ? closeUp(
         Math.min(SHEET_ZOOM, (size.w - 16) / size.phone, (0.92 * size.h) / ((PHONE_H - SHEET_TOP) * unit)),
         (SHEET_TOP + PHONE_H) / 2,
       )
     : attached
       ? closeUp(Math.min(fit, (0.8 * size.h) / ((PHONE_H - FIELD_TOP + GROW) * unit)), (FIELD_TOP - GROW + PHONE_H) / 2)
-      : alone
-        ? closeUp(fit, FIELD_MID)
-        : bare
-          ? // The bars' centre is 14.1% down the phone; bring it to the middle.
-            { scale: fit, origin: "50% 14.1%", shift: (0.5 - (0.07 + 0.141 * 0.86)) * size.h }
-          : { scale: 1, origin: at("out") ? "50% 14.1%" : "50% 92.75%", shift: 0 };
+      : closeUp(fit, FIELD_MID);
+  // The phone's own camera: whole, or close on the header's bars, whose
+  // centre is 14.1% down it.
+  const far = bare ? { scale: fit, shift: (0.5 - (0.07 + 0.141 * 0.86)) * size.h } : { scale: 1, shift: 0 };
 
   // What's drawn on the screen goes with it.
   const layer = {
-    opacity: alone || bare ? 0 : 1,
+    opacity: bare ? 0 : 1,
     // In step with the still behind it.
-    transition: alone || bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
+    transition: bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
   };
 
-  const pickRect = sent ? BUBBLE : attached ? ATTACHED : tileAt(PICK);
+  // How your message comes into the chat: up from the field, with a bounce.
+  const landing = (delay: number) => ({
+    opacity: sent ? 1 : 0,
+    transform: sent ? "none" : "translateY(14cqw) scale(0.6)",
+    transformOrigin: "100% 100%",
+    transition: sent ? `transform 550ms ${SPRING} ${delay}ms, opacity 150ms ease ${delay}ms` : "none",
+  });
+  const pickRect = attached ? ATTACHED : tileAt(PICK);
 
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="relative h-[645vh] md:h-[466vh]">
+    <div ref={track} role="img" aria-label={label} className="relative h-[662vh] md:h-[478vh]">
     {/* Over the seam where the sky ends: at a fractional position its last row
         of pixels let the sky through as a hairline. */}
     {fadeOut && <div className="absolute inset-x-0 -bottom-[2px] z-10 h-[4px] bg-[#121416]" />}
@@ -246,8 +250,8 @@ export default function MemoryFlow({
         backgroundPosition: "center",
       }}
     >
-      {/* Only once the camera is back on the whole phone, not on the field or the bars. */}
-      <SceneCaption text="Primary action" show={!alone && !bare} delay={450} />
+      {/* Only with the whole phone, not on the field or the bars. */}
+      <SceneCaption text="Primary action" show={!alone && !bare} delay={phase === "sent" ? 850 : 0} />
       {/* The frame the camera works in, in the middle of the window. */}
       <div ref={stage} className="absolute inset-x-0 top-1/2 h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
@@ -257,20 +261,22 @@ export default function MemoryFlow({
           style={{
             aspectRatio: "923 / 2000",
             containerType: "inline-size",
-            transform: `translateY(${camera.shift}px) scale(${camera.scale})`,
-            transformOrigin: camera.origin,
-            boxShadow: alone || bare ? "none" : "0 24px 60px rgba(0,0,0,0.35)",
-            transition: `transform 950ms ${SPRING}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms`,
+            // Under the window until the message is sent; solid all the way up.
+            transform: alone ? "translateY(100vh)" : `translateY(${far.shift}px) scale(${far.scale})`,
+            transformOrigin: "50% 14.1%",
+            visibility: alone ? "hidden" : "visible",
+            boxShadow: bare ? "none" : "0 24px 60px rgba(0,0,0,0.35)",
+            transition: `transform ${alone ? `500ms ${EASE}` : phase === "sent" ? `950ms ${RISE} 280ms` : `950ms ${SPRING}`}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms, visibility 0s ${alone ? 500 : 0}ms`,
           }}
         >
-          {/* Everything but the field, which appears as the camera pulls back. */}
+          {/* The screen. */}
           <img
             src="/projects/ios-app/chat-empty.webp"
             alt=""
             className="block size-full rounded-[28px]"
             style={{
-              opacity: alone || bare ? 0 : 1,
-              transition: alone || bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
+              opacity: bare ? 0 : 1,
+              transition: bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
             }}
           />
           {/* Inside the screen only. */}
@@ -278,7 +284,7 @@ export default function MemoryFlow({
             className="absolute inset-0 overflow-hidden rounded-[28px]"
             style={layer}
           >
-          {/* 5: the coach's greeting, there as the phone appears. */}
+          {/* 5: the coach's greeting, there as the phone comes up. */}
           <p
             className="absolute text-white"
             style={{
@@ -288,14 +294,17 @@ export default function MemoryFlow({
               fontFamily: "Geist, sans-serif",
               fontSize: "3.9cqw",
               lineHeight: 1.45,
-              opacity: sent ? 1 : 0,
-              transform: sent ? "none" : BELOW,
-              transition: sent ? IN(250) : "opacity 200ms ease, transform 0s 200ms",
             }}
           >
             {GREETING}
           </p>
-          {/* Your message, and the coach's reply. */}
+          {/* Your message lands once the phone is up; then the coach's reply. */}
+          <img
+            src={`/projects/ios-app/memory-photos/photo-${PICK + 1}.webp`}
+            alt=""
+            className="absolute rounded-[2.4cqw]"
+            style={{ left: `${BUBBLE.left}cqw`, top: `${BUBBLE.top}cqw`, width: `${BUBBLE.width}cqw`, ...landing(750) }}
+          />
           <p
             className="absolute rounded-[3cqw] bg-[#2a2e33] text-white "
             style={{
@@ -305,10 +314,7 @@ export default function MemoryFlow({
               fontFamily: "Geist, sans-serif",
               fontSize: "3.9cqw",
               lineHeight: 1.3,
-              opacity: sent ? 1 : 0,
-              transform: sent ? "none" : "translateY(8cqw) scale(0.6)",
-              transformOrigin: "100% 0%",
-              transition: sent ? `transform 500ms ${SPRING_BIG} 350ms, opacity 150ms ease 350ms` : "none",
+              ...landing(900),
             }}
           >
             {MESSAGE}
@@ -349,8 +355,90 @@ export default function MemoryFlow({
           ))}
           </div>
 
-          {/* The field, with what's typed in it: in front of the phone, until
-              the message is sent. */}
+          {/* 6: the header's six neurotransmitter bars, drawn here and not in
+              the still, so they stay on their own when the screen fades, with
+              nothing behind them; Oxytocin's fills slowly and glows. */}
+          <div
+            className="absolute inset-x-0"
+            style={{
+              top: `${HEADER.top}cqw`,
+              height: `${HEADER.height}cqw`,
+            }}
+          >
+            {NTS.map((nt, i) => {
+              const left = (HEADER.firstX + i * HEADER.stepX) / 9.23;
+              const oxy = nt.label === "Oxy";
+              // Once it has risen it stays full, through the end of the scene.
+              const fill = oxy && at("fill") ? 1 : nt.fill;
+              return (
+                <div
+                  key={nt.label}
+                  className="absolute inset-0"
+                  style={{
+                    // Only Oxytocin moves: it pumps once when it's full.
+                    transformOrigin: `${left + HEADER.barW / 2}cqw 50%`,
+                    animation:
+                      oxy && phase === "fill" ? "memory-pump 650ms ease-out 1150ms" : "none",
+                  }}
+                >
+                  <div
+                    className="absolute overflow-visible rounded-full"
+                    style={{
+                      background: bare ? "rgba(255, 255, 255, 0.22)" : "#2a2e33",
+                      transition: "background 350ms ease",
+                      left: `${left}cqw`,
+                      top: `${HEADER.barTop}cqw`,
+                      width: `${HEADER.barW}cqw`,
+                      height: `${HEADER.barH}cqw`,
+                    }}
+                  >
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        background: nt.color,
+                        width: `${fill * 100}%`,
+                        // A slow, even rise that eases in and out, with a soft
+                        // glow that swells while it fills and settles.
+                        transition: oxy && phase === "fill" ? "width 1300ms cubic-bezier(0.3, 0.4, 0.2, 1)" : "none",
+                        animation: oxy && phase === "fill" ? "memory-glow 2200ms ease-in-out both" : "none",
+                      }}
+                    />
+                  </div>
+                  <p
+                    className="absolute text-center"
+                    style={{
+                      left: `${left}cqw`,
+                      width: `${HEADER.barW}cqw`,
+                      top: `${HEADER.labelTop}cqw`,
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: "3.3cqw",
+                      lineHeight: 1,
+                      color: bare ? "#ffffff" : oxy && at("header") ? "#e8eaec" : "#a3a8ae",
+                      transition: "color 350ms ease",
+                    }}
+                  >
+                    {nt.label}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {/* The same frame, close up: the field and the sheet, with no phone. */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div
+          className="relative h-[86%]"
+          style={{
+            aspectRatio: "923 / 2000",
+            containerType: "inline-size",
+            transform: `translateY(${near.shift - (sent ? 1.1 * size.h : 0)}px) scale(${near.scale})`,
+            transformOrigin: "50% 92.75%",
+            visibility: sent ? "hidden" : "visible",
+            transition: `transform ${sent ? "600ms cubic-bezier(0.6, 0, 0.8, 0.4)" : `950ms ${SPRING}`}, visibility 0s ${sent ? 600 : 0}ms`,
+          }}
+        >
+          {/* The field, with what's typed in it: close up. */}
           <div className="absolute inset-0">
           {/* Its ground, which grows up to make room for the photo. */}
           <div
@@ -367,17 +455,15 @@ export default function MemoryFlow({
             alt=""
             className="absolute inset-0 block size-full"
             style={{
-              clipPath: alone ? "inset(85.5% 0 0 0 round 6cqw 6cqw 6cqw 6cqw)" : "inset(85.5% 0 0 0 round 6cqw 6cqw 28px 28px)",
-              opacity: alone ? 1 : 0,
-              // Back in the screen it's one with the still, and can go.
-              transition: alone ? "none" : bare ? "opacity 200ms ease" : `clip-path 350ms ${EASE}, opacity 0ms linear 800ms`,
+              // With a photo in it, only what's inside: the ground is the field.
+              clipPath: attached ? "inset(88% 2% 2% 2%)" : "inset(85.5% 0 0 0 round 6cqw)",
               transformOrigin: "50% 92.75%",
               animation: phase === "type" && chars === 0 ? "memory-pop 550ms ease-out" : "none",
             }}
           />
 
-          {/* 1: what you type replaces the placeholder, until it's sent. */}
-          {chars > 0 && !sent && (
+          {/* 1: what you type replaces the placeholder. */}
+          {chars > 0 && (
             <div
               className="absolute right-[20%] text-white"
               style={{
@@ -449,8 +535,6 @@ export default function MemoryFlow({
 
           </div>
 
-          {/* Not with the screen's own fade in: the sheet is solid from the start. */}
-          <div className="absolute inset-0" style={{ opacity: bare ? 0 : 1, transition: layer.transition }}>
           {/* 3: the photo sheet, over the field. Solid all the way: up from
               under the window, and back down there. */}
           <div
@@ -492,7 +576,7 @@ export default function MemoryFlow({
           </div>
 
           {/* 4: the picked photo: in the grid, then pressed, then into the
-              field, and from there into the chat. */}
+              field. */}
           <div
             className="absolute"
             style={{
@@ -518,78 +602,6 @@ export default function MemoryFlow({
             >
               <path d="M.6 .6L7.4 7.4M7.4 .6L.6 7.4" stroke="#f8f9fa" strokeWidth="1" strokeLinecap="round" />
             </svg>
-          </div>
-          </div>
-          {/* 6: the header's six neurotransmitter bars, drawn here and not in
-              the still, so they stay on their own when the screen fades, with
-              nothing behind them; Oxytocin's fills slowly and glows. */}
-          <div
-            className="absolute inset-x-0"
-            style={{
-              top: `${HEADER.top}cqw`,
-              height: `${HEADER.height}cqw`,
-              // On the field alone there are no bars yet.
-              opacity: alone ? 0 : 1,
-              transition: alone ? "opacity 300ms ease" : "opacity 500ms ease 120ms",
-            }}
-          >
-            {NTS.map((nt, i) => {
-              const left = (HEADER.firstX + i * HEADER.stepX) / 9.23;
-              const oxy = nt.label === "Oxy";
-              // Once it has risen it stays full, through the end of the scene.
-              const fill = oxy && at("fill") ? 1 : nt.fill;
-              return (
-                <div
-                  key={nt.label}
-                  className="absolute inset-0"
-                  style={{
-                    // Only Oxytocin moves: it pumps once when it's full.
-                    transformOrigin: `${left + HEADER.barW / 2}cqw 50%`,
-                    animation:
-                      oxy && phase === "fill" ? "memory-pump 650ms ease-out 1150ms" : "none",
-                  }}
-                >
-                  <div
-                    className="absolute overflow-visible rounded-full"
-                    style={{
-                      background: bare ? "rgba(255, 255, 255, 0.22)" : "#2a2e33",
-                      transition: "background 350ms ease",
-                      left: `${left}cqw`,
-                      top: `${HEADER.barTop}cqw`,
-                      width: `${HEADER.barW}cqw`,
-                      height: `${HEADER.barH}cqw`,
-                    }}
-                  >
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        background: nt.color,
-                        width: `${fill * 100}%`,
-                        // A slow, even rise that eases in and out, with a soft
-                        // glow that swells while it fills and settles.
-                        transition: oxy && phase === "fill" ? "width 1300ms cubic-bezier(0.3, 0.4, 0.2, 1)" : "none",
-                        animation: oxy && phase === "fill" ? "memory-glow 2200ms ease-in-out both" : "none",
-                      }}
-                    />
-                  </div>
-                  <p
-                    className="absolute text-center"
-                    style={{
-                      left: `${left}cqw`,
-                      width: `${HEADER.barW}cqw`,
-                      top: `${HEADER.labelTop}cqw`,
-                      fontFamily: "'Geist Mono', monospace",
-                      fontSize: "3.3cqw",
-                      lineHeight: 1,
-                      color: bare ? "#ffffff" : oxy && at("header") ? "#e8eaec" : "#a3a8ae",
-                      transition: "color 350ms ease",
-                    }}
-                  >
-                    {nt.label}
-                  </p>
-                </div>
-              );
-            })}
           </div>
         </div>
       </div>
