@@ -3,9 +3,9 @@ import { cq, rise } from "../lib/appScreen";
 /**
  * Places in the Memories scene's Collections, as in the app's "map view
  * small" (Production UI): square photos with a white edge and a point, each
- * with its number of memories. The map is NASA's Blue Marble (public domain),
- * Web Mercator, 112–66° W, 26–50° N. It rises first, then the photos one
- * after another, west to east.
+ * with its number of memories. The map is drawn from Natural Earth (public
+ * domain), recoloured to a calm green and blue: Web Mercator, 112–66° W,
+ * 26–50° N. It rises first, then the photos one after another, west to east.
  */
 const MAP = { x: 24, w: 345, h: 232 };
 const PIN = { w: 86, tipW: 10, tipH: 8 };
