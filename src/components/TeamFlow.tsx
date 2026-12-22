@@ -42,14 +42,14 @@ const GUIDE: Piece[][] = [
 const LAST = GUIDE.length; // ShareChoice
 const PIECE_STAGGER = 160;
 
-/** The feed: two posts, and how far it scrolls to end on the second. */
-const HEADER_H = 93;
-const FADE = 16; // how far under the header the posts fade out; the tabs start below it
+/** The feed: two posts, and how far it scrolls to end with the second in the first's place. */
+const HEADER_H = 137; // the title, then the tabs, which stay put
+const FADE = 16; // how far under the header the posts fade out
 const POSTS = [
   { src: "post-1", y: 153 },
   { src: "post-2", y: 734 },
 ];
-const FEED_SCROLL = 734 - 202;
+const FEED_SCROLL = POSTS[1].y - POSTS[0].y;
 
 /** Where each shot starts, as part of the whole scroll: the two pages, the
  *  last page's two steps, the tap, the feed. */
@@ -91,7 +91,6 @@ export default function TeamFlow({ label }: { label: string }) {
             style={{ top: cq(HEADER_H), maskImage: `linear-gradient(transparent, #000 ${cq(FADE)})` }}
           >
             <div ref={feed} className="absolute inset-x-0" style={{ top: cq(-HEADER_H) }}>
-              <img src={`${DIR}/tabs.webp`} alt="" className="absolute max-w-none" style={{ left: cq(24), top: cq(109), width: cq(221), ...rise(inFeed, 150) }} />
               {POSTS.map((post, i) => (
                 <img
                   key={post.src}
@@ -103,10 +102,8 @@ export default function TeamFlow({ label }: { label: string }) {
               ))}
             </div>
           </div>
-          {/* Cut above the fade, which its own dark ground would cover. */}
-          <div className="absolute inset-x-0 overflow-hidden" style={{ top: cq(49), height: cq(HEADER_H - 49) }}>
-            <img src={`${DIR}/header.webp`} alt="" className="absolute top-0 left-0 w-full" />
-          </div>
+          <img src={`${DIR}/header.webp`} alt="" className="absolute left-0 w-full" style={{ top: cq(49) }} />
+          <img src={`${DIR}/tabs.webp`} alt="" className="absolute max-w-none" style={{ left: cq(24), top: cq(109), width: cq(221), ...rise(inFeed, 150) }} />
           <img
             src={`${DIR}/new-post.webp`}
             alt=""
