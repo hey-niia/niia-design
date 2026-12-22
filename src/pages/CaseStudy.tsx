@@ -1300,7 +1300,9 @@ function CaseStudyPage() {
               <div className={`mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10 ${project.brief.outcomes ? "md:grid-cols-3 md:gap-8" : ""}`}>
                 <div>
                   <h2 className="ds-card-title">Problem</h2>
-                  <p className="ds-body">{project.brief.problem}</p>
+                  {[project.brief.problem].flat().map((text) => (
+                    <p key={text} className="ds-body">{text}</p>
+                  ))}
                 </div>
                 <div>
                   <h2 className="ds-card-title">{project.brief.taskTitle ?? "What I had to do"}</h2>
@@ -1322,7 +1324,7 @@ function CaseStudyPage() {
                         </div>
                       ))}
                     </dl>
-                    <p className="ds-body !mt-5">{project.brief.outcomes.note}</p>
+                    <p className="ds-body !mt-5 !text-neutral-400">{project.brief.outcomes.note}</p>
                   </div>
                 )}
               </div>

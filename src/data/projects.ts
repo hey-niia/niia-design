@@ -222,7 +222,8 @@ export interface ImpactStat {
 /** The short version a case study opens with: what was wrong, what had to be
  * done, and the finished screens. The full story is behind "Process". */
 export interface Brief {
-  problem: string;
+  /** Several paragraphs when it's a list. */
+  problem: string | string[];
   /** Paragraphs, under "What I had to do", or under `taskTitle`. */
   task: string | string[];
   taskTitle?: string;
@@ -375,8 +376,10 @@ export const projects: Project[] = [
       },
     ],
     brief: {
-      problem:
+      problem: [
+        "Wellness app grounded in neuroscience that helps people notice, capture, and revisit positive experiences. Designed for anyone looking to improve their emotional well-being, it helps users build healthier thinking patterns and develop lasting habits for a happier life.",
         "Only 39% of people who started a trial ever logged a single memory, the one action the whole product is built on. The home screen asked for four things at once and explained none of them.",
+      ],
       taskTitle: "What I did",
       task: [
         "Turned a complex multi-feature app into one guided AI coach. It works through progressive disclosure: you log a memory first, and the coach explains the neuroscience as it comes up.",
