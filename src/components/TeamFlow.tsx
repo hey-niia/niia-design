@@ -202,20 +202,21 @@ function pieceIn(shown: boolean, delay: number) {
   return { ...r, transition: r.transition.replace("opacity 600ms", "opacity 200ms") };
 }
 
-/** The locked memories: three blurred cards in a fan, back to front (8pt of
- *  blur around each), and the middle of each card itself on the screen. All
- *  three are level. */
+/** The locked memories: three blurred cards in a fan, back to front, and the
+ *  middle of each card itself on the screen (its picture has a shadow around
+ *  it). All three are level, and their left edges, then the shared card's, are
+ *  the same 41.2pt apart: 34.1, 75.3, 116.5, 157.7. */
 const LOCKED = [
-  { ...at("locked-1", 0.4 - 8, 70.5 - 8, 145.4 + 16), centre: 102.3 },
-  { ...at("locked-2", 27 - 8, 60.7 - 8, 166.5 + 16), centre: 140.7 },
-  { ...at("locked-3", 65.4 - 8, 53.9 - 8, 180.1 + 16), centre: 185.9 },
+  { ...at("locked-1", -7.6, 62.5, 161.4), centre: 101.6 },
+  { ...at("locked-2", 31.3, 52.7, 182.5), centre: 152.1 },
+  { ...at("locked-3", 72.5, 45.9, 196.1), centre: 200.2 },
 ];
 const LEVEL = 139.9;
 /** In the first step the fan is larger, in the middle of the screen. */
-const FAN = { centre: 152, scale: 1.2 };
+const FAN = { centre: 159, scale: 1.2 };
 const inFan = (x: number) => 393 / 2 + (x - FAN.centre) * FAN.scale;
 /** Their lock, level with them; in the first step, in the middle of the front card. */
-const LOCK = at("guide-4-lock", 39.9, LEVEL - 31.9, 63.8);
+const LOCK = at("guide-4-lock", 40, LEVEL - 31.9, 63.8);
 const LOCK_CENTRE = LOCK.x + LOCK.w / 2;
 const SHARED = at("guide-4-shared", 115.5, 39.6, 218.8);
 /** On the shared card: the open lock, and the closed one with its body in the same place. */
