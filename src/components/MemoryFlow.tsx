@@ -193,7 +193,7 @@ export default function MemoryFlow({
             ? // Solid for the last few pixels, so no sky shows through on the
             // bottom row at a fractional position.
             // Late, so the sky shows most of the window.
-            "linear-gradient(rgba(18, 20, 22, 0) 84%, rgba(18, 20, 22, 0.1) 88%, rgba(18, 20, 22, 0.3) 91.5%, rgba(18, 20, 22, 0.55) 94.5%, rgba(18, 20, 22, 0.8) 97.5%, #121416 100%), "
+            "linear-gradient(rgba(18, 20, 22, 0) 64%, rgba(18, 20, 22, 0.04) 70%, rgba(18, 20, 22, 0.11) 76%, rgba(18, 20, 22, 0.22) 81%, rgba(18, 20, 22, 0.37) 86%, rgba(18, 20, 22, 0.55) 90.5%, rgba(18, 20, 22, 0.74) 94.5%, rgba(18, 20, 22, 0.9) 97%, #121416 98.6%), "
             : ""
         }linear-gradient(rgba(12, 14, 24, 0.22), rgba(12, 14, 24, 0.22)), url(/projects/ios-app/cover-bg.webp)`,
         backgroundSize: "cover",
