@@ -203,7 +203,7 @@ export default function LevelTransition({ label }: { label: string }) {
     <div
       ref={stage}
       className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
-      style={{ top: "calc((100svh - var(--phone-h) / 0.9) / 2)" }}
+      style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.9) / 2)" }}
     >
       {/* Only once the Levels screen has opened. */}
       <SceneCaption text="Gamification and levels" show={open} />

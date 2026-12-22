@@ -398,7 +398,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.92)] items-center justify-center"
-        style={{ top: "calc((100svh - var(--phone-h) / 0.92) / 2)" }}
+        style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.92) / 2)" }}
       >
         {scene}
       </div>

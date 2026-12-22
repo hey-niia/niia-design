@@ -78,7 +78,7 @@ export default function Home() {
     });
 
   // "Work" in the header lands on the project grid, with the same 16px above
-  // it as the page has on its sides. Coming from another page the images are
+  // it as the page has on its sides, under the header. Coming from another page the images are
   // still loading, so the page grows after the first scroll: keep it on
   // target until the layout settles (or the visitor scrolls themselves).
   useEffect(() => {
@@ -89,7 +89,11 @@ export default function Home() {
       const el = document.getElementById(id);
       if (el) {
         window.scrollTo({
-          top: el.getBoundingClientRect().top + window.scrollY - 16,
+          top:
+            el.getBoundingClientRect().top +
+            window.scrollY -
+            (document.querySelector("header")?.offsetHeight ?? 0) -
+            16,
         });
       }
     };

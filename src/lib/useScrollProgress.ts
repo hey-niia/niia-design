@@ -2,8 +2,8 @@ import { useEffect, type RefObject } from "react";
 
 /**
  * How far the page has scrolled through a pinned scene. `track` is the tall
- * wrapper; `stage` is its sticky child, held in the middle of the window
- * while the rest of the track goes by. Counting starts a bit early (`lead`,
+ * wrapper; `stage` is its sticky child, held in the middle of the window,
+ * under the header, while the rest of the track goes by. Counting starts a bit early (`lead`,
  * in window heights), while the stage is still arriving.
  *
  * `onProgress` gets 0 to 1 over the pinned stretch.
@@ -36,8 +36,9 @@ export function useScrollProgress(
     const update = () => {
       if (!track.current || !stage.current) return;
       const vh = viewHeight();
-      // A stage as tall as the window (or taller) is pinned at the top.
-      const pinTop = Math.max(0, (vh - stage.current.offsetHeight) / 2);
+      // Where CSS pins it (its sticky `top`: the middle of the window, under
+      // the header). A stage taller than that is pinned at the top.
+      const pinTop = Math.max(0, parseFloat(getComputedStyle(stage.current).top) || 0);
       const early = lead * vh;
       const room = track.current.offsetHeight - stage.current.offsetHeight + early;
       const gone = pinTop + early - track.current.getBoundingClientRect().top;

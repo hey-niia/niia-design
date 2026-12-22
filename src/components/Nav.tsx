@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import AIPlaygroundNavLink from "./AIPlaygroundNavLink";
 import { useNiiaChat } from "../context/useNiiaChat";
 
@@ -7,7 +7,10 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/niia-bieliavtseva/";
 
 /** `aside` takes the place of Email / LinkedIn on the right (the home page
  * puts its Human / Agent switch there). The menu keeps both links. When the
- * header collapses into the menu, `aside` is not shown here. */
+ * header collapses into the menu, `aside` is not shown here.
+ *
+ * It stays at the top of the window as the page scrolls. Its height is in
+ * --header-h, for whatever has to sit under it. */
 export default function Nav({ aside }: { aside?: ReactNode } = {}) {
   const { pathname, state } = useLocation();
   // Home on its own isn't "Work": the key goes in once Work has been clicked,
@@ -17,6 +20,8 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
   const { openWelcome, close, isOpen: isChatOpen } = useNiiaChat();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [fitsInline, setFitsInline] = useState(true);
+  /** The page has moved under it: a hairline sets it off. */
+  const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
 
@@ -36,6 +41,7 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
       const fits = measure.scrollWidth <= availableWidth;
       setFitsInline(fits);
       if (fits) setIsMenuOpen(false);
+      document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
     };
     checkFit();
 
@@ -50,13 +56,23 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
     };
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
+    <>
     <header
       ref={headerRef}
       // Lets a page show its own copy of `aside` elsewhere when the header
       // has collapsed into the menu (see Home).
       data-inline={fitsInline ? "true" : "false"}
-      className="-mx-4 flex flex-col gap-y-2 bg-[var(--site-bg)] px-4 pt-3 pb-4 font-geist-mono text-[12px] tracking-wide uppercase"
+      className={`fixed inset-x-0 top-0 z-30 border-b bg-[var(--site-bg)] px-4 pt-3 pb-4 font-geist-mono text-[12px] tracking-wide uppercase transition-colors ${
+        scrolled || isMenuOpen ? "border-black/10" : "border-transparent"
+      }`}
     >
       <div
         ref={measureRef}
@@ -141,8 +157,9 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
         )}
       </div>
 
+      {/* Hangs over the page, so opening it halfway down moves nothing. */}
       {!fitsInline && isMenuOpen && (
-        <nav className="flex flex-col gap-4 pt-2 text-gray-400">
+        <nav className="absolute inset-x-0 top-full flex max-h-[calc(100svh-var(--header-h))] flex-col gap-4 overflow-y-auto border-b border-black/10 bg-[var(--site-bg)] px-4 pt-2 pb-6 text-gray-400">
           <Link
             to="/"
             state={{ scrollTo: "work" }}
@@ -179,5 +196,8 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
         </nav>
       )}
     </header>
+    {/* The room it takes at the top of the page. */}
+    <div aria-hidden className="h-[var(--header-h)]" />
+    </>
   );
 }

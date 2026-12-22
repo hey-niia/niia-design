@@ -104,10 +104,13 @@ html[data-page-accent] {
 }
 
 :root {
+  /* The header's height; Nav.tsx keeps it exact. */
+  --header-h: 52px;
   /* The Neuroscience App case study: every phone in its animations, and the
      skill cards, share one width: the cards' 380px, smaller when the window
-     is too short to show a whole phone or too narrow. */
-  --phone-w: min(420px, calc((100svh - 130px) * 923 / 2000), calc(100vw - 48px));
+     is too short to show a whole phone and its caption under the header, or
+     too narrow. */
+  --phone-w: min(420px, calc((100svh - var(--header-h) - 104px) * 923 / 2000), calc(100vw - 48px));
   --phone-h: calc(var(--phone-w) * 2.168);
   /* Main accent colour used across the site. */
   --site-accent: #ff75bf;
@@ -781,6 +784,8 @@ header[data-inline="true"] ~ .agent-view {
    gets shorter or longer (e.g. flipping Human / Agent on Home). */
 html {
   scrollbar-gutter: stable;
+  /* Links to a section stop under the header, which stays on scroll. */
+  scroll-padding-top: var(--header-h);
 }
 
 /* SkillCards.tsx: one card of the deck. Where it sits is set inline from the
