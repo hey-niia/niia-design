@@ -378,7 +378,7 @@ export const projects: Project[] = [
     brief: {
       problem: [
         "Wellness app grounded in neuroscience that helps people notice, capture, and revisit positive experiences. Designed for anyone looking to improve their emotional well-being, it helps users build healthier thinking patterns and develop lasting habits for a happier life.",
-        "Only 39% of people who started a trial ever logged a single memory, the one action the whole product is built on. The home screen asked for four things at once and explained none of them.",
+        "Only 39% of people who started a trial ever logged a single memory, the one action the whole product is built on.",
       ],
       taskTitle: "What I did",
       task: [
