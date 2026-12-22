@@ -43,7 +43,7 @@ const LAST = GUIDE.length; // ShareChoice
 const PIECE_STAGGER = 160;
 
 /** The feed: three posts, and how far it scrolls: past the second, until the
- *  third (only its top is in the picture) shows with the start of its photo. */
+ *  third (its picture is cut at the bottom) shows with the friends in its photo. */
 const HEADER_H = 137; // the title, then the tabs, which stay put
 const FADE = 16; // how far under the header the posts fade out
 const POSTS = [
@@ -51,15 +51,15 @@ const POSTS = [
   { src: "post-2", y: 734 },
   { src: "post-3", y: 1355 },
 ];
-const FEED_SCROLL = POSTS[2].y - 574;
+const FEED_SCROLL = POSTS[2].y - 424;
 
 /** Where each shot starts, as part of the whole scroll: the two pages, the
  *  last page's two steps, the tap, the feed. */
-const STARTS = [0, 0.359, 0.474, 0.595, 0.713, 0.751];
+const STARTS = [0, 0.347, 0.458, 0.575, 0.689, 0.726];
 const SHARE = LAST + 1;
 const TAP = SHARE + 1;
 const FEED = TAP + 1;
-const FEED_MOVE = [0.804, 0.984];
+const FEED_MOVE = [0.777, 0.984];
 
 export default function TeamFlow({ label }: { label: string }) {
   const [shot, setShot] = useState(0);
@@ -80,10 +80,10 @@ export default function TeamFlow({ label }: { label: string }) {
       label={label}
       from="Memories"
       to="Team"
-      pace={0.677}
+      pace={0.654}
       onProgress={onProgress}
       // Pulled up, like Memories: no long black gap above the menu.
-      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[752vh] md:h-[588vh]"
+      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[775vh] md:h-[605vh]"
     >
       {(open) => (
         <>
