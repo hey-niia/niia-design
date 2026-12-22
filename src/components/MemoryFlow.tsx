@@ -16,7 +16,8 @@ import SceneCaption from "./SceneCaption";
  *    message, with the typed text under it and the coach's reply after.
  * 5. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
- *    whole screen comes back.
+ *    whole screen comes back, and two cards come up under the reply, one
+ *    after the other: your progress, and where to go next (Cannabinoids).
  *
  * It plays as you scroll: the sky stays put and fills the window while the
  * page scrolls through it, each stretch of scroll moves the story on a shot
@@ -51,6 +52,14 @@ const tileAt = (i: number) => ({
 });
 // Where the picked photo lands in the chat, as your message.
 const BUBBLE = { left: 50, top: 44, width: 42 };
+// The two cards under the coach's reply, sized and spaced as in the "first
+// message" frame (Production UI, 393pt wide); the second runs off the edge.
+const CARDS = ["progress", "cannabinoids"].map((name, i) => ({
+  name,
+  left: (24 + i * 206) / 3.93,
+  top: 127,
+  width: 194 / 3.93,
+}));
 
 // The header's bars, measured on cover-screen.webp (923px wide, so px / 9.23
 // = cqw): six tracks 127px wide every 136px from x 58, bars at y 245–263,
@@ -76,8 +85,9 @@ type Phase =
   | "reply" // the coach answers
   | "header" // camera moves to the header
   | "fill" // Oxytocin's bar fills
-  | "out"; // camera pulls back, then it starts over
-const ORDER: Phase[] = ["type", "pull", "tap", "sheet", "pick", "fly", "reply", "header", "fill", "out"];
+  | "out" // camera pulls back to the whole screen
+  | "cards"; // two cards come up under the reply
+const ORDER: Phase[] = ["type", "pull", "tap", "sheet", "pick", "fly", "reply", "header", "fill", "out", "cards"];
 const HOLD: Record<Phase, number> = {
   type: 500, // after the last letter
   pull: 1150,
@@ -88,7 +98,8 @@ const HOLD: Record<Phase, number> = {
   reply: 1700,
   header: 150, // no wait: Oxytocin starts rising while the camera lands
   fill: 2800,
-  out: 2100,
+  out: 1000,
+  cards: 2100,
 };
 const TYPE_MS = 55;
 // How much of the scroll each shot gets, in the same units as the old timed
@@ -168,7 +179,7 @@ export default function MemoryFlow({
       : bare
         ? // The bars' centre is 14.1% down the phone; bring it to the middle.
           { scale: fit, origin: "50% 14.1%", shift: (0.5 - (0.07 + 0.141 * 0.86)) * stageH }
-        : { scale: 1, origin: phase === "out" ? "50% 14.1%" : "50% 92.75%", shift: 0 };
+        : { scale: 1, origin: at("out") ? "50% 14.1%" : "50% 92.75%", shift: 0 };
 
   // What's drawn on the screen goes with it. Hidden at once on the cut back
   // to the field, so the last loop's chat doesn't fade out behind it.
@@ -182,7 +193,7 @@ export default function MemoryFlow({
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="h-[620vh] md:h-[450vh]">
+    <div ref={track} role="img" aria-label={label} className="h-[655vh] md:h-[473vh]">
     <div
       ref={pinned}
       className="sticky top-0 h-[100lvh] w-full overflow-hidden"
@@ -288,6 +299,22 @@ export default function MemoryFlow({
           >
             {REPLY}
           </p>
+          {CARDS.map((c, i) => (
+            <img
+              key={c.name}
+              src={`/projects/ios-app/chat-cards/${c.name}.webp`}
+              alt=""
+              className="absolute max-w-none"
+              style={{
+                left: `${c.left}cqw`,
+                top: `${c.top}cqw`,
+                width: `${c.width}cqw`,
+                opacity: at("cards") ? 1 : 0,
+                transform: at("cards") ? "none" : BELOW,
+                transition: IN(at("cards") ? i * 350 : 0),
+              }}
+            />
+          ))}
           </div>
 
           {/* 1: what you type replaces the placeholder, until it's sent. */}
