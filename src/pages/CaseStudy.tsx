@@ -1314,10 +1314,11 @@ function CaseStudyPage() {
                     <h2 className="ds-card-title">Results</h2>
                     <dl className="mt-2 grid gap-5 sm:grid-cols-2 sm:gap-10 md:grid-cols-1 md:gap-5">
                       {project.brief.outcomes.items.map((o) => (
-                        <div key={o.metric}>
+                        // The name and its numbers on one line.
+                        <div key={o.metric} className="flex flex-wrap content-start gap-x-2">
                           <dt className="ds-body !my-0">{o.metric}</dt>
-                          <dd className="ds-body !my-0">{o.value}</dd>
-                          <dd className="ds-body !my-0">{o.text}</dd>
+                          <dd className="ds-body !my-0 whitespace-nowrap">{o.value}</dd>
+                          <dd className="ds-body !my-0 w-full">{o.text}</dd>
                         </div>
                       ))}
                     </dl>
