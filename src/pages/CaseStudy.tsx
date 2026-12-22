@@ -1205,7 +1205,7 @@ function CaseStudyPage() {
           <Link
             to="/"
             aria-label="Back to all work"
-            className="sticky top-[calc(var(--header-h)+12px)] z-20 mb-5 flex size-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_14px_rgba(0,0,0,0.08)] ring-1 ring-black/5 transition-colors hover:text-[var(--site-accent)] min-[1360px]:-mb-9 min-[1360px]:-ml-52"
+            className="sticky top-[calc(var(--header-h)+12px)] z-20 mb-5 flex size-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-colors hover:text-[var(--site-accent)] min-[1360px]:-mb-9 min-[1360px]:-ml-52"
           >
             <svg viewBox="0 0 16 16" className="block size-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M13 8H3.2M7.2 3.8 3 8l4.2 4.2" />
