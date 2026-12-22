@@ -55,7 +55,8 @@ const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(fu
           const scale = 1 - behind * 0.05 * gather;
           // Solid as it slides up (a see-through card over the last looked
           // wrong); hidden only until it starts.
-          const opacity = (rise > 0 ? 1 : 0) * (1 - (behind > 2 ? gather : 0));
+          // Never see-through, gathering either: the deep ones just go under.
+          const opacity = rise > 0 ? 1 : 0;
           return (
             <li
               key={skill.name}

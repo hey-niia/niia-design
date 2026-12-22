@@ -93,7 +93,7 @@ const BELOW = [438, 730, 1012, 1012 + LOCKED_H + LOCKED_GAP].map((y) => y + DROP
 /** Expert, on top of the pile, gives up its foot (the bar) to Virtuoso coming
  *  up under it, never less than this much of it showing, so the locked levels
  *  never ride over it. */
-const EXPERT_MIN = 208;
+const EXPERT_MIN = 198; // above its own bar (which starts just under 208)
 const lockedAt = (i: number) => LOCKED[i - CURRENT - 1];
 /** iOS's own zoom curve: quick off the mark, long soft landing. */
 const ZOOM = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -189,13 +189,18 @@ export default function LevelTransition({ label }: { label: string }) {
       el.style.transform = `translateY(${cq(n.top - o.top)}) scale(${n.scale / o.scale})`;
       el.style.filter = n.bright === o.bright ? "none" : `brightness(${n.bright / o.bright})`;
       el.style.opacity = String(n.opacity);
-      // Expert's foot, cut back from the bottom as Virtuoso arrives.
-      if (i === FIRST_LOCKED - 1) {
+      // Expert's foot is cut back from the bottom as Virtuoso arrives, and
+      // the pile behind it is cut at the same line, so none of it shows below.
+      if (i < FIRST_LOCKED) {
         const c = LIST[i];
         const off = FROM[i].y - c.y; // the card sits this far from its box
-        const shown = expertShown(u * PILE_END);
+        const bottom = STACK.y + expertShown(u * PILE_END); // where Expert now ends
+        const k = n.scale / o.scale; // this wrapper's own scale
+        const local = (bottom - n.top) / k; // how much of the card to keep, before that scale
         el.style.clipPath =
-          shown < c.h ? `inset(${cq(off)} -4px ${cq(c.h - off - shown)} -4px round ${cq(20)})` : "none";
+          local < c.h * o.scale - 0.5
+            ? `inset(${cq(off - 40)} -8px ${cq(c.h - off - local)} -8px round 0 0 ${cq(20 / k)} ${cq(20 / k)})`
+            : "none";
       }
     });
   }, []);
