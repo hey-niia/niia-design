@@ -48,6 +48,7 @@ import SkillsBackdrop from "../components/SkillsBackdrop";
 import TeamFlow from "../components/TeamFlow";
 import MemoriesFlow from "../components/MemoriesFlow";
 import MemoryFlow from "../components/MemoryFlow";
+import OldHomeScreen from "../components/OldHomeScreen";
 import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
 import YouScreenBuild from "../components/YouScreenBuild";
 import WorkGridCard from "../components/WorkGridCard";
@@ -962,8 +963,7 @@ function CaseStudyPage() {
       !project
         ? []
         : process
-          ? // The memory walkthrough's older phone version gives way to the
-            // memory flow above the dark half (heroAnimation).
+          ? // The memory walkthrough is only in Results (MemoryFlow).
             project.content.filter((b) => !(project.heroAnimation === "skill-tags" && b.type === "flow-animation"))
           : resultBlocks(project),
     [project, process],
@@ -1332,14 +1332,22 @@ function CaseStudyPage() {
           {/* The memory flow on its sky, edge to edge, sinking into black; the
               black runs on without a break through the You screen scene (it
               builds itself, scrolls on to the skill cards, then deals them one
-              by one) into the dark half below. Process has the You scene
-              further down instead, under Progress (the "you-build" block). `clip`, not `hidden`: hidden would unpin the scene. */}
-          {project.heroAnimation === "skill-tags" && (
+              by one) into the dark half below. Process opens on the old home
+              screen instead, and has the You scene further down, under Progress
+              (the "you-build" block). `clip`, not `hidden`: hidden would unpin
+              the scene. */}
+          {project.heroAnimation === "skill-tags" && process && (
+            // Over the contents list, which is dark until the dark half below.
+            <div className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] pb-[40px] md:pt-[120px] md:pb-[80px]">
+              <OldHomeScreen />
+            </div>
+          )}
+          {project.heroAnimation === "skill-tags" && !process && (
             <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
-              {!process && <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />}
-              {!process && <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />}
-              {!process && <YouScreenBuild menu label="The app's menu again: You is tapped and the Level 3 card comes up and fills; then the You screen forms around it, with profile, streaks and molecular balance, and the skill cards are dealt one by one" />}
+              <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />
+              <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />
+              <YouScreenBuild menu label="The app's menu again: You is tapped and the Level 3 card comes up and fills; then the You screen forms around it, with profile, streaks and molecular balance, and the skill cards are dealt one by one" />
             </div>
           )}
 

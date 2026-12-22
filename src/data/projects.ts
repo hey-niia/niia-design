@@ -515,54 +515,6 @@ export const projects: Project[] = [
           },
         ],
       },
-      {
-        type: "paragraph",
-        text: "See for yourself below: the old home screen, at full length. Tap any marker to see what went wrong there.",
-      },
-      {
-        // Marker positions are the real Figma layer offsets, expressed as a
-        // percentage of frame height — see node 12568:31610 in the iOS (Copy)
-        // file. Don't eyeball these if the screenshot is ever re-exported.
-        type: "annotated-image",
-        src: "/projects/ios-app/before-today.webp",
-        alt: "The old home screen at full length: score ring, neurotransmitter suggestions, today's photos, an add-a-past-memory prompt, and a five-item tab bar",
-        // 1170px source — keep the render at/below 585 so it stays above 2x.
-        // Same phone width as the coaching video at the top of the page.
-        maxWidth: 277,
-        viewportHeight: 600,
-        pins: [
-          {
-            x: 93,
-            y: 25.9,
-            title: "Unexplained hero metric",
-            body: "A composite score is the biggest thing on the screen, and nothing says what it measures or how to move it.",
-          },
-          {
-            x: 93,
-            y: 34.3,
-            title: "Undefined jargon",
-            body: "Dopamine, oxytocin and serotonin are offered as suggestions and defined nowhere. The science that makes the product credible reads as noise here.",
-          },
-          {
-            x: 93,
-            y: 42.1,
-            title: "Unclear relevance",
-            body: "Today's photos appear with no stated link to wellbeing. Skim the onboarding and the app reads as a photo album.",
-          },
-          {
-            x: 93,
-            y: 67.7,
-            title: "A fourth competing ask",
-            body: "“Add a past memory” — still no reason given, on a screen that has already asked three times.",
-          },
-          {
-            x: 93,
-            y: 96,
-            title: "Progress split four ways",
-            body: "Today, Stats, Memories and You each hold a fragment of the same picture.",
-          },
-        ],
-      },
 
       { type: "section", id: "solution", title: "Solution" },
       {

@@ -49,6 +49,7 @@ export default function AnnotatedImage({
   zoomCursor,
   showList = true,
   onLoad,
+  within,
 }: {
   src: string;
   alt: string;
@@ -56,6 +57,8 @@ export default function AnnotatedImage({
   /** The notes repeated as a list underneath. Off when something else frames the image. */
   showList?: boolean;
   onLoad?: () => void;
+  /** A frame the page's own scroll moves the image in: a note closes once its marker leaves it. */
+  within?: React.RefObject<HTMLElement | null>;
   maxWidth?: number;
   /** Height of the scroll window, in px. Omit to render the image full height. */
   viewportHeight?: number;
@@ -128,13 +131,19 @@ export default function AnnotatedImage({
     if (!markerEl) return;
     const rect = markerEl.getBoundingClientRect();
     const anchorY = rect.top + rect.height / 2;
+    const frame = within?.current?.getBoundingClientRect();
+    if (frame && (anchorY < frame.top || anchorY > frame.bottom)) {
+      setOpen(null);
+      return;
+    }
     let left = rect.right + NOTE_GAP - NOTE_WIDTH;
     left = Math.max(
       VIEWPORT_PADDING,
-      Math.min(left, window.innerWidth - NOTE_WIDTH - VIEWPORT_PADDING),
+      // The note's entrance (niia-tooltip-in) leaves it 1rem to the right.
+      Math.min(left, window.innerWidth - NOTE_WIDTH - VIEWPORT_PADDING - 16),
     );
     setNotePos({ left, flipUp: pins[open].y / 100 > FLIP_ABOVE, anchorY });
-  }, [open, pins]);
+  }, [open, pins, within]);
 
   useEffect(() => {
     updateNotePosition();
@@ -145,13 +154,23 @@ export default function AnnotatedImage({
     // Capture phase: catches scrolling in any ancestor (the page, or the
     // screenshot's own scroll window), not just window-level scroll, since
     // scroll events don't bubble.
-    window.addEventListener("scroll", updateNotePosition, true);
+    // With `within`, the image moves a frame after the scroll: read it then.
+    let raf = 0;
+    const onScroll = () => {
+      if (!within) return updateNotePosition();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(updateNotePosition);
+      });
+    };
+    window.addEventListener("scroll", onScroll, true);
     window.addEventListener("resize", updateNotePosition);
     return () => {
-      window.removeEventListener("scroll", updateNotePosition, true);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", updateNotePosition);
     };
-  }, [open, updateNotePosition]);
+  }, [open, updateNotePosition, within]);
 
   // The note floats over whatever part of the screenshot sits behind it,
   // which can be light or dark — sample the pixels directly underneath it
