@@ -1,102 +1,95 @@
-import { useCallback, useRef } from "react";
-import { span } from "../lib/appScreen";
+import { useCallback, useRef, useState } from "react";
+import { smooth, span } from "../lib/appScreen";
 import { useScrollProgress } from "../lib/useScrollProgress";
-import AnnotatedImage, { type Pin } from "./AnnotatedImage";
+import CommentCursor, { type Comment } from "./CommentCursor";
 import SceneCaption from "./SceneCaption";
 
 /**
- * Opens Process: the app's old home screen in a phone that stays put while
- * the page's scroll moves the screen inside it, its numbered markers along
- * with it. The status bar and the tab bar stay where they are, as in the app.
+ * Opens Process: the app's old home screen in a phone that stays put, and
+ * Niia's cursor going over it with comments on what's wrong. The page's scroll
+ * takes the screen from one problem to the next; at each it rests, the cursor
+ * glides over and its comment opens. Scrolling back undoes it. The status bar
+ * and the tab bar stay where they are, as in the app.
  */
 const SRC = "/projects/ios-app/before-today.webp";
 /** The picture, and in it the status bar and the tab bar, in px. */
 const SHOT = { w: 1170, h: 4812, status: 140, tabs: 246 };
-/** The part of the scroll that moves the screen: it rests a little at both ends. */
-const MOVE = [0.08, 0.86];
+/** How much of the picture's height the phone shows. */
+const VIEW = (SHOT.w * 852) / 393;
+const ROOM = SHOT.h - VIEW;
 
-// Marker positions are the real Figma layer offsets, as a percentage of frame
-// height: node 12568:31610 in the iOS (Copy) file. Don't eyeball these if the
-// screenshot is ever re-exported.
-const PINS: Pin[] = [
-  {
-    x: 93,
-    y: 25.9,
-    title: "Unexplained hero metric",
-    body: "A composite score is the biggest thing on the screen, and nothing says what it measures or how to move it.",
-  },
-  {
-    x: 93,
-    y: 34.3,
-    title: "Undefined jargon",
-    body: "Dopamine, oxytocin and serotonin are offered as suggestions and defined nowhere. The science that makes the product credible reads as noise here.",
-  },
-  {
-    x: 93,
-    y: 42.1,
-    title: "Unclear relevance",
-    body: "Today's photos appear with no stated link to wellbeing. Skim the onboarding and the app reads as a photo album.",
-  },
-  {
-    x: 93,
-    y: 67.7,
-    title: "A fourth competing ask",
-    body: "“Add a past memory” — still no reason given, on a screen that has already asked three times.",
-  },
-  {
-    x: 93,
-    y: 96,
-    title: "Progress split four ways",
-    body: "Today, Stats, Memories and You each hold a fragment of the same picture.",
-  },
+/** Each stop: where the scroll starts for it, how far down the screen is then
+ *  (0 to 1), and the spot in the picture the cursor points at, in px. */
+const STOPS = [
+  { from: 0.03, screen: 0, x: 750, y: 1290, text: "The biggest thing on the screen is a score. Nothing says what it measures or how to move it." },
+  { from: 0.21, screen: 0.3, x: 880, y: 1850, text: "Dopamine, oxytocin, serotonin: offered as suggestions, explained nowhere." },
+  { from: 0.4, screen: 0.55, x: 900, y: 2440, text: "Why photos? Nothing links them to wellbeing, so it reads as a photo album." },
+  { from: 0.59, screen: 0.93, x: 715, y: 3335, text: "A fourth ask on one screen, and still no reason to do it." },
+  { from: 0.78, screen: 1, x: 915, y: 4650, text: "Progress is split four ways: Today, Stats, Memories and You.", above: true },
 ];
+/** How much of the scroll the screen takes to get from one stop to the next. */
+const MOVE = 0.07;
+
+const COMMENTS: Comment[] = STOPS.map((s) => ({
+  x: s.x / SHOT.w,
+  y: (s.y - s.screen * ROOM) / VIEW,
+  text: s.text,
+  above: s.above,
+}));
 
 export default function OldHomeScreen() {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const phone = useRef<HTMLDivElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLImageElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(-1);
 
   const update = useCallback((p: number) => {
-    if (!phone.current || !screen.current || !tabs.current) return;
-    const t = span(p, MOVE);
-    const room = (phone.current.clientWidth * SHOT.h) / SHOT.w - phone.current.clientHeight;
-    screen.current.style.transform = `translateY(${-t * room}px)`;
-    // At the end the picture's own tab bar is in the same place, with its marker.
-    tabs.current.style.opacity = t < 1 ? "1" : "0";
+    let k = STOPS.length - 1;
+    while (k >= 0 && p < STOPS[k].from) k--;
+    setActive(k);
+    const to = STOPS[Math.max(0, k)];
+    const was = STOPS[Math.max(0, k - 1)].screen;
+    const at = was + (to.screen - was) * smooth(span(p, [to.from, to.from + MOVE]));
+    if (screen.current) screen.current.style.transform = `translateY(${(-at * ROOM * 100) / SHOT.h}%)`;
+    // At the end the picture's own tab bar is in the same place.
+    if (tabs.current) tabs.current.style.opacity = at < 1 ? "1" : "0";
   }, []);
   useScrollProgress(track, stage, update, 0);
 
   return (
-    <div ref={track} className="h-[calc(var(--phone-h)/0.9+var(--phone-w)*2.6+20vh)]">
+    <div ref={track} className="h-[calc(var(--phone-h)/0.9+360vh)] md:h-[calc(var(--phone-h)/0.9+300vh)]">
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
         style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.9) / 2)" }}
       >
-        <SceneCaption text="The old home screen · tap a marker" />
-        <div ref={phone} className="relative h-[90%] overflow-clip rounded-[28px] bg-[#121416]" style={{ aspectRatio: "393 / 852" }}>
-          <div ref={screen} className="will-change-transform">
-            <AnnotatedImage
-              src={SRC}
-              alt="The old home screen at full length: score ring, neurotransmitter suggestions, today's photos, an add-a-past-memory prompt, and a five-item tab bar"
-              pins={PINS}
-              showList={false}
-              within={phone}
-            />
-          </div>
+        <SceneCaption text="The old home screen" />
+        <div className="relative h-[90%] overflow-clip rounded-[28px] bg-[#121416]" style={{ aspectRatio: "393 / 852" }}>
+          <img
+            ref={screen}
+            src={SRC}
+            alt="The old home screen at full length: score ring, neurotransmitter suggestions, today's photos, an add-a-past-memory prompt, and a five-item tab bar"
+            className="block w-full max-w-none will-change-transform"
+            style={{ aspectRatio: `${SHOT.w} / ${SHOT.h}` }}
+          />
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 bg-[#121416]"
+            className="absolute inset-x-0 top-0 bg-[#121416]"
             style={{ aspectRatio: `${SHOT.w} / ${SHOT.status}`, backgroundImage: `url(${SRC})`, backgroundSize: "100% auto" }}
           />
           <div
             ref={tabs}
-            className="pointer-events-none absolute inset-x-0 bottom-0 bg-[#121416] transition-opacity duration-200"
+            className="absolute inset-x-0 bottom-0 bg-[#121416] transition-opacity duration-200"
             style={{ aspectRatio: `${SHOT.w} / ${SHOT.tabs}`, backgroundImage: `url(${SRC})`, backgroundSize: "100% auto", backgroundPosition: "bottom", boxShadow: "0 2px 0 #121416" }}
           />
-          <div className="pointer-events-none absolute inset-0 rounded-[28px]" style={{ boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.1)" }} />
+          <div className="absolute inset-0 rounded-[28px]" style={{ boxShadow: "inset 0 0 0 1px rgba(255, 255, 255, 0.1)" }} />
         </div>
+        <CommentCursor
+          name="Niia"
+          comments={COMMENTS}
+          active={active}
+          frame={{ w: "var(--phone-w)", h: "var(--phone-h)" }}
+        />
       </div>
     </div>
   );
