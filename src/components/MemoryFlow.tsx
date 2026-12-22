@@ -14,8 +14,8 @@ import SceneCaption from "./SceneCaption";
  * 4. One is picked: it grows, settles, and drops into the field, which grows
  *    to hold it above the text (as in Production UI's "photo attached"). The
  *    send button turns white, and is tapped.
- * 5. Sent, the field flies up and off, and only now the phone comes up after
- *    it from below: the Coaching screen, with the coach's greeting. Your
+ * 5. Sent, the field drops down and off, and only now the phone comes down
+ *    after it from above: the Coaching screen, with the coach's greeting. Your
  *    message lands in it, and then the coach's reply.
  * 6. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
@@ -100,7 +100,7 @@ type Phase =
   | "pick" // picked photo grows and settles
   | "attach" // sheet drops, the photo lands in the field
   | "send" // tap on the send button
-  | "sent" // the field goes up and off, the phone comes up from below
+  | "sent" // the field goes down and off, the phone comes down from above
   | "reply" // the coach answers
   | "header" // camera moves to the header
   | "fill" // Oxytocin's bar fills
@@ -261,8 +261,8 @@ export default function MemoryFlow({
           style={{
             aspectRatio: "923 / 2000",
             containerType: "inline-size",
-            // Under the window until the message is sent; solid all the way up.
-            transform: alone ? "translateY(100vh)" : `translateY(${far.shift}px) scale(${far.scale})`,
+            // Above the window until the message is sent; solid all the way down.
+            transform: alone ? "translateY(-100vh)" : `translateY(${far.shift}px) scale(${far.scale})`,
             transformOrigin: "50% 14.1%",
             visibility: alone ? "hidden" : "visible",
             boxShadow: bare ? "none" : "0 24px 60px rgba(0,0,0,0.35)",
@@ -284,7 +284,7 @@ export default function MemoryFlow({
             className="absolute inset-0 overflow-hidden rounded-[28px]"
             style={layer}
           >
-          {/* 5: the coach's greeting, there as the phone comes up. */}
+          {/* 5: the coach's greeting, there as the phone comes in. */}
           <p
             className="absolute text-white"
             style={{
@@ -298,7 +298,7 @@ export default function MemoryFlow({
           >
             {GREETING}
           </p>
-          {/* Your message lands once the phone is up; then the coach's reply. */}
+          {/* Your message lands once the phone is in; then the coach's reply. */}
           <img
             src={`/projects/ios-app/memory-photos/photo-${PICK + 1}.webp`}
             alt=""
@@ -432,7 +432,7 @@ export default function MemoryFlow({
           style={{
             aspectRatio: "923 / 2000",
             containerType: "inline-size",
-            transform: `translateY(${near.shift - (sent ? 1.1 * size.h : 0)}px) scale(${near.scale})`,
+            transform: `translateY(${near.shift + (sent ? 1.1 * size.h : 0)}px) scale(${near.scale})`,
             transformOrigin: "50% 92.75%",
             visibility: sent ? "hidden" : "visible",
             transition: `transform ${sent ? "600ms cubic-bezier(0.6, 0, 0.8, 0.4)" : `950ms ${SPRING}`}, visibility 0s ${sent ? 600 : 0}ms`,
