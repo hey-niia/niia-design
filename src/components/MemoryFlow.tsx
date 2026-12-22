@@ -13,10 +13,11 @@ import SceneCaption from "./SceneCaption";
  *    The pictures whoosh in, one after another.
  * 4. One is picked: it grows, settles, and drops into the field, which grows
  *    to hold it above the text (as in Production UI's "photo attached"). The
- *    send button turns white, and is tapped.
- * 5. Sent, the field drops down and off, and only now the phone comes down
- *    after it from above: the Coaching screen, with the coach's greeting. Your
- *    message lands in it, and then the coach's reply.
+ *    send button turns white.
+ * 5. The field goes down into its place in the phone, which comes in from
+ *    above behind it: the Coaching screen, with the coach's greeting. Only on
+ *    the whole screen is send tapped: the photo and the text go up into the
+ *    chat, and then the coach replies.
  * 6. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
  *    whole screen comes back, and with it two cards under the reply, one
@@ -99,22 +100,24 @@ type Phase =
   | "sheet" // the sheet rises over the field, photos whoosh in
   | "pick" // picked photo grows and settles
   | "attach" // sheet drops, the photo lands in the field
-  | "send" // tap on the send button
-  | "sent" // the field goes down and off, the phone comes down from above
+  | "land" // the field goes down into its place in the phone, which comes in behind it
+  | "send" // tap on the send button, on the whole screen
+  | "sent" // the photo and the text go up into the chat, the field empties
   | "reply" // the coach answers
   | "header" // camera moves to the header
   | "fill" // Oxytocin's bar fills
   | "out" // camera pulls back to the whole screen, two cards come up under the reply
   | "cards"; // the second one lands
-const ORDER: Phase[] = ["type", "tap", "sheet", "pick", "attach", "send", "sent", "reply", "header", "fill", "out", "cards"];
+const ORDER: Phase[] = ["type", "tap", "sheet", "pick", "attach", "land", "send", "sent", "reply", "header", "fill", "out", "cards"];
 const HOLD: Record<Phase, number> = {
   type: 250, // after the last letter
   tap: 700,
   sheet: 2200, // room for the photos to settle
   pick: 600,
   attach: 1400,
+  land: 1500,
   send: 700,
-  sent: 1800,
+  sent: 1500,
   reply: 1700,
   header: 150, // no wait: Oxytocin starts rising while the camera lands
   fill: 1900, // as long as the bar takes to rise and pump
@@ -139,6 +142,8 @@ const SHOW = "cubic-bezier(.22, 1, .36, 1)";
 const BELOW = "translateY(4cqw) scale(0.97)";
 const IN = (delay: number) => `transform 1100ms ${RISE} ${delay}ms, opacity 700ms ${SHOW} ${delay}ms`;
 const STAGGER = 90;
+/** How long the sent photo takes from the field to its place in the chat, in ms. */
+const ARRIVE = 700;
 
 export default function MemoryFlow({
   label,
@@ -182,10 +187,11 @@ export default function MemoryFlow({
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
   const sheetUp = at("sheet") && !at("attach");
   const sent = at("sent");
-  /** The photo is in the field, and stays in it as it flies off. */
-  const attached = at("attach");
+  const landed = at("land");
+  /** The photo is in the field, not sent yet. */
+  const attached = at("attach") && !sent;
   // No phone: the field on its own, or the sheet over it.
-  const alone = !sent;
+  const alone = !landed;
   // Only the header's bars on screen.
   const bare = phase === "header" || phase === "fill";
 
@@ -198,7 +204,10 @@ export default function MemoryFlow({
     scale,
     shift: 0.43 * size.h - (FIELD_MID + (y - FIELD_MID) * scale) * unit,
   });
-  const near = sheetUp
+  // Landed, it's the phone's own field: same frame, no zoom.
+  const near = landed
+    ? { scale: 1, shift: 0 }
+    : sheetUp
     ? closeUp(
         Math.min(SHEET_ZOOM, (size.w - 16) / size.phone, (0.92 * size.h) / ((PHONE_H - SHEET_TOP) * unit)),
         (SHEET_TOP + PHONE_H) / 2,
@@ -224,12 +233,12 @@ export default function MemoryFlow({
     transformOrigin: "100% 100%",
     transition: sent ? `transform 550ms ${SPRING} ${delay}ms, opacity 150ms ease ${delay}ms` : "none",
   });
-  const pickRect = attached ? ATTACHED : tileAt(PICK);
+  const pickRect = sent ? BUBBLE : attached ? ATTACHED : tileAt(PICK);
 
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="relative h-[662vh] md:h-[478vh]">
+    <div ref={track} role="img" aria-label={label} className="relative h-[704vh] md:h-[506vh]">
     {/* Over the seam where the sky ends: at a fractional position its last row
         of pixels let the sky through as a hairline. */}
     {fadeOut && <div className="absolute inset-x-0 -bottom-[2px] z-10 h-[4px] bg-[#121416]" />}
@@ -251,7 +260,7 @@ export default function MemoryFlow({
       }}
     >
       {/* Only with the whole phone, not on the field or the bars. */}
-      <SceneCaption text="Primary action" show={!alone && !bare} delay={phase === "sent" ? 850 : 0} />
+      <SceneCaption text="Primary action" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
       {/* The frame the camera works in, in the middle of the window. */}
       <div ref={stage} className="absolute inset-x-0 top-1/2 h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
@@ -261,12 +270,12 @@ export default function MemoryFlow({
           style={{
             aspectRatio: "923 / 2000",
             containerType: "inline-size",
-            // Above the window until the message is sent; solid all the way down.
+            // Above the window until the field lands; solid all the way down.
             transform: alone ? "translateY(-100vh)" : `translateY(${far.shift}px) scale(${far.scale})`,
             transformOrigin: "50% 14.1%",
             visibility: alone ? "hidden" : "visible",
             boxShadow: bare ? "none" : "0 24px 60px rgba(0,0,0,0.35)",
-            transition: `transform ${alone ? `500ms ${EASE}` : phase === "sent" ? `950ms ${RISE} 280ms` : `950ms ${SPRING}`}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms, visibility 0s ${alone ? 500 : 0}ms`,
+            transition: `transform ${alone ? `500ms ${EASE}` : phase === "land" ? `950ms ${RISE}` : `950ms ${SPRING}`}, box-shadow ${bare ? 300 : 600}ms ease ${bare ? 0 : 300}ms, visibility 0s ${alone ? 500 : 0}ms`,
           }}
         >
           {/* The screen. */}
@@ -298,12 +307,16 @@ export default function MemoryFlow({
           >
             {GREETING}
           </p>
-          {/* Your message lands once the phone is in; then the coach's reply. */}
+          {/* No field of its own until the message is sent: the one coming down
+              is it. */}
+          <div className="absolute inset-x-0 bottom-0 bg-[#121416]" style={{ top: `${FIELD_TOP - 1}cqw`, visibility: sent ? "hidden" : "visible" }} />
+          {/* Your message, its photo handed over from the field once it's here;
+              then the coach's reply. */}
           <img
             src={`/projects/ios-app/memory-photos/photo-${PICK + 1}.webp`}
             alt=""
             className="absolute rounded-[2.4cqw]"
-            style={{ left: `${BUBBLE.left}cqw`, top: `${BUBBLE.top}cqw`, width: `${BUBBLE.width}cqw`, ...landing(750) }}
+            style={{ left: `${BUBBLE.left}cqw`, top: `${BUBBLE.top}cqw`, width: `${BUBBLE.width}cqw`, opacity: sent ? 1 : 0, transition: sent ? `opacity 0ms linear ${ARRIVE}ms` : "none" }}
           />
           <p
             className="absolute rounded-[3cqw] bg-[#2a2e33] text-white "
@@ -314,7 +327,7 @@ export default function MemoryFlow({
               fontFamily: "Geist, sans-serif",
               fontSize: "3.9cqw",
               lineHeight: 1.3,
-              ...landing(900),
+              ...landing(200),
             }}
           >
             {MESSAGE}
@@ -425,25 +438,27 @@ export default function MemoryFlow({
           </div>
         </div>
       </div>
-      {/* The same frame, close up: the field and the sheet, with no phone. */}
+      {/* The same frame, close up: the field and the sheet, with no phone; then
+          the field lands in the phone, and once it's sent the phone's own takes over. */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           className="relative h-[86%]"
           style={{
             aspectRatio: "923 / 2000",
             containerType: "inline-size",
-            transform: `translateY(${near.shift + (sent ? 1.1 * size.h : 0)}px) scale(${near.scale})`,
+            transform: `translateY(${near.shift}px) scale(${near.scale})`,
             transformOrigin: "50% 92.75%",
             visibility: sent ? "hidden" : "visible",
-            transition: `transform ${sent ? "600ms cubic-bezier(0.6, 0, 0.8, 0.4)" : `950ms ${SPRING}`}, visibility 0s ${sent ? 600 : 0}ms`,
+            transition: `transform 950ms ${landed ? RISE : SPRING}, visibility 0s ${sent ? ARRIVE + 50 : 0}ms`,
           }}
         >
-          {/* The field, with what's typed in it: close up. */}
+          {/* The field, with what's typed in it. */}
           <div className="absolute inset-0">
           {/* Its ground, which grows up to make room for the photo. */}
           <div
-            className="absolute inset-x-0 bottom-0 rounded-[6cqw] bg-[#212528]"
+            className="absolute inset-x-0 bottom-0 bg-[#212528]"
             style={{
+              borderRadius: landed ? "6cqw 6cqw 28px 28px" : "6cqw",
               height: `${PHONE_H - FIELD_TOP + (attached ? GROW : 0)}cqw`,
               opacity: attached ? 1 : 0,
               transition: `height 600ms ${attached ? `${RISE} 100ms` : EASE}, opacity 0ms linear ${attached ? 0 : 600}ms`,
@@ -456,14 +471,14 @@ export default function MemoryFlow({
             className="absolute inset-0 block size-full"
             style={{
               // With a photo in it, only what's inside: the ground is the field.
-              clipPath: attached ? "inset(88% 2% 2% 2%)" : "inset(85.5% 0 0 0 round 6cqw)",
+              clipPath: attached ? "inset(88% 2% 2% 2%)" : `inset(85.5% 0 0 0 round ${landed ? "6cqw 6cqw 28px 28px" : "6cqw"})`,
               transformOrigin: "50% 92.75%",
               animation: phase === "type" && chars === 0 ? "memory-pop 550ms ease-out" : "none",
             }}
           />
 
-          {/* 1: what you type replaces the placeholder. */}
-          {chars > 0 && (
+          {/* 1: what you type replaces the placeholder, until it's sent. */}
+          {chars > 0 && !sent && (
             <div
               className="absolute right-[20%] text-white"
               style={{
@@ -576,7 +591,7 @@ export default function MemoryFlow({
           </div>
 
           {/* 4: the picked photo: in the grid, then pressed, then into the
-              field. */}
+              field, and from there up into the chat. */}
           <div
             className="absolute"
             style={{
