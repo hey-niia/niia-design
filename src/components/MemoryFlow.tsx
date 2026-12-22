@@ -38,10 +38,12 @@ const PHOTOS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const PICK = 3;
 
 // The photo sheet and its 3×3 grid, in cqw.
-const SHEET_TOP = 82;
+// Lower, so the sheet ends just under the grid; the grid sits 17cqw into it
+// for air under "Moment ideas" (the phone is 216.8cqw tall).
+const SHEET_TOP = 104;
 const TILE = 27.6;
 const GAP = 2.6;
-const GRID = { left: 6, top: SHEET_TOP + 14 };
+const GRID = { left: 6, top: SHEET_TOP + 17 };
 const tileAt = (i: number) => ({
   left: GRID.left + (i % 3) * (TILE + GAP),
   top: GRID.top + Math.floor(i / 3) * (TILE + GAP),
@@ -191,7 +193,7 @@ export default function MemoryFlow({
             ? // Solid for the last few pixels, so no sky shows through on the
             // bottom row at a fractional position.
             // Late, so the sky shows most of the window.
-            "linear-gradient(rgba(18, 20, 22, 0) 74%, rgba(18, 20, 22, 0.08) 80%, rgba(18, 20, 22, 0.24) 85%, rgba(18, 20, 22, 0.46) 89.5%, rgba(18, 20, 22, 0.7) 93.5%, rgba(18, 20, 22, 0.9) 97%, #121416 100%), "
+            "linear-gradient(rgba(18, 20, 22, 0) 84%, rgba(18, 20, 22, 0.1) 88%, rgba(18, 20, 22, 0.3) 91.5%, rgba(18, 20, 22, 0.55) 94.5%, rgba(18, 20, 22, 0.8) 97.5%, #121416 100%), "
             : ""
         }linear-gradient(rgba(12, 14, 24, 0.22), rgba(12, 14, 24, 0.22)), url(/projects/ios-app/cover-bg.webp)`,
         backgroundSize: "cover",

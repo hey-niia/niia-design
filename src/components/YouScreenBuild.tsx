@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { SKILLS } from "../data/skills";
 import { useScrollProgress } from "../lib/useScrollProgress";
 import SceneCaption from "./SceneCaption";
-import SkillDeck, { SkillCardFace } from "./SkillCards";
+import SkillDeck, { CASCADE_GAP, SkillCardFace } from "./SkillCards";
 
 /**
  * One scroll scene, held in the middle of the window while the page scrolls:
@@ -81,9 +81,12 @@ const SHRINK = [0.12, 0.21]; // the card shrinks into place
 const FRAME = [0.13, 0.21]; // the phone fades in around it
 const BUILD = 0.19; // the other sections start
 const BUILT = 0.38; // sections all settled
-const SCROLL = [0.33, 0.5]; // the screen scrolls to the card
-const ZOOM = [0.51, 0.62]; // into the card
-const DEAL = [0.63, 1]; // the other five cards
+// Without Joyalties the screen only has ~150px to go: a short stretch, or
+// the scroll feels stuck.
+const SCROLL = [0.33, 0.39]; // the screen scrolls to the card
+const ZOOM = [0.4, 0.5]; // into the card
+const DEAL = [0.51, 0.86]; // the other five cards, into a cascade
+const GATHER = [0.88, 1]; // the cascade draws together into a pile
 // Within the build: when each section starts, and how long it takes.
 const FIRST = 0.04;
 const STEP = 0.132; // five sections, then the skill card, settling as the build ends
@@ -120,15 +123,13 @@ export default function YouScreenBuild({ label }: { label: string }) {
   const pills = useRef<(HTMLDivElement | null)[]>([]);
   const count = useRef<HTMLSpanElement>(null);
   const header = useRef<HTMLDivElement>(null);
-  const [current, setCurrent] = useState(0);
+  const [dealt, setDealt] = useState(0);
+  const [gathered, setGathered] = useState(0);
   // The caption: the You screen, then (from the zoom into the card) the deck.
   // 0 on the screen, 1 zooming into the card, 2 on the deck.
   const [onDeck, setOnDeck] = useState(0);
   // …and only once the level card is in place and the phone has come in.
   const [framed, setFramed] = useState(false);
-  // Scrolling back up through the deck spreads it out; down gathers it.
-  const [spread, setSpread] = useState(false);
-  const last = useRef(0);
 
   const draw = useCallback((p: number) => {
     if (!phone.current || !screen.current || !copy.current || !deck.current || !fade.current) return;
@@ -221,14 +222,11 @@ export default function YouScreenBuild({ label }: { label: string }) {
     deck.current.style.opacity = handed ? "1" : "0";
     deck.current.style.transform = `translateY(${(1 - zoom) * offset}px) scale(${small + zoom * (full - small)})`;
 
-    // 4: the deck, spread while going back up through it.
-    if (p <= DEAL[0]) setSpread(false);
-    else if (p < last.current - 0.0004) setSpread(true);
-    else if (p > last.current + 0.0004) setSpread(false);
-    last.current = p;
-    setCurrent(
-      p < DEAL[0] ? 0 : Math.min(SKILLS.length - 1, 1 + Math.floor(part(p, DEAL) * (SKILLS.length - 1))),
-    );
+    // 4: the cascade.
+    // Cards 2-6 rise one after another with the scroll, the last settling
+    // right as the scene lets go, so no stretch of scroll is left empty.
+    setDealt(Math.round(part(p, DEAL) * (SKILLS.length - 1) * 1000) / 1000);
+    setGathered(Math.round(easeInOut(part(p, GATHER)) * 1000) / 1000);
   }, []);
   useScrollProgress(track, stage, draw);
 
@@ -240,7 +238,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
       role="img"
       aria-label={label}
       // Room above, after the memory flow; tall, for the extra opening.
-      className="mt-[220px] mb-[calc(150px-var(--phone-h)/0.92/2)] h-[860vh] md:h-[640vh]"
+      className="mt-[60px] md:mt-[220px] mb-[calc(150px-var(--phone-h)/0.92/2)] h-[660vh] md:h-[520vh]"
     >
       <div
         ref={stage}
@@ -249,7 +247,12 @@ export default function YouScreenBuild({ label }: { label: string }) {
       >
         <SceneCaption text="User stats" show={framed && onDeck === 0} />
         {/* Over the deck: its cards are about 0.81 as tall as they're wide. */}
-        <SceneCaption text="Iconography" show={onDeck === 2 && !spread} top="calc(50% - var(--phone-w) * 0.405 - 42px)" />
+        <SceneCaption
+          text="Iconography"
+          show={onDeck === 2}
+          // Over the cascade's top card, moving up as it grows.
+          top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${42 + 30 * gathered}px)`}
+        />
         <div
           ref={phone}
           className="relative h-[92%] rounded-[32px] bg-[#121416] shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
@@ -355,7 +358,7 @@ export default function YouScreenBuild({ label }: { label: string }) {
             style={{ ...picture, clipPath: `inset(0 0 ${100 - (HEADER / H) * 100}% 0 round 32px 32px 0 0)` }}
           />
         </div>
-        <SkillDeck ref={deck} current={current} spread={spread} />
+        <SkillDeck ref={deck} at={dealt} gather={gathered} />
       </div>
     </div>
   );

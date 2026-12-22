@@ -24,53 +24,43 @@ export function SkillCardFace({ skill, pop = false }: { skill: Skill; pop?: bool
 }
 
 /**
- * The six skill cards as a deck, one on top. YouScreenBuild decides which
- * card is on top (`current`) and sizes the deck from the outside through the
- * forwarded ref. A new card springs up over the last, which drops back into
- * the pile; going back deals them back. The first card arrives from the
- * phone already showing, so only the later ones pop.
- *
- * `spread`: scrolling back up, the deck opens into a cascade with every
- * card's top showing; scrolling down again gathers it back.
+ * The six skill cards, dealt into a cascade. YouScreenBuild sets `at`, how
+ * far the deal has gone (0: only the first card; 2.5: three in, the fourth
+ * halfway up), and sizes the deck from the outside through the forwarded
+ * ref. Each card follows the scroll: the next one rises from below into its
+ * place under the last, leaving the top of every card before it showing, and
+ * the cascade stays centred as it grows. Then (`gather`, 0 to 1) the cascade
+ * draws together into a pile: the last card on top, the ones before it
+ * stepping back behind it, two of them peeking out. Scrolling back undoes it all.
  */
-const SPREAD_GAP = 92; // px between the cascade's cards, at the 380px design size
-const SkillDeck = forwardRef<HTMLDivElement, { current: number; spread?: boolean }>(function SkillDeck(
-  { current, spread = false },
+export const CASCADE_GAP = 92; // px between the cards' tops, at the 380px design size
+const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(function SkillDeck(
+  { at, gather = 0 },
   ref,
 ) {
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0">
       {/* Always laid out at 380px, the size the card was designed at, and
-          scaled to the phones' width from outside, so the proportions hold. */}
-      {/* Centred by position, not by grid: on a narrow phone the 380px deck
+          scaled to the phones' width from outside, so the proportions hold.
+          Centred by position, not by grid: on a narrow phone the 380px deck
           is wider than the window, and Safari then aligns an overflowing
           grid item to the start, which put it off the phone's card. */}
       <ul className="absolute top-1/2 left-1/2 grid w-[380px] -translate-x-1/2 -translate-y-1/2">
         {SKILLS.map((skill, i) => {
-          const behind = current - i; // 0 on top, 1 just under it, …
-          const top = spread || behind === 0;
+          const rise = Math.min(1, Math.max(0, at - i + 1)); // 0 below, 1 in place
+          const cascade = (i - at / 2) * CASCADE_GAP + (1 - rise) * 140;
+          // In the pile: how far behind the top (last) card.
+          const behind = Math.min(SKILLS.length - 1 - i, 3);
+          const y = cascade + (-behind * 14 - cascade) * gather;
+          const scale = 1 - behind * 0.05 * gather;
+          const opacity = Math.min(1, rise * 2) * (1 - (behind > 2 ? gather : 0));
           return (
             <li
               key={skill.name}
               className="skill-card [grid-area:1/1]"
-              style={
-                spread
-                  ? { transform: `translateY(${(i - (SKILLS.length - 1) / 2) * SPREAD_GAP}px)`, opacity: 1 }
-                  : behind < 0
-                  ? { transform: "translateY(120px) scale(0.85) rotate(4deg)", opacity: 0 }
-                  : {
-                      transform: `translateY(${behind * -16}px) scale(${1 - behind * 0.06})`,
-                      opacity: behind > 2 ? 0 : 1,
-                    }
-              }
+              style={{ transform: `translateY(${y}px) scale(${scale})`, opacity, transition: "none" }}
             >
-              {/* A card under the pile dims, so only the top one reads. */}
-              <div
-                key={spread ? "spread" : top ? `top-${current}` : "under"}
-                style={{ opacity: top ? 1 : 0, transition: "opacity 200ms ease" }}
-              >
-                <SkillCardFace skill={skill} pop={!spread && top && i > 0} />
-              </div>
+              <SkillCardFace skill={skill} />
             </li>
           );
         })}

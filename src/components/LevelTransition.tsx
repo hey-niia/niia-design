@@ -88,7 +88,12 @@ const FIRST_LOCKED = 6;
 // Locked cards show LOCKED_H of themselves (above Catalyst's own bar, at
 // 207pt, which Safari let peek through at a deeper cut), 20pt apart.
 const LOCKED_H = 206;
-const BELOW = [438, 730, 1012, 1012 + LOCKED_H + 20].map((y) => y + DROP);
+const LOCKED_GAP = 12;
+const BELOW = [438, 730, 1012, 1012 + LOCKED_H + LOCKED_GAP].map((y) => y + DROP);
+/** Expert, on top of the pile, gives up its foot (the bar) to Virtuoso coming
+ *  up under it, never less than this much of it showing, so the locked levels
+ *  never ride over it. */
+const EXPERT_MIN = 208;
 const lockedAt = (i: number) => LOCKED[i - CURRENT - 1];
 /** iOS's own zoom curve: quick off the mark, long soft landing. */
 const ZOOM = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -113,21 +118,24 @@ function pile(s: number) {
   const raw = LIST_Y.map((y) => y - s);
   return raw.map((r, i) => {
     let depth = 0;
-    // A card slid over by a later one steps back, the locked ones included
-    // (only they never reach the top themselves).
-    for (let j = i + 1; j < raw.length; j++) depth += clamp01((STACK.y + PITCH - raw[j]) / PITCH);
+    // A card slid over by a later open one steps back; the locked ones never
+    // ride over anything.
+    for (let j = i + 1; j < FIRST_LOCKED; j++) depth += clamp01((STACK.y + PITCH - raw[j]) / PITCH);
     const d = Math.min(depth, 3);
     return { top: Math.max(r, STACK.y) - 12 * d, scale: 1 - 0.05 * d, bright: 1 - 0.15 * d, opacity: clamp01(4 - depth) };
   });
 }
 const PILE0 = pile(0);
-// Until the last open level (Expert) is on top, the locked ones staying
-// below; and on until Catalyst is whole on screen (Virtuoso slides over
-// Expert's foot for that).
+// Until the last open level (Expert) is on top, and on until Catalyst is
+// whole on screen: Expert shortens from the bottom as Virtuoso comes up,
+// keeping their gap, down to EXPERT_MIN.
 const PILE_END = Math.max(
   LIST_Y[FIRST_LOCKED - 1] - STACK.y,
-  LIST_Y[LIST_Y.length - 1] + LOCKED_H + 20 - SCREEN_PT,
+  LIST_Y[FIRST_LOCKED] - STACK.y - EXPERT_MIN - LOCKED_GAP,
 );
+/** How much of Expert shows with the list `s`pt along. */
+const expertShown = (s: number) =>
+  Math.min(LIST[FIRST_LOCKED - 1].h, Math.max(EXPERT_MIN, LIST_Y[FIRST_LOCKED] - s - LOCKED_GAP - STACK.y));
 // final-level.webp without the "What you're training" card (cut out, 980px).
 const LEVELS = "/projects/ios-app/level-flow/levels-page.webp";
 
@@ -181,6 +189,14 @@ export default function LevelTransition({ label }: { label: string }) {
       el.style.transform = `translateY(${cq(n.top - o.top)}) scale(${n.scale / o.scale})`;
       el.style.filter = n.bright === o.bright ? "none" : `brightness(${n.bright / o.bright})`;
       el.style.opacity = String(n.opacity);
+      // Expert's foot, cut back from the bottom as Virtuoso arrives.
+      if (i === FIRST_LOCKED - 1) {
+        const c = LIST[i];
+        const off = FROM[i].y - c.y; // the card sits this far from its box
+        const shown = expertShown(u * PILE_END);
+        el.style.clipPath =
+          shown < c.h ? `inset(${cq(off)} -4px ${cq(c.h - off - shown)} -4px round ${cq(20)})` : "none";
+      }
     });
   }, []);
   useScrollProgress(track, stage, onProgress);
