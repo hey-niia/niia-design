@@ -45,6 +45,7 @@ import ToolMap from "../components/ToolMap";
 import UserGroups from "../components/UserGroups";
 import WiggleText from "../components/WiggleText";
 import SkillsBackdrop from "../components/SkillsBackdrop";
+import MemoriesFlow from "../components/MemoriesFlow";
 import MemoryFlow from "../components/MemoryFlow";
 import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
 import LevelTransition from "../components/LevelTransition";
@@ -1317,6 +1318,7 @@ function CaseStudyPage() {
           {project.heroAnimation === "skill-tags" && (
             <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
+              {!process && <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />}
               {!process && <YouScreenBuild label="The You screen: profile, level, streaks, molecular balance and joyalties fly in one by one and form the screen" />}
             </div>
           )}

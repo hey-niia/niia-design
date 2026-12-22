@@ -40,7 +40,7 @@ const INTRO = 0.24; // the old timeline runs over the rest
 const CARDS_IN = [[0, 0.06], [0.06, 0.12]];
 const SHRINK = [0.14, 0.2];
 const CHAT_IN = [0.18, 0.24];
-const BIG = 1.25;
+const BIG = 1.25; // less on a narrow window, so both cards fit in it
 const PAIR = { x: (CARD.left + JOY.left + JOY.width) / 2, y: CARD.top + CARD.height / 2 };
 const span = (p: number, [a, b]: number[]) => Math.min(1, Math.max(0, (p - a) / (b - a)));
 const smooth = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -150,7 +150,9 @@ export default function LevelTransition({ label }: { label: string }) {
     if (opening.current) {
       opening.current.style.visibility = z < 1 ? "visible" : "hidden";
       const group = opening.current.firstElementChild as HTMLElement;
-      group.style.transform = `translate(${(50 - PAIR.x) * (1 - z)}cqw, ${(PHONE_H / 2 - PAIR.y) * (1 - z)}cqw) scale(${1 + (BIG - 1) * (1 - z)})`;
+      const pair = (opening.current.clientWidth * (JOY.left + JOY.width - CARD.left)) / 100;
+      const big = Math.min(BIG, (window.innerWidth - 32) / pair);
+      group.style.transform = `translate(${(50 - PAIR.x) * (1 - z)}cqw, ${(PHONE_H / 2 - PAIR.y) * (1 - z)}cqw) scale(${1 + (big - 1) * (1 - z)})`;
       openers.current.forEach((el, k) => {
         if (!el) return;
         const t = span(whole, CARDS_IN[k]);
