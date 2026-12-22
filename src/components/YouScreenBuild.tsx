@@ -9,8 +9,8 @@ import SkillDeck, { CASCADE_GAP, SkillCardFace } from "./SkillCards";
  * One scroll scene, held in the middle of the window while the page scrolls:
  *
  * With `menu`, the app's menu comes first (MenuScene): You is tapped, the
- * screen slides in with only its title and the Level 3 card, and the card
- * grows out of it as the phone fades away. Then, or right away without it:
+ * menu goes, and the Level 3 card rises into its place, with no phone yet.
+ * Then, or right away without it:
  *
  * 0. It opens on the Level 3 card alone, larger than the phone, its bar
  *    filling from 0 to 67%; then it shrinks into its place on the screen and
@@ -98,9 +98,9 @@ const STEP = 0.132; // five sections, then the skill card, settling as the build
 const SPAN = 0.3;
 
 // With the menu first, as parts of that longer scroll.
-const MENU_PACE = 0.576; // the menu takes as long as in Memories and Team
-const LIFT = [0.237, 0.285]; // the card grows out of the screen
-const START = [LIFT[1], 1]; // everything above
+const MENU_PACE = 0.64; // the menu takes as long as in Memories and Team
+const ENTER = [0.178, 0.208]; // the card rises, once the menu is gone
+const START = [0.204, 1]; // everything above
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const part = (p: number, [a, b]: number[]) => clamp((p - a) / (b - a));
@@ -141,9 +141,8 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
   // …and only once the level card is in place and the phone has come in.
   const [framed, setFramed] = useState(false);
 
-  // How far the card is out of the screen the menu opened; without it, all the way.
-  const lifted = useRef(1);
-  const [loose, setLoose] = useState(false);
+  // How far the card has come in after the menu; without a menu it's there.
+  const entered = useRef(1);
 
   const draw = useCallback((p: number) => {
     if (!phone.current || !screen.current || !copy.current || !deck.current || !fade.current) return;
@@ -175,14 +174,15 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
       count.current.textContent = `${Math.round(f * 67)}%`;
       // Done filling: the picture's own bar takes over.
       bar.current.style.opacity = f < 1 ? "1" : "0";
-      const z = Math.max(1 - easeInOut(lifted.current), easeInOut(part(p, SHRINK)));
-      intro.current.style.transform = `translateY(${((H / 2 - CARD_MID) * (1 - z) / FULL) * 100}%) scale(${1 + (BIG - 1) * (1 - z)})`;
-      const framing = part(p, FRAME);
-      const a = Math.max(1 - lifted.current, framing);
+      const z = easeInOut(part(p, SHRINK));
+      const below = (1 - entered.current) ** 2 * 0.07 * H;
+      intro.current.style.opacity = String(entered.current);
+      intro.current.style.transform = `translateY(${(((H / 2 - CARD_MID) * (1 - z) + below) / FULL) * 100}%) scale(${1 + (BIG - 1) * (1 - z)})`;
+      const a = part(p, FRAME);
       phone.current.style.backgroundColor = `rgba(18, 20, 22, ${a})`;
-      phone.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.1 * framing})`; // until it lifts, MenuScene draws the edge
+      phone.current.style.boxShadow = `0 0 0 1px rgba(255, 255, 255, ${0.1 * a})`;
       header.current.style.opacity = String(a);
-      setFramed(framing >= 1);
+      setFramed(a >= 1);
     }
 
     // 1: the build.
@@ -246,8 +246,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
   useScrollProgress(track, stage, draw); // nothing to follow with the menu: MenuScene does
 
   const drawAfterMenu = useCallback((p: number) => {
-    lifted.current = part(p, LIFT);
-    setLoose(p > LIFT[0]);
+    entered.current = part(p, ENTER);
     draw(part(p, START));
   }, [draw]);
 
@@ -376,13 +375,11 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
         label={label}
         from="Team"
         to="You"
-        caption="User stats"
         pace={MENU_PACE}
         onProgress={drawAfterMenu}
-        bare={loose}
-        loose={loose}
+        direct
         // Pulled up like Team; the gap under the deck as below.
-        className="mt-[calc(230px-var(--phone-h)/1.8)] mb-[calc(150px-var(--phone-h)/1.8)] h-[887vh] md:h-[687vh]"
+        className="mt-[calc(230px-var(--phone-h)/1.8)] mb-[calc(150px-var(--phone-h)/1.8)] h-[800vh] md:h-[623vh]"
       >
         {() => <div className="absolute inset-0 flex items-center justify-center">{scene}</div>}
       </MenuScene>

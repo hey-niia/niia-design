@@ -9,7 +9,8 @@ import ScreenTap from "./ScreenTap";
  * its own, large, on black: its rows come up one by one, one is tapped, then
  * the menu shrinks into its place in the phone and that row's screen
  * (`children`) slides in over it. It plays on scroll, and backwards on the
- * way up.
+ * way up. In a `direct` scene (YouScreenBuild) there is no phone: the menu
+ * leaves as it is, large, and `children` take its place.
  */
 const DIR = "/projects/ios-app/memories";
 
@@ -26,6 +27,7 @@ const rowIn = (i: number) => [i * 0.014, 0.035 + i * 0.014];
 const PICK = 0.17;
 const SHRINK = [0.22, 0.32];
 const OPEN = 0.33;
+const LEAVE = [0.22, 0.28]; // instead of SHRINK, in a `direct` scene
 
 export default function MenuScene({
   label,
@@ -34,8 +36,7 @@ export default function MenuScene({
   pace = 1,
   onProgress,
   bare = false,
-  loose = false,
-  caption = to,
+  direct = false,
   className,
   children,
 }: {
@@ -49,10 +50,8 @@ export default function MenuScene({
   onProgress: (p: number) => void;
   /** The phone goes, and its caption: only what `children` still shows is left. */
   bare?: boolean;
-  /** `children` may reach past the phone's edges. */
-  loose?: boolean;
-  /** Over the phone once the screen is in; the row's name unless given. */
-  caption?: string;
+  /** No phone and no slide: `children` are always there, and bring themselves in. */
+  direct?: boolean;
   /** The track's height, and its pull up over what comes before. */
   className: string;
   /** The screen. `open` is true once it slides in. */
@@ -82,20 +81,24 @@ export default function MenuScene({
     if (pill.current) pill.current.style.opacity = String(span(p, rowIn(0)));
 
     // The menu, from the middle of the phone and large, into its place.
-    const z = 1 - smooth(span(p, SHRINK));
+    const z = direct ? 1 : 1 - smooth(span(p, SHRINK));
+    const gone = direct ? span(p, LEAVE) : 0;
     const big = frame.current
       ? Math.min(BIG, (window.innerWidth * 0.9) / (frame.current.clientWidth * (MENU.w / 393)))
       : BIG;
-    if (menu.current)
-      menu.current.style.transform = `translate(${cq((393 / 2 - CENTRE.x) * z)}, ${cq((SCREEN_PT / 2 - CENTRE.y) * z)}) scale(${1 + (big - 1) * z})`;
+    if (menu.current) {
+      menu.current.style.transform = `translate(${cq((393 / 2 - CENTRE.x) * z)}, ${cq((SCREEN_PT / 2 - CENTRE.y) * z - 60 * gone ** 2)}) scale(${1 + (big - 1) * z})`;
+      menu.current.style.opacity = String(1 - gone);
+    }
     if (edge.current) edge.current.style.opacity = String(1 - z);
     // Large, the menu is wider than the phone; in place, the phone clips it.
-    if (frame.current) frame.current.style.overflow = z > 0 || loose ? "visible" : "hidden";
+    if (frame.current) frame.current.style.overflow = z > 0 ? "visible" : "hidden";
     if (status.current) status.current.style.opacity = String(1 - z);
-  }, [onProgress, pace, loose]);
+  }, [onProgress, pace, direct]);
   useScrollProgress(track, stage, update, 0.5);
 
   const open = step === "open";
+  const pushed = open && !direct;
   const row = ROWS.indexOf(step === "menu" ? from : to);
 
   return (
@@ -106,7 +109,7 @@ export default function MenuScene({
         style={{ top: "calc((100svh - var(--phone-h) / 0.9) / 2)" }}
       >
         {/* Only once the screen is in. */}
-        <SceneCaption text={caption} show={open && !bare} />
+        <SceneCaption text={to} show={pushed && !bare} />
         <div
           ref={frame}
           className="relative h-[90%] rounded-[28px]"
@@ -116,8 +119,8 @@ export default function MenuScene({
           <div
             className="absolute inset-0"
             style={{
-              transform: open ? "translateX(-30%)" : "none",
-              opacity: open ? 0.4 : 1,
+              transform: pushed ? "translateX(-30%)" : "none",
+              opacity: pushed ? 0.4 : 1,
               // Gone once it's covered, or it shows as a hairline at the phone's edge.
               visibility: open ? "hidden" : "visible",
               transition: `transform 650ms ${ZOOM}, opacity 650ms ease, visibility 0s ${open ? 650 : 0}ms`,
@@ -161,13 +164,13 @@ export default function MenuScene({
           </div>
 
           {/* The screen, pushed in from the right. */}
-          <div className="absolute inset-0 rounded-[28px]" style={{ overflow: loose ? "visible" : "hidden" }}>
+          <div className="absolute inset-0 rounded-[28px]" style={{ overflow: direct ? "visible" : "hidden" }}>
             <div
               className="absolute inset-0"
               style={{
-                overflow: loose ? "visible" : "hidden",
-                backgroundColor: bare ? "rgba(18, 21, 23, 0)" : "rgb(18, 21, 23)",
-                transform: open ? "none" : "translateX(101%)",
+                overflow: direct ? "visible" : "hidden",
+                backgroundColor: bare || direct ? "rgba(18, 21, 23, 0)" : "rgb(18, 21, 23)",
+                transform: open || direct ? "none" : "translateX(101%)",
                 transition: `transform 650ms ${ZOOM}, background-color 450ms ease`,
               }}
             >

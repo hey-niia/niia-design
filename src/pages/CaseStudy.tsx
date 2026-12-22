@@ -1338,7 +1338,7 @@ function CaseStudyPage() {
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
               {!process && <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />}
               {!process && <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />}
-              {!process && <YouScreenBuild menu label="The app's menu again: You is tapped and its screen slides in; the Level 3 card fills up, then profile, streaks and molecular balance join it, and the skill cards are dealt one by one" />}
+              {!process && <YouScreenBuild menu label="The app's menu again: You is tapped and the Level 3 card comes up and fills; then the You screen forms around it, with profile, streaks and molecular balance, and the skill cards are dealt one by one" />}
             </div>
           )}
 
