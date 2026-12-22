@@ -383,7 +383,7 @@ export const projects: Project[] = [
       taskTitle: "What I did",
       task: [
         "Turned a complex multi-feature app into one guided AI coach. It works through progressive disclosure: you log a memory first, and the coach explains the neuroscience as it comes up.",
-        "Separated the stats from that primary action, on a page of their own.",
+        "Reorganized stats into a dedicated tab, making progress easier to track and understand.",
         "Introduced a social feature, Team, where members share what helps them.",
       ],
       // The same figures as the stat row in the full story's Results.
