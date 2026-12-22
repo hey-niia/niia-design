@@ -427,11 +427,7 @@ export const projects: Project[] = [
       { type: "section", id: "problem-framing", title: "Problem" },
       {
         type: "paragraph",
-        text: "This product has something most wellness apps don't: a real evidence base. University research partners ran structural MRI, fNIRS brain imaging and cognitive testing to validate a model of emotional fitness across six neurotransmitter systems — dopamine, serotonin, testosterone, oxytocin, opioids and cannabinoids. It had already been Apple's App of the Day. The science was never the problem.",
-      },
-      {
-        type: "paragraph",
-        text: "The problem was how little of it survived contact with a new user. In the month before we changed anything, 39% of people who started a trial ever logged a single memory — the one action the entire product is built on. Six in ten paid for a week, did nothing, and left.",
+        text: "The app was backed by neuroscience research and had already earned Apple’s App of the Day. But only 39% of trial users ever saved a memory. Most users left without experiencing the product’s core value. The challenge was turning scientific value into everyday user behavior.",
       },
       {
         // Amplitude, pre-redesign trial cohort: 133 starts, 52 first memories.

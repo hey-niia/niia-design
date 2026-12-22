@@ -1336,7 +1336,7 @@ function CaseStudyPage() {
               the scene. */}
           {project.heroAnimation === "skill-tags" && process && (
             // Over the contents list, which is dark until the dark half below.
-            <div data-ground="dark" className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] pb-[40px] md:pt-[120px] md:pb-[80px]">
+            <div data-ground="dark" className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] pb-[100px] md:pt-[120px] md:pb-[180px]">
               <OldHomeScreen />
             </div>
           )}
