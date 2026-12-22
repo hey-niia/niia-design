@@ -47,6 +47,7 @@ import WiggleText from "../components/WiggleText";
 import SkillsBackdrop from "../components/SkillsBackdrop";
 import TeamFlow from "../components/TeamFlow";
 import MemoriesFlow from "../components/MemoriesFlow";
+import InfoTip from "../components/InfoTip";
 import MemoryFlow from "../components/MemoryFlow";
 import OldHomeScreen from "../components/OldHomeScreen";
 import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
@@ -1313,7 +1314,10 @@ function CaseStudyPage() {
                 {project.brief.outcomes && (
                   // Under the other two in a narrow window, the numbers side by side there.
                   <div className="sm:col-span-2 md:col-span-1">
-                    <h2 className="ds-card-title">Results</h2>
+                    <div className="relative flex items-center gap-1.5">
+                      <h2 className="ds-card-title">Results</h2>
+                      <InfoTip label="Who the results compare" text={project.brief.outcomes.note} />
+                    </div>
                     <dl className="mt-2 grid gap-5 sm:grid-cols-2 sm:gap-10 md:grid-cols-1 md:gap-5">
                       {project.brief.outcomes.items.map((o) => (
                         // The name and its numbers on one line.
@@ -1324,7 +1328,6 @@ function CaseStudyPage() {
                         </div>
                       ))}
                     </dl>
-                    <p className="ds-body !mt-5 !text-neutral-400">{project.brief.outcomes.note}</p>
                   </div>
                 )}
               </div>
