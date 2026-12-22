@@ -832,6 +832,10 @@ html {
   60% { scale: 1.28; }
   100% { scale: 1; }
 }
+@keyframes memory-press {
+  0%, 100% { scale: 1; }
+  40% { scale: 0.84; }
+}
 @keyframes memory-pop {
   0% { scale: 0.7; opacity: 0; }
   45% { scale: 1.05; opacity: 1; }

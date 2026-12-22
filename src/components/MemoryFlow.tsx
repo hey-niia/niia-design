@@ -5,16 +5,18 @@ import SceneCaption from "./SceneCaption";
 
 /**
  * The Neuroscience App case study's Results animation: logging a memory, in
- * five shots over the app's sky, from Niia's storyboard.
+ * six shots over the app's sky, from Niia's storyboard.
  *
  * 1. Only the Message field, on its own: a memory is typed.
  * 2. A tap on the photo icon in it, still close up.
- * 3. The camera pulls back: the Coaching screen appears, with the coach's
- *    greeting, and the photo sheet comes up in front of it, larger than the
- *    phone. The pictures whoosh in, one after another.
- * 4. One is picked: it grows, settles, and flies up into the chat as your
- *    message, with the typed text under it and the coach's reply after.
- * 5. The rest of the screen fades away and only the header's bars stay, in
+ * 3. The photo sheet comes up over the field, still with no phone around it.
+ *    The pictures whoosh in, one after another.
+ * 4. One is picked: it grows, settles, and drops into the field, which grows
+ *    to hold it above the text (as in Production UI's "photo attached"). The
+ *    send button turns white, and is tapped.
+ * 5. Only now the phone appears: the Coaching screen, with the coach's
+ *    greeting, your message in it, and then the coach's reply.
+ * 6. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
  *    whole screen comes back, and with it two cards under the reply, one
  *    after the other: more about Oxytocin, and your progress.
@@ -52,27 +54,27 @@ const tileAt = (i: number) => ({
   top: GRID.top + Math.floor(i / 3) * (TILE + GAP),
   width: TILE,
 });
-/** The field and the sheet, larger than the phone: up to this much, or as
- *  wide as the window lets them. Both grow around the field's own middle, so
- *  they end at the same line under the phone. */
-const POP = 1.25;
 const PHONE_H = 216.7;
+/** The middle of the field: what the camera turns around. */
 const FIELD_MID = 0.9275 * PHONE_H;
-/** How far down the enlarged sheet sits, its bottom edge on the field's. */
-const drop = (pop: number) => (PHONE_H - FIELD_MID) * (pop - 1);
-/** A tile of the enlarged sheet, in the phone's own units. */
-const poppedTile = (i: number, pop: number) => {
-  const t = tileAt(i);
-  return { left: 50 + (t.left - 50) * pop, top: PHONE_H + (t.top - PHONE_H) * pop + drop(pop), width: t.width * pop };
-};
-// Where the picked photo lands in the chat, as your message.
-const BUBBLE = { left: 50, top: 44, width: 42 };
+/** The field's top, and how much higher it gets with a photo in it. */
+const FIELD_TOP = 0.855 * PHONE_H;
+const GROW = 34;
+/** The picked photo in the field, above the text (24pt in, 112pt wide). */
+const ATTACHED = { left: 6.1, top: FIELD_TOP - GROW + 6.1, width: 28.5 };
+/** The send button in the still. */
+const SEND = { x: 89.3, y: 204.9, size: 9.3 };
+/** How much larger than in the phone the sheet is, where the window has room. */
+const SHEET_ZOOM = 1.7;
+// The coach's greeting, and under it where the picked photo lands, as your message.
+const GREETING_TOP = 44;
+const BUBBLE = { left: 50, top: 55, width: 42 };
 // The two cards under the coach's reply, sized and spaced as in the "first
 // message" frame (Production UI, 393pt wide); the second runs off the edge.
 const CARDS = ["oxytocin", "progress"].map((name, i) => ({
   name,
   left: (24 + i * 206) / 3.93,
-  top: 127,
+  top: 138,
   width: 194 / 3.93,
 }));
 
@@ -93,21 +95,25 @@ const HEADER = {
 type Phase =
   | "type" // close on the field, typing
   | "tap" // tap on the photo icon, still close
-  | "sheet" // camera pulls back, the sheet rises, photos whoosh in
+  | "sheet" // the sheet rises over the field, photos whoosh in
   | "pick" // picked photo grows and settles
-  | "fly" // sheet drops, photo flies into the chat
+  | "attach" // sheet drops, the photo lands in the field
+  | "send" // tap on the send button
+  | "sent" // camera pulls back: the phone, with the message in the chat
   | "reply" // the coach answers
   | "header" // camera moves to the header
   | "fill" // Oxytocin's bar fills
   | "out" // camera pulls back to the whole screen, two cards come up under the reply
   | "cards"; // the second one lands
-const ORDER: Phase[] = ["type", "tap", "sheet", "pick", "fly", "reply", "header", "fill", "out", "cards"];
+const ORDER: Phase[] = ["type", "tap", "sheet", "pick", "attach", "send", "sent", "reply", "header", "fill", "out", "cards"];
 const HOLD: Record<Phase, number> = {
   type: 250, // after the last letter
   tap: 700,
   sheet: 2200, // room for the photos to settle
   pick: 600,
-  fly: 850,
+  attach: 1400,
+  send: 700,
+  sent: 1300,
   reply: 1700,
   header: 150, // no wait: Oxytocin starts rising while the camera lands
   fill: 1900, // as long as the bar takes to rise and pump
@@ -144,9 +150,8 @@ export default function MemoryFlow({
 }) {
   const [phase, setPhase] = useState<Phase>("type");
   const [chars, setChars] = useState(0);
-  const [fit, setFit] = useState(2.6);
-  const [pop, setPop] = useState(POP);
-  const [stageH, setStageH] = useState(600);
+  /** The frame and the phone in it, in px. */
+  const [size, setSize] = useState({ w: 400, h: 600, phone: 300 });
   const track = useRef<HTMLDivElement>(null);
   const pinned = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -162,13 +167,10 @@ export default function MemoryFlow({
   }, []);
   useScrollProgress(track, pinned, onProgress, 0);
 
-  // How far the camera can move in and still keep the phone's width in frame.
   useEffect(() => {
     const measure = () => {
       if (stage.current && phone.current) {
-        setStageH(stage.current.clientHeight);
-        setFit(Math.min(2.6, (stage.current.clientWidth * 0.9) / phone.current.offsetWidth));
-        setPop(Math.min(POP, (stage.current.clientWidth - 16) / phone.current.offsetWidth));
+        setSize({ w: stage.current.clientWidth, h: stage.current.clientHeight, phone: phone.current.offsetWidth });
       }
     };
     measure();
@@ -178,25 +180,38 @@ export default function MemoryFlow({
 
 
   const at = (p: Phase) => ORDER.indexOf(phase) >= ORDER.indexOf(p);
-  const sheetUp = at("sheet") && !at("fly");
-  const sent = at("fly");
-  // The field, larger than the phone as the camera pulls back, under the sheet.
-  const popped = sheetUp;
-
-  // The camera: on the field, the whole phone, or the header. On the field,
-  // the phone also moves up so the field sits in the middle of the frame:
-  // the field's centre (92.75% down the phone) starts 7% + 0.9275 × 86% of
-  // the frame's height down.
-  const alone = phase === "type" || phase === "tap";
+  const sheetUp = at("sheet") && !at("attach");
+  const sent = at("sent");
+  /** The photo is in the field, not sent yet. */
+  const attached = at("attach") && !sent;
+  // No phone: the field on its own, or the sheet over it.
+  const alone = !sent;
   // Only the header's bars on screen.
   const bare = phase === "header" || phase === "fill";
-  const camera =
-    alone
-      ? { scale: fit, origin: "50% 92.75%", shift: -(0.07 + 0.9275 * 0.86 - 0.5) * stageH }
-      : bare
-        ? // The bars' centre is 14.1% down the phone; bring it to the middle.
-          { scale: fit, origin: "50% 14.1%", shift: (0.5 - (0.07 + 0.141 * 0.86)) * stageH }
-        : { scale: 1, origin: at("out") ? "50% 14.1%" : "50% 92.75%", shift: 0 };
+
+  // How far the camera can move in and still keep the phone's width in frame.
+  const fit = Math.min(2.6, (size.w * 0.9) / size.phone);
+  const unit = size.phone / 100; // 1cqw in px
+  // On the field, with a photo or without, or the sheet: `y` (cqw down the
+  // phone) comes to the middle of the frame. The phone starts 7% down it.
+  const closeUp = (scale: number, y: number) => ({
+    scale,
+    origin: "50% 92.75%",
+    shift: 0.43 * size.h - (FIELD_MID + (y - FIELD_MID) * scale) * unit,
+  });
+  const camera = sheetUp
+    ? closeUp(
+        Math.min(SHEET_ZOOM, (size.w - 16) / size.phone, (0.92 * size.h) / ((PHONE_H - SHEET_TOP) * unit)),
+        (SHEET_TOP + PHONE_H) / 2,
+      )
+    : attached
+      ? closeUp(Math.min(fit, (0.8 * size.h) / ((PHONE_H - FIELD_TOP + GROW) * unit)), (FIELD_TOP - GROW + PHONE_H) / 2)
+      : alone
+        ? closeUp(fit, FIELD_MID)
+        : bare
+          ? // The bars' centre is 14.1% down the phone; bring it to the middle.
+            { scale: fit, origin: "50% 14.1%", shift: (0.5 - (0.07 + 0.141 * 0.86)) * size.h }
+          : { scale: 1, origin: at("out") ? "50% 14.1%" : "50% 92.75%", shift: 0 };
 
   // What's drawn on the screen goes with it.
   const layer = {
@@ -205,12 +220,12 @@ export default function MemoryFlow({
     transition: alone || bare ? "opacity 350ms ease" : "opacity 500ms ease 120ms",
   };
 
-  const pickRect = sent ? BUBBLE : poppedTile(PICK, pop);
+  const pickRect = sent ? BUBBLE : attached ? ATTACHED : tileAt(PICK);
 
   return (
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
-    <div ref={track} role="img" aria-label={label} className="relative h-[556vh] md:h-[406vh]">
+    <div ref={track} role="img" aria-label={label} className="relative h-[645vh] md:h-[466vh]">
     {/* Over the seam where the sky ends: at a fractional position its last row
         of pixels let the sky through as a hairline. */}
     {fadeOut && <div className="absolute inset-x-0 -bottom-[2px] z-10 h-[4px] bg-[#121416]" />}
@@ -232,7 +247,7 @@ export default function MemoryFlow({
       }}
     >
       {/* Only once the camera is back on the whole phone, not on the field or the bars. */}
-      <SceneCaption text="Primary action" show={!alone && !bare} />
+      <SceneCaption text="Primary action" show={!alone && !bare} delay={450} />
       {/* The frame the camera works in, in the middle of the window. */}
       <div ref={stage} className="absolute inset-x-0 top-1/2 h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
@@ -263,24 +278,24 @@ export default function MemoryFlow({
             className="absolute inset-0 overflow-hidden rounded-[28px]"
             style={layer}
           >
-          {/* 1: the coach's greeting; it goes up and off for your message. */}
+          {/* 5: the coach's greeting, there as the phone appears. */}
           <p
             className="absolute text-white"
             style={{
               left: "6cqw",
               right: "8cqw",
-              top: `${BUBBLE.top}cqw`,
+              top: `${GREETING_TOP}cqw`,
               fontFamily: "Geist, sans-serif",
               fontSize: "3.9cqw",
               lineHeight: 1.45,
-              opacity: alone || sent ? 0 : 1,
-              transform: alone ? BELOW : sent ? "translateY(-8cqw)" : "none",
-              transition: alone ? "opacity 200ms ease, transform 0s 200ms" : sent ? `transform 400ms ${EASE}, opacity 250ms ease` : IN(450),
+              opacity: sent ? 1 : 0,
+              transform: sent ? "none" : BELOW,
+              transition: sent ? IN(250) : "opacity 200ms ease, transform 0s 200ms",
             }}
           >
             {GREETING}
           </p>
-          {/* 4: your message, and the coach's reply. */}
+          {/* Your message, and the coach's reply. */}
           <p
             className="absolute rounded-[3cqw] bg-[#2a2e33] text-white "
             style={{
@@ -334,38 +349,28 @@ export default function MemoryFlow({
           ))}
           </div>
 
-          <div
-            className="absolute inset-0 overflow-hidden rounded-[28px]"
-            style={layer}
-          >
-          {/* While the sheet is up, the rest of the screen sits under a scrim. */}
-          <div
-            className="pointer-events-none absolute inset-0 bg-black"
-            style={{ opacity: sheetUp ? 0.55 : 0, transition: `opacity ${sheetUp ? 400 : 300}ms ease` }}
-          />
-          </div>
-
           {/* The field, with what's typed in it: in front of the phone, until
               the message is sent. */}
+          <div className="absolute inset-0">
+          {/* Its ground, which grows up to make room for the photo. */}
           <div
-            className="absolute inset-0"
+            className="absolute inset-x-0 bottom-0 rounded-[6cqw] bg-[#212528]"
             style={{
-              transform: `scale(${popped ? pop : 1})`,
-              transformOrigin: "50% 92.75%",
-              filter: popped ? "drop-shadow(0 12px 28px rgba(0, 0, 0, 0.45))" : "none",
-              transition: `transform ${popped ? 950 : 500}ms ${popped ? SPRING : EASE}`,
+              height: `${PHONE_H - FIELD_TOP + (attached ? GROW : 0)}cqw`,
+              opacity: attached ? 1 : 0,
+              transition: `height 600ms ${attached ? `${RISE} 100ms` : EASE}, opacity 0ms linear ${attached ? 0 : 600}ms`,
             }}
-          >
+          />
           {/* The field on its own: the same picture, cut to the field. */}
           <img
             src="/projects/ios-app/chat-empty.webp"
             alt=""
             className="absolute inset-0 block size-full"
             style={{
-              clipPath: alone || popped ? "inset(85.5% 0 0 0 round 6cqw 6cqw 6cqw 6cqw)" : "inset(85.5% 0 0 0 round 6cqw 6cqw 28px 28px)",
-              opacity: alone || popped ? 1 : 0,
+              clipPath: alone ? "inset(85.5% 0 0 0 round 6cqw 6cqw 6cqw 6cqw)" : "inset(85.5% 0 0 0 round 6cqw 6cqw 28px 28px)",
+              opacity: alone ? 1 : 0,
               // Back in the screen it's one with the still, and can go.
-              transition: alone || popped ? "none" : bare ? "opacity 200ms ease" : `clip-path 350ms ${EASE}, opacity 0ms linear 800ms`,
+              transition: alone ? "none" : bare ? "opacity 200ms ease" : `clip-path 350ms ${EASE}, opacity 0ms linear 800ms`,
               transformOrigin: "50% 92.75%",
               animation: phase === "type" && chars === 0 ? "memory-pop 550ms ease-out" : "none",
             }}
@@ -395,7 +400,40 @@ export default function MemoryFlow({
             </div>
           )}
 
-          {/* 2: the tap on the photo icon. */}
+          {/* With a photo in it: the icon dims, and the send button is on. */}
+          <div
+            className="absolute bg-[#212528]"
+            style={{ left: "7.6cqw", top: "202cqw", width: "6.4cqw", height: "5.6cqw", opacity: attached ? 0.72 : 0, transition: "opacity 300ms ease" }}
+          />
+          <svg
+            viewBox="0 0 85 85"
+            className="absolute"
+            style={{
+              left: `${SEND.x - SEND.size / 2}cqw`,
+              top: `${SEND.y - SEND.size / 2}cqw`,
+              width: `${SEND.size}cqw`,
+              opacity: attached ? 1 : 0,
+              transition: `opacity 300ms ease ${attached ? 500 : 0}ms`,
+              animation: phase === "send" ? "memory-press 450ms ease-out" : "none",
+            }}
+          >
+            <circle cx="42.5" cy="42.5" r="42.5" fill="#f8f9fa" />
+            <path d="M42.5 58V28.5M30 40.5L42.5 28L55 40.5" fill="none" stroke="#121517" strokeWidth="4.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+
+          {/* The taps: on the photo icon, then on send. */}
+          <span
+            className="absolute rounded-full bg-white"
+            style={{
+              left: `${SEND.x}cqw`,
+              top: `${SEND.y}cqw`,
+              width: "14cqw",
+              height: "14cqw",
+              translate: "-50% -50%",
+              opacity: 0,
+              animation: phase === "send" ? "memory-tap 600ms ease-out" : "none",
+            }}
+          />
           <span
             className="absolute rounded-full bg-white"
             style={{
@@ -413,14 +451,13 @@ export default function MemoryFlow({
 
           {/* Not with the screen's own fade in: the sheet is solid from the start. */}
           <div className="absolute inset-0" style={{ opacity: bare ? 0 : 1, transition: layer.transition }}>
-          {/* 3: the photo sheet, as large as the field it covers. Solid all
-              the way: up from under the window, and back down there. */}
+          {/* 3: the photo sheet, over the field. Solid all the way: up from
+              under the window, and back down there. */}
           <div
             className="absolute inset-0"
             style={{
               visibility: sheetUp ? "visible" : "hidden",
-              transform: `translateY(${drop(pop) + (sheetUp ? 0 : 210)}cqw) scale(${pop})`,
-              transformOrigin: "50% 100%",
+              transform: sheetUp ? "none" : "translateY(210cqw)",
               transition: sheetUp ? `transform 700ms ${RISE}` : `transform 500ms ${EASE}, visibility 0s 500ms`,
             }}
           >
@@ -454,31 +491,36 @@ export default function MemoryFlow({
             })}
           </div>
 
-          {/* 4: the picked photo: in the grid, then pressed, then into the chat. */}
-          <img
-            src={`/projects/ios-app/memory-photos/photo-${PICK + 1}.webp`}
-            alt=""
-            className="absolute rounded-[2.4cqw]"
+          {/* 4: the picked photo: in the grid, then pressed, then into the
+              field, and from there into the chat. */}
+          <div
+            className="absolute"
             style={{
               left: `${pickRect.left}cqw`,
               top: `${pickRect.top}cqw`,
               width: `${pickRect.width}cqw`,
               zIndex: 2,
               opacity: at("sheet") ? 1 : 0,
-              transform:
-                !at("sheet") && !sent
-                  ? BELOW
-                  : "none",
+              transform: at("sheet") ? "none" : BELOW,
               animation: phase === "pick" ? "memory-pick 600ms ease-in-out" : "none",
-              transition: sent
+              transition: at("attach")
                 ? `left 700ms ${SPRING}, top 700ms ${SPRING}, width 700ms ${SPRING}`
                 : at("sheet")
                   ? IN(250 + PICK * STAGGER)
                   : "opacity 120ms ease",
             }}
-          />
+          >
+            <img src={`/projects/ios-app/memory-photos/photo-${PICK + 1}.webp`} alt="" className="block w-full rounded-[2.4cqw]" />
+            <svg
+              viewBox="0 0 8 8"
+              className="absolute"
+              style={{ right: "2.1cqw", top: "2.1cqw", width: "1.9cqw", opacity: attached ? 1 : 0, transition: `opacity 250ms ease ${attached ? 500 : 0}ms` }}
+            >
+              <path d="M.6 .6L7.4 7.4M7.4 .6L.6 7.4" stroke="#f8f9fa" strokeWidth="1" strokeLinecap="round" />
+            </svg>
           </div>
-          {/* 5: the header's six neurotransmitter bars, drawn here and not in
+          </div>
+          {/* 6: the header's six neurotransmitter bars, drawn here and not in
               the still, so they stay on their own when the screen fades, with
               nothing behind them; Oxytocin's fills slowly and glows. */}
           <div
@@ -488,9 +530,7 @@ export default function MemoryFlow({
               height: `${HEADER.height}cqw`,
               // On the field alone there are no bars yet.
               opacity: alone ? 0 : 1,
-              // Under the sheet's scrim too (it sits over the screen layer).
-              filter: sheetUp ? "brightness(0.45)" : "none",
-              transition: `${alone ? "opacity 300ms ease" : "opacity 500ms ease 120ms"}, filter ${sheetUp ? 400 : 300}ms ease`,
+              transition: alone ? "opacity 300ms ease" : "opacity 500ms ease 120ms",
             }}
           >
             {NTS.map((nt, i) => {
