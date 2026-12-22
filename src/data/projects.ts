@@ -224,6 +224,8 @@ export interface ImpactStat {
 export interface Brief {
   problem: string;
   task: string;
+  /** What changed, in numbers, under Problem and What I had to do. */
+  outcomes?: { note: string; items: { metric: string; value: string; text: string }[] };
   /** Pictures out of `content`, by file, in this order: an image's `src`, a
    *  before/after's `after`, or "flow" for the flow animation. A nested list
    *  sits side by side, as phones. */
@@ -375,6 +377,22 @@ export const projects: Project[] = [
         "Only 39% of people who started a trial ever logged a single memory, the one action the whole product is built on. The home screen asked for four things at once and explained none of them.",
       task:
         "Turn a complex multi-feature app into one guided AI coach, so a new user gets to that first memory without having to learn six neurotransmitter systems first.",
+      // The same figures as the stat row in the full story's Results.
+      outcomes: {
+        items: [
+          {
+            metric: "Activation",
+            value: "39% → 60%",
+            text: "Trial starters who logged a first memory: 52 of 133 before, 202 of 338 after.",
+          },
+          {
+            metric: "Retention",
+            value: "28% → 49%",
+            text: "Week-one retention, paid subscribers.",
+          },
+        ],
+        note: "People who started before the AI coach shipped on 7 May 2026, against people who started after.",
+      },
       results: [
         // The memory walkthrough now opens Results (MemoryFlow), so the older
         // phone walkthrough is left to Process.
