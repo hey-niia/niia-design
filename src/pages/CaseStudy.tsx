@@ -47,6 +47,7 @@ import WiggleText from "../components/WiggleText";
 import SkillsBackdrop from "../components/SkillsBackdrop";
 import TeamFlow from "../components/TeamFlow";
 import MemoriesFlow from "../components/MemoriesFlow";
+import ImageLabel from "../components/ImageLabel";
 import InfoTip from "../components/InfoTip";
 import MemoryFlow from "../components/MemoryFlow";
 import OldHomeScreen from "../components/OldHomeScreen";
@@ -672,12 +673,7 @@ function Block({
               : "my-4"
           }
         >
-          {/* The same small name the scroll scenes carry over their phones. */}
-          {block.label && (
-            <p className="mb-6 text-center font-geist-mono text-[12px] tracking-wide text-neutral-400 uppercase">
-              {block.label}
-            </p>
-          )}
+          {block.label && <ImageLabel text={block.label} />}
           <ScrollableImage
             src={block.src}
             alt={block.alt}
