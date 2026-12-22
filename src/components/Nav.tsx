@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import AIPlaygroundNavLink from "./AIPlaygroundNavLink";
 import { useNiiaChat } from "../context/useNiiaChat";
 
@@ -20,8 +20,6 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
   const { openWelcome, close, isOpen: isChatOpen } = useNiiaChat();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [fitsInline, setFitsInline] = useState(true);
-  /** The page has moved under it: a hairline sets it off. */
-  const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
 
@@ -56,13 +54,6 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
     };
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <>
     <header
@@ -70,9 +61,7 @@ export default function Nav({ aside }: { aside?: ReactNode } = {}) {
       // Lets a page show its own copy of `aside` elsewhere when the header
       // has collapsed into the menu (see Home).
       data-inline={fitsInline ? "true" : "false"}
-      className={`fixed inset-x-0 top-0 z-30 border-b bg-[var(--site-bg)] px-4 pt-3 pb-4 font-geist-mono text-[12px] tracking-wide uppercase transition-colors ${
-        scrolled || isMenuOpen ? "border-black/10" : "border-transparent"
-      }`}
+      className="fixed inset-x-0 top-0 z-30 bg-[var(--site-bg)] px-4 pt-3 pb-4 font-geist-mono text-[12px] tracking-wide uppercase"
     >
       <div
         ref={measureRef}

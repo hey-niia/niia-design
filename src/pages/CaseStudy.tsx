@@ -1144,7 +1144,7 @@ function CaseStudyPage() {
     <main className={project.darkVisuals ? "-mx-4 overflow-x-clip px-4" : undefined}>
       <Nav />
       <div
-        className="mx-auto max-w-4xl pt-6 md:pt-24"
+        className="mx-auto max-w-4xl pt-4 md:pt-12 min-[1360px]:pt-24"
         // Some case studies keep their own accent instead of the site's pink.
         style={
           {
@@ -1167,15 +1167,8 @@ function CaseStudyPage() {
               Needs real estate beyond max-w-4xl on both sides, hence the wide
               custom breakpoint. */}
           <aside className="hidden min-[1360px]:absolute min-[1360px]:inset-y-0 min-[1360px]:right-full min-[1360px]:mr-20 min-[1360px]:block min-[1360px]:w-32">
-            <div className="min-[1360px]:sticky min-[1360px]:top-24">
-              <Link
-                to="/"
-                className={`mb-6 block text-sm hover:text-[var(--site-accent)] ${
-                  tocOnDark ? "text-neutral-400" : "text-gray-400"
-                }`}
-              >
-                <WiggleText>← Back</WiggleText>
-              </Link>
+            {/* Under the back arrow, which sits at the top of the same margin. */}
+            <div className="min-[1360px]:sticky min-[1360px]:top-[calc(var(--header-h)+12px)] min-[1360px]:pt-[60px]">
               {/* The contents list belongs to the full story. */}
               {process && (
               <nav>
@@ -1203,6 +1196,21 @@ function CaseStudyPage() {
               )}
             </div>
           </aside>
+
+          {/* Back to the work: over the title, and from there on it stays under
+              the header all the way down, over the scenes too. Its own light
+              ground, so it reads on white, on the sky and on charcoal. Where
+              there's a margin for the contents list it sits there instead, and
+              takes no room in the column. */}
+          <Link
+            to="/"
+            aria-label="Back to all work"
+            className="sticky top-[calc(var(--header-h)+12px)] z-20 mb-5 flex size-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_4px_14px_rgba(0,0,0,0.08)] ring-1 ring-black/5 transition-colors hover:text-[var(--site-accent)] min-[1360px]:-mb-9 min-[1360px]:-ml-52"
+          >
+            <svg viewBox="0 0 16 16" className="block size-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M13 8H3.2M7.2 3.8 3 8l4.2 4.2" />
+            </svg>
+          </Link>
 
           <header className="border-b border-gray-200 pb-8">
             <p className="ds-eyebrow">
@@ -1234,8 +1242,8 @@ function CaseStudyPage() {
           </header>
 
           {/* pb leaves room for a collaborator's name tag (it hangs below the
-              avatars), so it never touches the line or a dark cover below. */}
-          <section id="overview" className="scroll-mt-8 border-b border-gray-200 pt-8 pb-11">
+              avatars), so it never touches the switch or a dark cover below. */}
+          <section id="overview" className="scroll-mt-8 pt-8 pb-6">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <div>
                 <p className="ds-card-title mb-1">
