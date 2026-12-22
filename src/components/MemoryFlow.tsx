@@ -190,9 +190,10 @@ export default function MemoryFlow({
           fadeOut
             ? // Solid for the last few pixels, so no sky shows through on the
             // bottom row at a fractional position.
-            "linear-gradient(rgba(18, 20, 22, 0) 40%, rgba(18, 20, 22, 0.3) 58%, rgba(18, 20, 22, 0.75) 78%, #121416 94%), "
+            // Late, so the sky shows most of the window.
+            "linear-gradient(rgba(18, 20, 22, 0) 80%, rgba(18, 20, 22, 0.4) 89%, rgba(18, 20, 22, 0.85) 95%, #121416 99%), "
             : ""
-        }linear-gradient(rgba(12, 14, 24, 0.3), rgba(12, 14, 24, 0.3)), url(/projects/ios-app/cover-bg.webp)`,
+        }linear-gradient(rgba(12, 14, 24, 0.12), rgba(12, 14, 24, 0.12)), url(/projects/ios-app/cover-bg.webp)`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
