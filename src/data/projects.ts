@@ -1,5 +1,10 @@
 export type ContentBlock =
-  | { type: "paragraph"; text: string }
+  | {
+      type: "paragraph";
+      text: string;
+      /** Belongs to the visual right above it: sits close under it. */
+      caption?: boolean;
+    }
   | {
       type: "heading";
       text: string;
@@ -426,10 +431,6 @@ export const projects: Project[] = [
 
       { type: "section", id: "problem-framing", title: "Problem" },
       {
-        type: "paragraph",
-        text: "The app was backed by neuroscience research and had already earned Apple’s App of the Day. But only 39% of trial users ever saved a memory. Most users left without experiencing the product’s core value. The challenge was turning scientific value into everyday user behavior.",
-      },
-      {
         // Amplitude, pre-redesign trial cohort: 133 starts, 52 first memories.
         // Rebuilt as a table rather than a screenshot so it follows the dark page.
         type: "data-table",
@@ -442,9 +443,13 @@ export const projects: Project[] = [
           { label: "Dropped off", qualifier: "(never logged a memory)", cells: ["81", "60.9%", "Early drop-off bottleneck"], alert: true },
         ],
       },
+      {
+        type: "paragraph",
+        caption: true,
+        text: "The app was backed by neuroscience research and had already earned Apple’s App of the Day. But only 39% of trial users ever saved a memory. Most users left without experiencing the product’s core value. The challenge was turning scientific value into everyday user behavior.",
+      },
 
       { type: "section", id: "discovery", title: "Discovery" },
-      { type: "heading", text: "How I tackled it" },
       {
         // The four research steps as three columns, the way Retool lays out a
         // feature row. Cancellation reasons and support tickets sit with the
@@ -470,6 +475,7 @@ export const projects: Project[] = [
       },
       {
         type: "paragraph",
+        caption: true,
         text: "One interview changed how I saw the problem. The user understood the science better than most of our marketing did. She'd watched our founder's conference talk, taken notes, downloaded the research papers, and written a blog post about it. She could recite the six-neurotransmitter framework word for word. And she still wouldn't pay for the app.",
       },
       {

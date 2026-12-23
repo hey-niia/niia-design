@@ -509,7 +509,8 @@ function Block({
   switch (block.type) {
     case "paragraph":
       return (
-        <p className="ds-body">{withCode(block.text)}</p>
+        // A caption takes back most of the 80px a dark page leaves under a visual.
+        <p className={`ds-body ${block.caption ? "mt-[-56px]!" : ""}`}>{withCode(block.text)}</p>
       );
     case "heading":
       return block.mono ? (
