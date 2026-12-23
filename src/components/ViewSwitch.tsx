@@ -71,7 +71,7 @@ export default function ViewSwitch({
         <div
           id={SCENE_NAME_SLOT}
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-4 left-[232px] grid items-center text-right font-geist-mono text-[12px] leading-[15px] tracking-wide text-gray-500 uppercase sm:max-[1199px]:inset-x-0 sm:max-[1199px]:text-center min-[1200px]:top-full min-[1200px]:right-auto min-[1200px]:bottom-auto min-[1200px]:left-[60px] min-[1200px]:mt-4 min-[1200px]:justify-items-start"
+          className="pointer-events-none absolute inset-y-0 right-4 left-[232px] grid items-center text-right font-geist-mono text-[12px] leading-[15px] tracking-wide text-gray-500 uppercase sm:max-[1199px]:inset-x-0 sm:max-[1199px]:text-center min-[1200px]:top-full min-[1200px]:right-auto min-[1200px]:bottom-auto min-[1200px]:left-[60px] min-[1200px]:mt-5 min-[1200px]:items-start min-[1200px]:justify-items-start min-[1200px]:text-left"
         />
       </div>
     </>

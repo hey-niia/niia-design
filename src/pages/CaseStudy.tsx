@@ -647,7 +647,7 @@ function Block({
               : "my-4"
           }
         >
-          {block.label && <SceneCaption inPlace text={block.label} />}
+          {block.label && <SceneCaption beside text={block.label} />}
           <ScrollableImage
             src={block.src}
             alt={block.alt}
