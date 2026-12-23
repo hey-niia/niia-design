@@ -34,6 +34,9 @@ export function SkillCardFace({ skill, pop = false }: { skill: Skill; pop?: bool
  * stepping back behind it, two of them peeking out. Scrolling back undoes it all.
  */
 export const CASCADE_GAP = 92; // px between the cards' tops, at the 380px design size
+/** The pile: how far each card back shows above the one in front (px, same
+ *  size), how much narrower it is, and how much darker. */
+const PILE = { step: 18, shrink: 0.07, shade: 0.06 };
 const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(function SkillDeck(
   { at, gather = 0 },
   ref,
@@ -50,9 +53,9 @@ const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(fu
           const rise = Math.min(1, Math.max(0, at - i + 1)); // 0 below, 1 in place
           const cascade = (i - at / 2) * CASCADE_GAP + (1 - rise) * 140;
           // In the pile: how far behind the top (last) card.
-          const behind = Math.min(SKILLS.length - 1 - i, 3);
-          const y = cascade + (-behind * 14 - cascade) * gather;
-          const scale = 1 - behind * 0.05 * gather;
+          const behind = Math.min(SKILLS.length - 1 - i, 2);
+          const y = cascade + (-behind * PILE.step - cascade) * gather;
+          const scale = 1 - behind * PILE.shrink * gather;
           // Solid as it slides up (a see-through card over the last looked
           // wrong); hidden only until it starts.
           // Never see-through, gathering either: the deep ones just go under.
@@ -61,7 +64,15 @@ const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(fu
             <li
               key={skill.name}
               className="skill-card [grid-area:1/1]"
-              style={{ transform: `translateY(${y}px) scale(${scale})`, opacity, transition: "none" }}
+              style={{
+                transform: `translateY(${y}px) scale(${scale})`,
+                // From the top edge, so the whole step shows above the card in front.
+                transformOrigin: "50% 0",
+                // A shade darker the deeper it is, or the edges run together.
+                filter: behind && gather ? `brightness(${1 - behind * PILE.shade * gather})` : undefined,
+                opacity,
+                transition: "none",
+              }}
             >
               <SkillCardFace skill={skill} />
             </li>
