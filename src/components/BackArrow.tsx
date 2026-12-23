@@ -2,13 +2,14 @@ import { Link } from "react-router-dom";
 
 /**
  * The way back to the work, at a case study's left edge whatever the column's
- * width. It stays under the header on scroll, on the white bar there
- * (ViewSwitch). Put it first in the page's column: it takes no room there once
- * there's a margin for it.
+ * width: right under the name in the header from the start, and there it stays
+ * on scroll, on the white bar (ViewSwitch). Put it first in the page's column:
+ * its top margin takes back all but 8px of the page's top padding, and on a
+ * wide window, where it's beside the column, it takes no room there.
  */
 export default function BackArrow() {
   return (
-    <div className="sticky top-[calc(var(--header-h)+8px)] z-[25] mb-5 ml-[calc(50%-50vw+16px)] size-9 min-[1200px]:-mb-9">
+    <div className="sticky top-[calc(var(--header-h)+8px)] z-[25] -mt-2 mb-7 ml-[calc(50%-50vw+16px)] size-9 md:-mt-10 min-[1200px]:mb-1">
       <Link
         to="/"
         aria-label="Back to all work"
