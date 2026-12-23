@@ -13,9 +13,22 @@ const WIDE = 1200;
  * under the Results / Process switch (ViewSwitch places it). Put it inside a scroll scene's pinned stage, or right
  * before an ordinary picture: the name is up all the while that's on screen,
  * from when it reaches the middle of the window until it has gone under the
- * bar. `show` holds it back, so two names can take turns in one scene.
+ * bar. `show` holds it back, so two names can take turns in one scene. A
+ * picture as wide as the column (`inPlace`) would run under the tag, so there
+ * the tag stands over the picture instead.
  */
-export default function SceneCaption({ text, show = true }: { text: string; show?: boolean }) {
+export default function SceneCaption({
+  text,
+  show = true,
+  inPlace = false,
+  tail = 0,
+}: {
+  text: string;
+  show?: boolean;
+  inPlace?: boolean;
+  /** How much of the stage is empty at its foot by the time it leaves, 0 to 1. */
+  tail?: number;
+}) {
   const mark = useRef<HTMLSpanElement>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [here, setHere] = useState(false);
@@ -34,15 +47,20 @@ export default function SceneCaption({ text, show = true }: { text: string; show
         // The stages are a little taller than what they show.
         setHere(
           box.top < window.innerHeight / 2 &&
-            box.bottom > under + 24 &&
-            (window.innerWidth < WIDE || dark < under + 16),
+            box.bottom - box.height * tail > under + 24 &&
+            (window.innerWidth < WIDE || (!inPlace && dark < under + 16)),
         );
       }),
-    [],
+    [inPlace, tail],
   );
 
   return (
     <>
+      {inPlace && (
+        <p className="mb-4 hidden w-fit rounded-lg bg-white/[0.06] px-[15px] py-1.5 font-geist-mono text-[12px] leading-[15px] tracking-wide text-white/50 uppercase min-[1200px]:block">
+          {text}
+        </p>
+      )}
       <span ref={mark} hidden />
       {slot &&
         createPortal(
@@ -50,7 +68,7 @@ export default function SceneCaption({ text, show = true }: { text: string; show
             data-on={show && here}
             // One at a time: the old name goes before the new one comes, and
             // where two screens meet, the later one has it.
-            className="col-start-1 row-start-1 opacity-0 transition-opacity duration-150 data-[on=true]:opacity-100 data-[on=true]:delay-150 [&:has(~[data-on=true])]:opacity-0! [&:has(~[data-on=true])]:delay-0! min-[1200px]:rounded-lg min-[1200px]:border min-[1200px]:border-white/10 min-[1200px]:bg-black/20 min-[1200px]:px-2.5 min-[1200px]:py-1.5 min-[1200px]:text-white/50"
+            className="col-start-1 row-start-1 opacity-0 transition-opacity duration-150 data-[on=true]:opacity-100 data-[on=true]:delay-150 [&:has(~[data-on=true])]:opacity-0! [&:has(~[data-on=true])]:delay-0! min-[1200px]:rounded-lg min-[1200px]:bg-white/[0.06] min-[1200px]:px-[15px] min-[1200px]:py-1.5 min-[1200px]:text-white/50"
           >
             {text}
           </span>,

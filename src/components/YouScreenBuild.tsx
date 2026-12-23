@@ -253,7 +253,8 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
   const scene = (
     <>
       <SceneCaption text="User stats" show={framed && onDeck < 2} />
-      <SceneCaption text="Iconography" show={onDeck === 2} />
+      {/* It ends on one card, in the middle of the stage. */}
+      <SceneCaption text="Iconography" show={onDeck === 2} tail={0.32} />
       <div
         ref={phone}
         className="relative h-[var(--phone-h)] shrink-0 rounded-[32px] bg-[#121416] shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
