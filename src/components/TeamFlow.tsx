@@ -80,6 +80,7 @@ export default function TeamFlow({ label }: { label: string }) {
       label={label}
       from="Memories"
       to="Team"
+      name="Social onboarding"
       pace={0.654}
       onProgress={onProgress}
       // Pulled up, like Memories: no long black gap above the menu.

@@ -33,6 +33,7 @@ export default function MenuScene({
   label,
   from,
   to,
+  name = to,
   pace = 1,
   onProgress,
   bare = false,
@@ -41,9 +42,11 @@ export default function MenuScene({
   children,
 }: {
   label: string;
-  /** The row that is selected at first, and the one that gets tapped (also the caption). */
+  /** The row that is selected at first, and the one that gets tapped. */
   from: Row;
   to: Row;
+  /** The caption, where the row's own name wouldn't say enough. */
+  name?: string;
   /** Below 1 in a scene with more to scroll through, so the menu takes as long as elsewhere. */
   pace?: number;
   /** 0 to 1 over the whole scene. Keep it stable (useCallback). */
@@ -109,7 +112,7 @@ export default function MenuScene({
         style={{ top: "calc((100svh + var(--stage-top) - var(--phone-h) / 0.9) / 2)" }}
       >
         {/* Only once the screen is in. */}
-        <SceneCaption text={to} show={pushed} />
+        <SceneCaption text={name} show={pushed} />
         <div
           ref={frame}
           className="relative h-[90%] rounded-[28px]"
