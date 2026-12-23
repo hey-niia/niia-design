@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { onScrollFrame } from "../lib/ground";
+import { SCENE_NAME_SLOT } from "./SceneCaption";
 
 /** Where CSS holds it: its sticky `top`. */
 const pin = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0;
@@ -63,6 +64,13 @@ export default function ViewSwitch({
             </button>
           ))}
         </div>
+        {/* The scene's name, level with the arrow: in the middle of the window,
+            or at the right where the switch is in the way. */}
+        <div
+          id={SCENE_NAME_SLOT}
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-4 left-[232px] grid items-center text-right font-geist-mono text-[12px] leading-[15px] tracking-wide text-gray-500 uppercase sm:inset-x-0 sm:text-center min-[1200px]:hidden"
+        />
       </div>
     </>
   );

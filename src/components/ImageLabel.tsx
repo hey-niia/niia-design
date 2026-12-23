@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 const ENOUGH = 0.85;
 
 /**
- * The same small name the scroll scenes carry over their phones, over an
+ * The same small name the scroll scenes carry on the bar (SceneCaption), over an
  * ordinary image ("App Store screenshots"). Like there, the picture comes
  * first: the name fades in once nearly all of what follows it is on screen,
  * and goes again when you scroll back up. Its room is always kept, so nothing
@@ -35,7 +35,7 @@ export default function ImageLabel({ text }: { text: string }) {
     <p
       ref={ref}
       id="app-store"
-      className="scroll-mt-14 mb-6 min-[1200px]:invisible text-center font-geist-mono text-[12px] tracking-wide text-neutral-400 uppercase transition-opacity duration-500"
+      className="scroll-mt-20 mb-6 min-[1200px]:invisible text-center font-geist-mono text-[12px] tracking-wide text-neutral-400 uppercase transition-opacity duration-500"
       style={{ opacity: shown ? 1 : 0 }}
     >
       {text}

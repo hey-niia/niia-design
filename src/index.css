@@ -111,9 +111,9 @@ html[data-page-accent] {
   --stage-top: calc(var(--header-h) + 52px);
   /* The Neuroscience App case study: every phone in its animations, and the
      skill cards, share one width: the cards' 380px, smaller when the window
-     is too short to show a whole phone and its caption under the header, or
+     is too short to show a whole phone under the bar, or
      too narrow. */
-  --phone-w: min(420px, calc((100svh - var(--stage-top) - 84px) * 923 / 2000), calc(100vw - 48px));
+  --phone-w: min(420px, calc((100svh - var(--stage-top) - 52px) * 923 / 2000), calc(100vw - 48px));
   --phone-h: calc(var(--phone-w) * 2.168);
   /* Main accent colour used across the site. */
   --site-accent: #ff75bf;

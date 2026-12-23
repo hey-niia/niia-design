@@ -10,7 +10,7 @@ import type { RailItem } from "../lib/sceneNav";
  * list over the scenes too, taking after what's behind it: dark on the white
  * page, light on anything marked `data-ground="dark"` (the sky, the charcoal). The list needs a margin beside the column: on a
  * narrower window there's only the arrow, and the scenes carry their names
- * over the phone (SceneCaption). Put it first in the page's column.
+ * on the bar (SceneCaption). Put it first in the page's column.
  */
 
 /** Where a scene is `p` of the way through, as a scroll position. */

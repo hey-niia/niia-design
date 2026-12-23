@@ -3,7 +3,7 @@ import { SKILLS } from "../data/skills";
 import { useScrollProgress } from "../lib/useScrollProgress";
 import MenuScene from "./MenuScene";
 import SceneCaption from "./SceneCaption";
-import SkillDeck, { CASCADE_GAP, SkillCardFace } from "./SkillCards";
+import SkillDeck, { SkillCardFace } from "./SkillCards";
 
 /**
  * One scroll scene, held in the middle of the window while the page scrolls:
@@ -253,13 +253,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
   const scene = (
     <>
       <SceneCaption text="User stats" show={framed && onDeck === 0} />
-      {/* Over the deck: its cards are about 0.81 as tall as they're wide. */}
-      <SceneCaption
-        text="Iconography"
-        show={onDeck === 2}
-        // Over the cascade's top card, moving up as it grows.
-        top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${30 + 42 * gathered}px)`}
-      />
+      <SceneCaption text="Iconography" show={onDeck === 2} />
       <div
         ref={phone}
         className="relative h-[var(--phone-h)] shrink-0 rounded-[32px] bg-[#121416] shadow-[0_0_0_1px_rgba(255,255,255,0.1)]"
