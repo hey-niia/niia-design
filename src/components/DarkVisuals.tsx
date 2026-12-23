@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
  */
 export function Band({ children }: { children: ReactNode }) {
   return (
-    <div data-ground="dark" className="my-12 ml-[calc(50%-50vw)] w-screen bg-[#292929] px-4 py-12 text-white sm:px-10 sm:py-20">
+    <div className="my-12 ml-[calc(50%-50vw)] w-screen bg-[#292929] px-4 py-12 text-white sm:px-10 sm:py-20">
       <div className="mx-auto flex max-w-5xl flex-col gap-16">{children}</div>
     </div>
   );

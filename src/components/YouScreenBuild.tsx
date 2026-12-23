@@ -252,7 +252,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
 
   const scene = (
     <>
-      <SceneCaption text="User stats" show={framed && onDeck === 0} />
+      <SceneCaption text="User stats" show={framed && onDeck < 2} />
       <SceneCaption text="Iconography" show={onDeck === 2} />
       <div
         ref={phone}

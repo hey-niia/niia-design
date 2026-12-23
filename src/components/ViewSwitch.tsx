@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { onScrollFrame } from "../lib/ground";
+import { onScrollFrame } from "../lib/scrollFrame";
 import { SCENE_NAME_SLOT } from "./SceneCaption";
 
 /** Where CSS holds it: its sticky `top`. */
@@ -7,10 +7,11 @@ const pin = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0;
 
 /**
  * Results / Process, on a bar of the page's own white. Once you scroll past
- * it, the bar stays under the header as part of it, over the scenes too, with
- * the back button at its left. Where the column starts at the window's edge
- * the switch steps aside for that button. Put it right in the page's column,
- * or it has nothing to stay in. Its height is in --stage-top (index.css).
+ * it, the bar stays under the header as part of it, over the scenes too: the
+ * switch moves to its left end, beside the back button (BackArrow), and the
+ * name of the screen on show is in its middle (SceneCaption). Put it right in
+ * the page's column, or it has nothing to stay in. Its height is in
+ * --stage-top (index.css).
  */
 export default function ViewSwitch({
   process,
@@ -48,12 +49,12 @@ export default function ViewSwitch({
       <div ref={place} id="view" className="h-[22px] scroll-mt-[-22px]" />
       <div
         ref={bar}
-        className="group sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-1px_0_var(--site-bg)] pl-[calc(50vw-min(50vw-16px,448px))]"
+        className="group sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-4px_0_var(--site-bg)] pl-[calc(50vw-min(50vw-16px,448px))]"
       >
         <div
           role="group"
           aria-label="How much to show"
-          className="seg font-geist-mono text-[12px] tracking-wide uppercase transition-transform duration-300 ease-out max-[1020px]:group-data-[aside=true]:translate-x-11"
+          className="seg font-geist-mono text-[12px] tracking-wide uppercase transition-transform duration-300 ease-out group-data-[aside=true]:translate-x-[calc(60px-50vw+min(50vw-16px,448px))]"
         >
           {([
             ["Results", false],
@@ -64,12 +65,12 @@ export default function ViewSwitch({
             </button>
           ))}
         </div>
-        {/* The scene's name, level with the arrow: in the middle of the window,
-            or at the right where the switch is in the way. */}
+        {/* The screen's name: in the middle of the window, or at the right
+            where the switch is in the way. */}
         <div
           id={SCENE_NAME_SLOT}
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-4 left-[232px] grid items-center text-right font-geist-mono text-[12px] leading-[15px] tracking-wide text-gray-500 uppercase sm:inset-x-0 sm:text-center min-[1200px]:hidden"
+          className="pointer-events-none absolute inset-y-0 right-4 left-[232px] grid items-center text-right font-geist-mono text-[12px] leading-[15px] tracking-wide text-gray-500 uppercase sm:inset-x-0 sm:text-center"
         />
       </div>
     </>

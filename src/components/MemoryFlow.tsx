@@ -269,8 +269,7 @@ export default function MemoryFlow({
           ...(fadeOut && { maskImage: FADE, WebkitMaskImage: FADE }),
         }}
       />
-      {/* Only with the whole phone, not on the field or the bars. */}
-      <SceneCaption text="Primary action" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
+      <SceneCaption text="Primary action" />
       {/* The frame the camera works in, in the middle of the window under the header. */}
       <div ref={stage} className="absolute inset-x-0 top-[calc(50%+var(--stage-top)/2)] h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">

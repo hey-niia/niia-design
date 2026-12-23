@@ -48,7 +48,7 @@ export default function MenuScene({
   pace?: number;
   /** 0 to 1 over the whole scene. Keep it stable (useCallback). */
   onProgress: (p: number) => void;
-  /** The phone goes, and its caption: only what `children` still shows is left. */
+  /** The phone goes: only what `children` still shows is left. */
   bare?: boolean;
   /** No phone and no slide: `children` are always there, and bring themselves in. */
   direct?: boolean;
@@ -109,7 +109,7 @@ export default function MenuScene({
         style={{ top: "calc((100svh + var(--stage-top) - var(--phone-h) / 0.9) / 2)" }}
       >
         {/* Only once the screen is in. */}
-        <SceneCaption text={to} show={pushed && !bare} />
+        <SceneCaption text={to} show={pushed} />
         <div
           ref={frame}
           className="relative h-[90%] rounded-[28px]"

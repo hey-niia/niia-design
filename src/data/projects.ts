@@ -30,7 +30,7 @@ export type ContentBlock =
       plain?: boolean;
       alt: string;
       caption?: string;
-      /** A short name over the image in Results ("App Store screenshots"), set
+      /** The image's name on the bar in Results ("App Store screenshots"), set
        *  from `resultsLabel`; Process has its heading instead. */
       label?: string;
       resultsLabel?: string;

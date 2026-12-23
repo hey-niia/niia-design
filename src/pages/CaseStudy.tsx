@@ -45,11 +45,11 @@ import ToolMap from "../components/ToolMap";
 import UserGroups from "../components/UserGroups";
 import ViewSwitch from "../components/ViewSwitch";
 import WiggleText from "../components/WiggleText";
-import SideRail from "../components/SideRail";
+import BackArrow from "../components/BackArrow";
 import SkillsBackdrop from "../components/SkillsBackdrop";
 import TeamFlow from "../components/TeamFlow";
 import MemoriesFlow from "../components/MemoriesFlow";
-import ImageLabel from "../components/ImageLabel";
+import SceneCaption from "../components/SceneCaption";
 import InfoTip from "../components/InfoTip";
 import MemoryFlow from "../components/MemoryFlow";
 import OldHomeScreen from "../components/OldHomeScreen";
@@ -57,7 +57,6 @@ import { toggleToneVars, type ToggleTone } from "../components/PillToggle";
 import YouScreenBuild from "../components/YouScreenBuild";
 import WorkGridCard from "../components/WorkGridCard";
 import { splitIntoColumns } from "../lib/columns";
-import { OLD_HOME, RESULT_SCENES, YOU_SCENES, type RailItem } from "../lib/sceneNav";
 import { useAutoplayInView } from "../lib/useAutoplayInView";
 
 // Keyed by the exact strings used in `tools` across projects.ts.
@@ -480,7 +479,6 @@ function DarkHalf({ on, flush, children }: { on: boolean; /** Right under a dark
   if (!on) return <>{children}</>;
   return (
     <div
-      data-ground="dark"
       className={`dark-matter ml-[calc(50%-50vw)] w-screen px-4 pb-10 sm:px-10 ${flush ? "" : "pt-10"}`}
     >
       <div className="mx-auto max-w-4xl">{children}</div>
@@ -649,7 +647,7 @@ function Block({
               : "my-4"
           }
         >
-          {block.label && <ImageLabel text={block.label} />}
+          {block.label && <SceneCaption text={block.label} />}
           <ScrollableImage
             src={block.src}
             alt={block.alt}
@@ -1006,20 +1004,6 @@ function CaseStudyPage() {
     return [1, 2].map((offset) => projects[(currentIndex + offset) % projects.length]);
   }, [slug]);
 
-  // The list at the page's left edge: the full story's sections, and the
-  // scroll scenes by name.
-  const rail = useMemo(() => {
-    const scenes = project?.heroAnimation === "skill-tags";
-    const items: RailItem[] = [{ id: "overview", title: "Overview" }];
-    if (!process) return scenes ? [...items, ...RESULT_SCENES] : [];
-    if (scenes) items.push(OLD_HOME);
-    for (const block of content) {
-      if (block.type === "section") items.push({ id: block.id, title: block.title });
-      if (block.type === "you-build") items.push(...YOU_SCENES);
-    }
-    return items;
-  }, [project, process, content]);
-
   if (!project) {
     return (
       <main className="pb-24">
@@ -1102,7 +1086,7 @@ function CaseStudyPage() {
         }
       >
         <div className="relative">
-          <SideRail items={rail} wide={project.darkVisuals} />
+          <BackArrow />
 
           <header className="border-b border-gray-200 pb-8">
             <p className="ds-eyebrow">
@@ -1220,12 +1204,12 @@ function CaseStudyPage() {
               the scene. */}
           {project.heroAnimation === "skill-tags" && process && (
             // Over the contents list, which is dark until the dark half below.
-            <div data-ground="dark" className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] md:pt-[120px] md:pb-[80px]">
+            <div className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] md:pt-[120px] md:pb-[80px]">
               <OldHomeScreen />
             </div>
           )}
           {project.heroAnimation === "skill-tags" && !process && (
-            <div data-ground="dark" className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
+            <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
               <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />
               <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />
