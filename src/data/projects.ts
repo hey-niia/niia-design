@@ -443,6 +443,7 @@ export const projects: Project[] = [
         ],
       },
 
+      { type: "section", id: "discovery", title: "Discovery" },
       { type: "heading", text: "How I tackled it" },
       {
         // The four research steps as three columns, the way Retool lays out a
