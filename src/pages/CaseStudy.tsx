@@ -1203,13 +1203,12 @@ function CaseStudyPage() {
               (the "you-build" block). `clip`, not `hidden`: hidden would unpin
               the scene. */}
           {project.heroAnimation === "skill-tags" && process && (
-            // Over the contents list, which is dark until the dark half below.
-            <div className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] md:pt-[120px] md:pb-[80px]">
+            <div data-dark className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] md:pt-[120px] md:pb-[80px]">
               <OldHomeScreen />
             </div>
           )}
           {project.heroAnimation === "skill-tags" && !process && (
-            <div className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
+            <div data-dark className="ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416]">
               <MemoryFlow fadeOut label="Logging a memory: 'Had dinner with old friends tonight' is typed, the photo sheet opens and the pictures fly in, a photo of friends at dinner is picked and lands in the chat, the coach replies, and Oxytocin's bar in the header fills up" />
               <MemoriesFlow label="The app's menu: Memories is tapped and its screen slides in, a grid of saved moments; then the Collections tab shows the same memories grouped by neurotransmitter, people and places" />
               <TeamFlow label="The app's menu again: Team is tapped and its Welcome Guide opens, three pages on sharing with other members; then the Team feed, where people post their memories" />
