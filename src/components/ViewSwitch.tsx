@@ -1,5 +1,4 @@
-import { useEffect, useRef } from "react";
-import { onScrollFrame } from "../lib/scrollFrame";
+import { useRef } from "react";
 import { SCENE_NAME_SLOT } from "./SceneCaption";
 
 /** Where CSS holds it: its sticky `top`. */
@@ -7,10 +6,11 @@ const pin = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0;
 
 /**
  * Results / Process, on a bar of the page's own white. Once you scroll past
- * it, the bar stays under the header as part of it, over the scenes too: the
- * switch moves to its left end, beside the back button (BackArrow), and the
- * name of the screen on show is on it too (SceneCaption). Put it right in
- * the page's column, or it has nothing to stay in. Its height is in
+ * it, the bar stays under the header as part of it, over the scenes too, with
+ * the back button (BackArrow) at its left end and the name of the screen on
+ * show on it (SceneCaption). The switch is beside that button's place from the
+ * start, not in line with the column, so it never moves sideways. Put it right
+ * in the page's column, or it has nothing to stay in. Its height is in
  * --stage-top (index.css).
  */
 export default function ViewSwitch({
@@ -23,16 +23,6 @@ export default function ViewSwitch({
   /** Its place in the page, which it leaves behind when it sticks. */
   const place = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-
-  useEffect(
-    () =>
-      onScrollFrame(() => {
-        if (!place.current || !bar.current) return;
-        // A bit before it sticks: by then it's already level with the button.
-        bar.current.dataset.aside = String(place.current.getBoundingClientRect().bottom < pin(bar.current) + 44);
-      }),
-    [],
-  );
 
   const pick = (on: boolean) => {
     if (on === process) return;
@@ -50,12 +40,12 @@ export default function ViewSwitch({
       <div
         ref={bar}
         id="view-bar"
-        className="group sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-4px_0_var(--site-bg)] pl-[calc(50vw-min(50vw-16px,448px))]"
+        className="sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-4px_0_var(--site-bg)] pl-[60px]"
       >
         <div
           role="group"
           aria-label="How much to show"
-          className="seg font-geist-mono text-[12px] tracking-wide uppercase transition-transform duration-300 ease-out group-data-[aside=true]:translate-x-[calc(60px-50vw+min(50vw-16px,448px))]"
+          className="seg font-geist-mono text-[12px] tracking-wide uppercase"
         >
           {([
             ["Results", false],
