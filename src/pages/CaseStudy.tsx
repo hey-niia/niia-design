@@ -1168,7 +1168,9 @@ function CaseStudyPage() {
           </section>
 
           <ViewSwitch process={process} onChange={setProcess} />
-          <div className="pb-10">
+          {/* A dark scene right after the switch starts at its bar's foot, as it
+              looks once the bar is stuck. */}
+          <div className={process && project.heroAnimation === "skill-tags" ? undefined : "pb-10"}>
             {!process && (
               <div className={`pt-[22px] grid gap-6 sm:grid-cols-2 sm:gap-10 ${project.brief.outcomes ? "md:grid-cols-3 md:gap-8" : ""}`}>
                 <div>

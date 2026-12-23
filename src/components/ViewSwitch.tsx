@@ -13,11 +13,11 @@ const ASIDE = { from: 110, to: 46 };
  * Results / Process, on a bar of the page's own white. Once you scroll past
  * it, the bar stays under the header as part of it, over the scenes too, with
  * the back button (BackArrow) at its left end and the name of the screen on
- * show on it (SceneCaption). On a wide window the switch is beside that
- * button's place from the start, so it never moves sideways. On a narrower one
- * it's in line with the column, and makes way for the button to its right as
- * it comes up to it. Put it right in the page's column, or it has nothing to
- * stay in. Its height is in --stage-top (index.css).
+ * show on it (SceneCaption). The switch starts at the left, in line with that
+ * button, or with the column where that's near the window's edge, and makes
+ * way for the button, to its right, as it comes up to it. Put it right in the
+ * page's column, or it has nothing to stay in. Its height is in --stage-top
+ * (index.css).
  */
 export default function ViewSwitch({
   process,
@@ -58,12 +58,12 @@ export default function ViewSwitch({
       <div
         ref={bar}
         id="view-bar"
-        className="sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-4px_0_var(--site-bg)] pl-[60px] [--column:min(60px,50vw-min(50vw-16px,448px))]"
+        className="sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-4px_0_var(--site-bg)] pl-[60px] [--start:calc(50vw-min(50vw-16px,448px))] min-[1000px]:[--start:16px]"
       >
         <div
           role="group"
           aria-label="How much to show"
-          className="seg font-geist-mono text-[12px] tracking-wide uppercase max-[1199px]:translate-x-[calc((1-var(--aside,0))*(var(--column)-60px))]"
+          className="seg font-geist-mono text-[12px] tracking-wide uppercase translate-x-[calc((1-var(--aside,0))*(var(--start)-60px))]"
         >
           {([
             ["Results", false],
