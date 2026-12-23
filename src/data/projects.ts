@@ -563,38 +563,6 @@ export const projects: Project[] = [
         text: "I prototyped the shortlisted directions as working code rather than static frames, so I could feel an interaction before asking an engineer to build it.",
       },
 
-      { type: "heading", text: "What we cut" },
-      {
-        type: "paragraph",
-        text: "Quite a lot. Going AI-first doesn't mean making everything AI-first at once.",
-      },
-      {
-        // The same numbered cards the frictions use, so a cut reads as a
-        // decision rather than a footnote.
-        type: "callouts",
-        items: [
-          {
-            title: "Photo suggestions, but later",
-            description:
-              "We didn't let the photo-suggestion card open the conversation. It shows up further down instead, so it can't get in the way of the opening we'd just got working. We'll test it as a first message once we have click-through data.",
-          },
-          {
-            title: "Quick access stays in the input",
-            description:
-              "The quick-access button only lives in the chat input, not all over the app. It can spread once the sheet behind it proves useful.",
-          },
-          {
-            title: "The neuroscience note on workouts",
-            description:
-              "Dropped. It reads as rigour to us and as more text to everyone else.",
-          },
-        ],
-      },
-      {
-        type: "paragraph",
-        text: "Same with the level system. Level 1 wanted 50 memories, and the top levels wanted brain scans. Now Level 1 takes 10, the scans are optional, and each level explains itself when you reach it. Same science, a first milestone you can actually hit.",
-      },
-
       { type: "section", id: "final-design", title: "Final design" },
 
       { type: "heading", mono: true, text: "Home screen" },
