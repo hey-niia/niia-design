@@ -21,14 +21,16 @@ const ROOM = SHOT.h - VIEW;
 /** Each stop: where the scroll starts for it, how far down the screen is then
  *  (0 to 1), and the spot in the picture the cursor points at, in px. */
 const STOPS = [
-  { from: 0.03, screen: 0, x: 750, y: 1290, text: "The biggest thing on the screen is a score. Nothing says what it measures or how to move it." },
-  { from: 0.21, screen: 0.3, x: 880, y: 1850, text: "Dopamine, oxytocin, serotonin: offered as suggestions, explained nowhere." },
-  { from: 0.4, screen: 0.55, x: 900, y: 2440, text: "Why photos? Nothing links them to wellbeing, so it reads as a photo album." },
-  { from: 0.59, screen: 0.93, x: 715, y: 3335, text: "A fourth ask on one screen, and still no reason to do it." },
-  { from: 0.78, screen: 1, x: 915, y: 4650, text: "Progress is split four ways: Today, Stats, Memories and You.", above: true },
+  { from: 0.02, screen: 0, x: 750, y: 1290, text: "The biggest thing on the screen is a score. Nothing says what it measures or how to move it." },
+  { from: 0.22, screen: 0.3, x: 880, y: 1850, text: "Dopamine, oxytocin, serotonin: offered as suggestions, explained nowhere." },
+  { from: 0.41, screen: 0.55, x: 900, y: 2440, text: "Why photos? Nothing links them to wellbeing, so it reads as a photo album." },
+  { from: 0.6, screen: 0.93, x: 715, y: 3335, text: "A fourth ask on one screen, and still no reason to do it." },
+  { from: 0.79, screen: 1, x: 915, y: 4650, text: "Progress is split four ways: Today, Stats, Memories and You.", above: true },
 ];
 /** How much of the scroll the screen takes to get from one stop to the next. */
-const MOVE = 0.07;
+const MOVE = 0.05;
+/** The first comment comes while the phone is still arriving (in window heights). */
+const LEAD = 0.2;
 
 const COMMENTS: Comment[] = STOPS.map((s) => ({
   x: s.x / SHOT.w,
@@ -55,16 +57,17 @@ export default function OldHomeScreen() {
     // At the end the picture's own tab bar is in the same place.
     if (tabs.current) tabs.current.style.opacity = at < 1 ? "1" : "0";
   }, []);
-  useScrollProgress(track, stage, update, 0);
+  useScrollProgress(track, stage, update, LEAD);
 
   return (
-    <div ref={track} id="scene-old-home" className="h-[calc(var(--phone-h)/0.9+360vh)] md:h-[calc(var(--phone-h)/0.9+300vh)]">
+    <div ref={track} id="scene-old-home" className="h-[calc(var(--phone-h)/0.9+280vh)] md:h-[calc(var(--phone-h)/0.9+240vh)]">
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
         style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.9) / 2)" }}
       >
-        <SceneCaption text="The old home screen" />
+        {/* Only until the first comment. */}
+        <SceneCaption text="The old home screen" show={active < 0} />
         <div className="relative h-[90%] overflow-clip rounded-[28px] bg-[#121416]" style={{ aspectRatio: "393 / 852" }}>
           <img
             ref={screen}

@@ -258,7 +258,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
         text="Iconography"
         show={onDeck === 2}
         // Over the cascade's top card, moving up as it grows.
-        top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${42 + 30 * gathered}px)`}
+        top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${32 + 40 * gathered}px)`}
       />
       <div
         ref={phone}

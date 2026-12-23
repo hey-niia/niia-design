@@ -13,7 +13,7 @@ export interface ResearchQuote {
   /** Anything else they said worth quoting, each shown as its own message. */
   followUps?: string[];
   /** What this interview changed — the reason it's in the case study at all. */
-  takeaway: string;
+  takeaway?: string;
 }
 
 /**
@@ -78,6 +78,7 @@ function QuoteCard({
 
       {/* A margin note rather than a third card: orange text on a thin orange
           rule, so it reads as commentary on the message, not another message. */}
+      {item.takeaway && (
       <figcaption
         className={`flex items-center border-l-2 border-[var(--nd-note-rule,rgba(230,95,46,0.35))] py-1 pl-4 text-sm leading-relaxed ${
           // Under the message on a phone; beside it on a wider screen.
@@ -87,6 +88,7 @@ function QuoteCard({
       >
         {item.takeaway}
       </figcaption>
+      )}
     </figure>
   );
 }

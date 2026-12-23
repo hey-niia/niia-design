@@ -92,7 +92,7 @@ export type ContentBlock =
         quote: string;
         /** More of what they said, each shown as its own message bubble. */
         followUps?: string[];
-        takeaway: string;
+        takeaway?: string;
       }[];
     }
   | {
@@ -481,8 +481,6 @@ export const projects: Project[] = [
             quote:
               "There is nothing tangible, and this is like a very quite weird experience to pay for.",
             followUps: ["If I feel that I'm getting a real transformation in my behavior, I would pay for it."],
-            takeaway:
-              "She paid £30 for a paper journal without blinking, but wouldn't pay for the app. Knowing the science isn't the same as feeling it work.",
           },
         ],
       },

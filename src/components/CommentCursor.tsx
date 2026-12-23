@@ -6,8 +6,8 @@ const POP = "cubic-bezier(0.34, 1.4, 0.64, 1)";
 const GLIDE = "cubic-bezier(0.45, 0, 0.15, 1)";
 const WIDTH = "min(250px, 100vw - 32px)";
 /** How long the cursor travels, and when on its way the comment opens, in ms. */
-const TRAVEL = 850;
-const OPENS = 700;
+const TRAVEL = 450;
+const OPENS = 280;
 
 export type Comment = {
   /** Where the cursor points: a share of the frame's width and height. */
@@ -56,8 +56,8 @@ export default function CommentCursor({
             opacity: open ? 1 : 0,
             transform: open ? "none" : "scale(0.6)",
             transition: open
-              ? `transform 420ms ${POP} ${OPENS}ms, opacity 160ms ease ${OPENS}ms`
-              : "transform 200ms ease, opacity 140ms ease",
+              ? `transform 280ms ${POP} ${OPENS}ms, opacity 120ms ease ${OPENS}ms`
+              : "transform 140ms ease, opacity 100ms ease",
           };
           return (
             <li

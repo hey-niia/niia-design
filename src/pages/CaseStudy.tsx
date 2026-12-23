@@ -475,12 +475,12 @@ function groupVisuals(content: ContentBlock[]) {
  * The lower half of a dark page: full-bleed charcoal, with the Dark Matter
  * variables switched on for everything inside.
  */
-function DarkHalf({ on, children }: { on: boolean; children: ReactNode }) {
+function DarkHalf({ on, flush, children }: { on: boolean; /** Right under a dark scene, which brings its own air. */ flush: boolean; children: ReactNode }) {
   if (!on) return <>{children}</>;
   return (
     <div
       data-ground="dark"
-      className="dark-matter ml-[calc(50%-50vw)] w-screen px-4 py-10 sm:px-10"
+      className={`dark-matter ml-[calc(50%-50vw)] w-screen px-4 pb-10 sm:px-10 ${flush ? "" : "pt-10"}`}
     >
       <div className="mx-auto max-w-4xl">{children}</div>
     </div>
@@ -1239,7 +1239,7 @@ function CaseStudyPage() {
               the scene. */}
           {project.heroAnimation === "skill-tags" && process && (
             // Over the contents list, which is dark until the dark half below.
-            <div data-ground="dark" className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] pb-[100px] md:pt-[120px] md:pb-[180px]">
+            <div data-ground="dark" className="relative ml-[calc(50%-50vw)] w-screen overflow-clip bg-[#121416] pt-[80px] md:pt-[120px] md:pb-[80px]">
               <OldHomeScreen />
             </div>
           )}
@@ -1254,7 +1254,7 @@ function CaseStudyPage() {
 
           {/* Impact down, on Dark Matter's charcoal: the page's own components
               follow through the Nadiia variables the wrapper repaints. */}
-          <DarkHalf on={!!project.darkPage}>
+          <DarkHalf on={!!project.darkPage} flush={process && project.heroAnimation === "skill-tags"}>
 
           {/* After the overview, so its rule stays right under Role / Team / Timeline. */}
           {project.heroAnimation === "skill-tags" ? (

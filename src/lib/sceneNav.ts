@@ -36,7 +36,7 @@ export const RESULT_SCENES: RailItem[] = [
 export const OLD_HOME: RailItem = {
   id: "old-home-screen",
   title: "The old home screen",
-  scene: { track: "scene-old-home", at: 0, lead: 0 },
+  scene: { track: "scene-old-home", at: 0.08, lead: 0.2 },
 };
 export const YOU_SCENES: RailItem[] = [
   { id: "user-stats", title: "User stats", scene: { track: "scene-you", at: 0.31, lead: 0.35, inside: true } },
