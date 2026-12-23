@@ -559,32 +559,6 @@ export const projects: Project[] = [
         to: "One coach",
       },
       {
-        // The early concepts, in the same slider the ConnectIQ wireframes use,
-        // on the neutral field rather than the orange one.
-        type: "slides",
-        label: "Some of the early versions",
-        field: "neutral",
-        stickyTitle: true,
-        slides: [
-          {
-            title: "Opening the conversation",
-            images: [
-              { src: "/projects/ios-app/concepts/concept-1.webp", ratio: 2.268, alt: "Early concept: the coach opens with a greeting and one question about a good moment" },
-              { src: "/projects/ios-app/concepts/concept-2.webp", ratio: 2.266, alt: "Early concept: the same opening with the greeting played down" },
-              { src: "/projects/ios-app/concepts/concept-6.webp", ratio: 2.168, alt: "Early concept: the opening question with the answer already being typed" },
-            ],
-          },
-          {
-            title: "Answering back",
-            images: [
-              { src: "/projects/ios-app/concepts/concept-3.webp", ratio: 2.168, alt: "Early concept: the coach's reply naming which systems the memory affected" },
-              { src: "/projects/ios-app/concepts/concept-5.webp", ratio: 2.168, alt: "Early concept: the reply with the science kept short" },
-              { src: "/projects/ios-app/concepts/concept-4.webp", ratio: 2.168, alt: "Early concept: the reply with follow-up cards under it" },
-            ],
-          },
-        ],
-      },
-      {
         type: "paragraph",
         text: "I prototyped the shortlisted directions as working code rather than static frames, so I could feel an interaction before asking an engineer to build it.",
       },
