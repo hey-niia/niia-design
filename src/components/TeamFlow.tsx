@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type CSSProperties } from "react";
 import { cq, rise, sine, span, STAGGER, ZOOM } from "../lib/appScreen";
 import MenuScene from "./MenuScene";
+import SceneCaption from "./SceneCaption";
 import ScreenTap from "./ScreenTap";
 
 /**
@@ -88,6 +89,8 @@ export default function TeamFlow({ label }: { label: string }) {
     >
       {(open) => (
         <>
+          {/* Past the guide it's no longer the onboarding: this name takes over. */}
+          <SceneCaption text="Social" show={inFeed} />
           {/* The feed, fading out under its header as in Memories. */}
           <div
             className="absolute inset-x-0 bottom-0 overflow-hidden"
