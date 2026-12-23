@@ -5,6 +5,8 @@ export interface DataTableRow {
   label: string;
   qualifier?: string;
   cells: string[];
+  /** Index of the cell the table is there for: set apart in orange. */
+  highlight?: number;
 }
 
 /**
@@ -73,7 +75,14 @@ export default function DataTable({
                         : "text-[var(--nd-body,#737373)]"
                     }`}
                   >
-                    {cell}
+                    {i === row.highlight ? (
+                      // Its padding hangs out, so the figures stay in line.
+                      <mark className="-mr-2 rounded-md bg-[var(--nd-note-bg,#fdeee4)] px-2 py-1 font-semibold text-[var(--nd-note,#c2571c)]">
+                        {cell}
+                      </mark>
+                    ) : (
+                      cell
+                    )}
                   </td>
                 ))}
               </tr>
