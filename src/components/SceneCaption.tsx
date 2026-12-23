@@ -12,10 +12,10 @@ const WIDE = 1200;
  * header, in its middle, or on a wide window quiet grey text on the dark
  * under the Results / Process switch (ViewSwitch places it). Put it inside a
  * scroll scene's pinned stage, or right before an ordinary picture: the name
- * is up all the while that's on screen, from when it reaches the middle of the window until it has gone under the
- * bar. `show` holds it back, so two names can take turns in one scene. Beside a
- * picture as wide as the column (`beside`) it breaks into lines rather than
- * run over it.
+ * is up all the while that's on screen, from when it reaches the middle of the
+ * window until it has gone under the bar. `show` holds it back, so two names
+ * can take turns in one scene. Beside a picture as wide as the column
+ * (`beside`) it breaks into lines rather than run over it.
  */
 export default function SceneCaption({
   text,

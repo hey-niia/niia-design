@@ -66,7 +66,7 @@ export default function OldHomeScreen() {
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
         style={{ top: "calc((100svh + var(--stage-top) - var(--phone-h) / 0.9) / 2)" }}
       >
-        <SceneCaption text="Before" />
+        <SceneCaption text="01 / Before" />
         <div className="relative h-[90%] overflow-clip rounded-[28px] bg-[#121416]" style={{ aspectRatio: "393 / 852" }}>
           <img
             ref={screen}

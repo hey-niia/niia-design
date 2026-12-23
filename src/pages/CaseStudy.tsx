@@ -492,6 +492,7 @@ function Block({
   zoomCursor,
   dark = false,
   sectionNumber,
+  sectionLabel = false,
 }: {
   block: ContentBlock;
   onImageClick: (src: string) => void;
@@ -500,6 +501,8 @@ function Block({
   dark?: boolean;
   /** Shown as an orange "01/" label above the section title. */
   sectionNumber?: number;
+  /** The number and title on one line, in the type of the scene names ("01 / Before"). */
+  sectionLabel?: boolean;
 }) {
   const videoRef = useAutoplayInView<HTMLVideoElement>();
 
@@ -517,6 +520,15 @@ function Block({
         <h3 className="ds-h">{block.text}</h3>
       );
     case "section":
+      if (sectionLabel && sectionNumber !== undefined) {
+        return (
+          <h2 id={block.id} className="ds-section scroll-mt-20">
+            <span className="block font-geist-mono text-[12px] leading-[15px] font-normal tracking-wide text-white/50 uppercase">
+              {String(sectionNumber).padStart(2, "0")} / {block.title}
+            </span>
+          </h2>
+        );
+      }
       return (
         <h2 id={block.id} className="ds-section scroll-mt-20">
           {sectionNumber !== undefined && (
@@ -1271,6 +1283,7 @@ function CaseStudyPage() {
                       key={i}
                       block={block}
                       sectionNumber={sectionNumber}
+                      sectionLabel={project.darkPage}
                       onImageClick={openImage}
                       zoomCursor={zoomCursor}
                     />
