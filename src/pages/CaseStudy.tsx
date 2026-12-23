@@ -501,7 +501,7 @@ function Block({
   dark?: boolean;
   /** Shown as an orange "01/" label above the section title. */
   sectionNumber?: number;
-  /** The number and title on one line, in the type of the scene names ("01 / Before"). */
+  /** The number and title go where the scene names do ("01 / Before"), not in the column. */
   sectionLabel?: boolean;
 }) {
   const videoRef = useAutoplayInView<HTMLVideoElement>();
@@ -522,10 +522,9 @@ function Block({
     case "section":
       if (sectionLabel && sectionNumber !== undefined) {
         return (
-          <h2 id={block.id} className="ds-section scroll-mt-20">
-            <span className="block font-geist-mono text-[12px] leading-[15px] font-normal tracking-wide text-white/50 uppercase">
-              {String(sectionNumber).padStart(2, "0")} / {block.title}
-            </span>
+          <h2 id={block.id} className="ds-section relative scroll-mt-[calc(var(--stage-top)+3rem)]">
+            <SceneCaption section beside text={`${String(sectionNumber).padStart(2, "0")} / ${block.title}`} />
+            <span className="sr-only">{block.title}</span>
           </h2>
         );
       }
