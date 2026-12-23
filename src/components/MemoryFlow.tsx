@@ -17,7 +17,7 @@ import SceneCaption from "./SceneCaption";
  * 5. The field goes down into its place in the phone, which comes in from
  *    above behind it: the Coaching screen, with the coach's greeting. Only on
  *    the whole screen is send tapped: the photo and the text go up into the
- *    chat, and then the coach replies.
+ *    chat, where the greeting makes way for them, and then the coach replies.
  * 6. The rest of the screen fades away and only the header's bars stay, in
  *    the middle of the frame: Oxytocin's bar slowly fills and glows. Then the
  *    whole screen comes back, and with it two cards under the reply, one
@@ -68,15 +68,15 @@ const ATTACHED = { left: 6.1, top: FIELD_TOP - GROW + 6.1, width: 28.5 };
 const SEND = { x: 89.34, y: 204.95, size: 9.8 };
 /** How much larger than in the phone the sheet is, where the window has room. */
 const SHEET_ZOOM = 1.7;
-// The coach's greeting, and under it where the picked photo lands, as your message.
+// The coach's greeting. Your message takes its place: the picked photo lands there.
 const GREETING_TOP = 44;
-const BUBBLE = { left: 50, top: 55, width: 42 };
+const BUBBLE = { left: 50, top: GREETING_TOP + 1, width: 42 };
 // The two cards under the coach's reply, sized and spaced as in the "first
 // message" frame (Production UI, 393pt wide); the second runs off the edge.
 const CARDS = ["oxytocin", "progress"].map((name, i) => ({
   name,
   left: (24 + i * 206) / 3.93,
-  top: 138,
+  top: 128,
   width: 194 / 3.93,
 }));
 
@@ -302,7 +302,8 @@ export default function MemoryFlow({
             className="absolute inset-0 overflow-hidden rounded-[28px]"
             style={layer}
           >
-          {/* 5: the coach's greeting, there as the phone comes in. */}
+          {/* 5: the coach's greeting, there as the phone comes in, and off up
+              the chat as your message arrives. */}
           <p
             className="absolute text-white"
             style={{
@@ -312,6 +313,9 @@ export default function MemoryFlow({
               fontFamily: "Geist, sans-serif",
               fontSize: "3.9cqw",
               lineHeight: 1.45,
+              opacity: sent ? 0 : 1,
+              transform: sent ? "translateY(-6cqw)" : "none",
+              transition: `transform 450ms ${EASE}, opacity 300ms ease`,
             }}
           >
             {GREETING}
