@@ -145,6 +145,16 @@ const STAGGER = 90;
 /** How long the sent photo takes from the field to its place in the chat, in ms. */
 const ARRIVE = 700;
 
+/** How far the sky runs on under the window. */
+const TAIL = "60vh";
+/** Its way into the charcoal behind it, as a mask: an S-curve, slow at both
+ *  ends, from the phone's foot down. A mask rather than charcoal painted over
+ *  it, which let a hairline of sky through on the bottom edge. */
+const FADE = `linear-gradient(${Array.from({ length: 17 }, (_, i) => {
+  const t = i / 16;
+  return `rgba(0, 0, 0, ${(1 - t * t * t * (t * (t * 6 - 15) + 10)).toFixed(3)}) ${(58 + t * 40).toFixed(1)}%`;
+}).join(", ")})`;
+
 export default function MemoryFlow({
   label,
   fadeOut = false,
@@ -239,27 +249,26 @@ export default function MemoryFlow({
     // Tall, so there's scroll to play it through; the sky inside is held
     // full-window while that scroll goes by.
     <div ref={track} id="scene-coaching" role="img" aria-label={label} className="relative h-[704vh] md:h-[506vh]">
-    {/* Over the seam where the sky ends: at a fractional position its last row
-        of pixels let the sky through as a hairline. */}
-    {fadeOut && <div className="absolute inset-x-0 -bottom-[2px] z-10 h-[4px] bg-[#121416]" />}
     <div
       ref={pinned}
-      className="sticky top-0 h-[100lvh] w-full overflow-hidden"
-      // The app's own sky, dimmed enough for the bars' white labels.
-      style={{
-        backgroundImage: `${
-          fadeOut
-            ? // Solid for the last few pixels, so no sky shows through on the
-            // bottom row at a fractional position.
-            // Only from the phone's foot down: any higher and it's the same
-            // dark as the message field, and the field gets lost in it.
-            "linear-gradient(rgba(18, 20, 22, 0) 84%, rgba(18, 20, 22, 0.05) 87%, rgba(18, 20, 22, 0.14) 89.5%, rgba(18, 20, 22, 0.28) 92%, rgba(18, 20, 22, 0.46) 94%, rgba(18, 20, 22, 0.67) 96%, rgba(18, 20, 22, 0.86) 97.5%, #121416 98.8%), "
-            : ""
-        }linear-gradient(rgba(12, 14, 24, 0.22), rgba(12, 14, 24, 0.22)), url(/projects/ios-app/cover-bg.webp)`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
+      className="sticky top-0 h-[100lvh] w-full"
+      // Cut at the window, except for the sky's end below it.
+      style={{ clipPath: fadeOut ? `inset(0 0 -${TAIL} 0)` : "inset(0)" }}
     >
+      {/* The app's own sky, dimmed enough for the bars' white labels. It runs on
+          under the window and goes dark there, so the phone and its message
+          field stay on clear sky, and the fade has room to be a slow one: it
+          comes up as the scene leaves, under the next scene's menu. */}
+      <div
+        className="absolute inset-x-0 top-0"
+        style={{
+          bottom: fadeOut ? `-${TAIL}` : 0,
+          backgroundImage: `linear-gradient(rgba(12, 14, 24, 0.22), rgba(12, 14, 24, 0.22)), url(/projects/ios-app/cover-bg.webp)`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          ...(fadeOut && { maskImage: FADE, WebkitMaskImage: FADE }),
+        }}
+      />
       {/* Only with the whole phone, not on the field or the bars. */}
       <SceneCaption bright text="Primary action" top="calc(50% + var(--header-h) / 2 + var(--scene-drop) - var(--phone-h) / 2 - 25px)" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
       {/* The frame the camera works in, in the middle of the window under the header. */}
