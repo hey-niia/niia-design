@@ -30,13 +30,14 @@ export function SkillCardFace({ skill, pop = false }: { skill: Skill; pop?: bool
  * ref. Each card follows the scroll: the next one rises from below into its
  * place under the last, leaving the top of every card before it showing, and
  * the cascade stays centred as it grows. Then (`gather`, 0 to 1) the cascade
- * draws together into a pile: the last card on top, the ones before it
- * stepping back behind it, two of them peeking out. Scrolling back undoes it all.
+ * draws together in perspective: the last card in front, the others stepping
+ * back behind it, every one as far from the next and as much narrower, at any
+ * moment of the way. Scrolling back undoes it all.
  */
 export const CASCADE_GAP = 92; // px between the cards' tops, at the 380px design size
-/** The pile: how far each card back shows above the one in front (px, same
- *  size), how much narrower it is, and how much darker. */
-const PILE = { step: 18, shrink: 0.07, shade: 0.06 };
+/** The pile: how far each card shows above the one in front (px, same size),
+ *  and how much narrower it is. */
+const PILE = { step: 24, shrink: 0.045 };
 const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(function SkillDeck(
   { at, gather = 0 },
   ref,
@@ -53,12 +54,12 @@ const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(fu
           const rise = Math.min(1, Math.max(0, at - i + 1)); // 0 below, 1 in place
           const cascade = (i - at / 2) * CASCADE_GAP + (1 - rise) * 140;
           // In the pile: how far behind the top (last) card.
-          const behind = Math.min(SKILLS.length - 1 - i, 2);
-          const y = cascade + (-behind * PILE.step - cascade) * gather;
+          const behind = SKILLS.length - 1 - i;
+          const y = cascade + (((SKILLS.length - 1) / 2 - behind) * PILE.step - cascade) * gather;
           const scale = 1 - behind * PILE.shrink * gather;
           // Solid as it slides up (a see-through card over the last looked
           // wrong); hidden only until it starts.
-          // Never see-through, gathering either: the deep ones just go under.
+          // Never see-through, gathering either.
           const opacity = rise > 0 ? 1 : 0;
           return (
             <li
@@ -68,8 +69,6 @@ const SkillDeck = forwardRef<HTMLDivElement, { at: number; gather?: number }>(fu
                 transform: `translateY(${y}px) scale(${scale})`,
                 // From the top edge, so the whole step shows above the card in front.
                 transformOrigin: "50% 0",
-                // A shade darker the deeper it is, or the edges run together.
-                filter: behind && gather ? `brightness(${1 - behind * PILE.shade * gather})` : undefined,
                 opacity,
                 transition: "none",
               }}
