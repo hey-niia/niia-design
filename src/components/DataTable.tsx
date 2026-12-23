@@ -1,3 +1,4 @@
+import CountUp from "./CountUp";
 import { NADIIA_CARD_SHELL } from "./nadiia";
 
 export interface DataTableRow {
@@ -7,6 +8,8 @@ export interface DataTableRow {
   cells: string[];
   /** Index of the cell the table is there for: set apart in orange. */
   highlight?: number;
+  /** The row that went wrong: in red, its figures counting up as it comes into view. */
+  alert?: boolean;
 }
 
 /**
@@ -58,7 +61,9 @@ export default function DataTable({
             {rows.map((row) => (
               <tr
                 key={row.label}
-                className="border-b border-[var(--nd-box-ring,rgba(0,0,0,0.08))] last:border-b-0"
+                className={`border-b border-[var(--nd-box-ring,rgba(0,0,0,0.08))] last:border-b-0 ${
+                  row.alert ? "bg-[var(--nd-red-bg,#fdecea)]" : ""
+                }`}
               >
                 <th scope="row" className="px-5 py-3.5 font-normal sm:px-6">
                   <span className="text-[var(--nd-ink,#262626)]">{row.label}</span>
@@ -71,7 +76,9 @@ export default function DataTable({
                     key={i}
                     className={`px-5 py-3.5 sm:px-6 ${
                       i < row.cells.length - 1
-                        ? "text-right text-[var(--nd-ink,#262626)] tabular-nums"
+                        ? `text-right tabular-nums ${
+                            row.alert ? "font-semibold text-[var(--nd-red,#c0342b)]" : "text-[var(--nd-ink,#262626)]"
+                          }`
                         : "text-[var(--nd-body,#737373)]"
                     }`}
                   >
@@ -80,6 +87,8 @@ export default function DataTable({
                       <mark className="-mr-2 rounded-md bg-[var(--nd-note-bg,#fdeee4)] px-2 py-1 font-semibold text-[var(--nd-note,#c2571c)]">
                         {cell}
                       </mark>
+                    ) : row.alert && i < row.cells.length - 1 ? (
+                      <CountUp value={cell} />
                     ) : (
                       cell
                     )}

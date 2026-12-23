@@ -200,7 +200,7 @@ export type ContentBlock =
       title: string;
       source?: string;
       columns: string[];
-      rows: { label: string; qualifier?: string; cells: string[]; highlight?: number }[];
+      rows: { label: string; qualifier?: string; cells: string[]; highlight?: number; alert?: boolean }[];
     }
   /** Numbered short-form callouts (frictions, concepts) — 2-4 items, gray fill. */
   | { type: "callouts"; items: { title: string; description?: string }[] };
@@ -439,7 +439,7 @@ export const projects: Project[] = [
         rows: [
           { label: "Trial starters", qualifier: "(baseline)", cells: ["133", "100.0%", "Total cohort"] },
           { label: "Logged first memory", qualifier: "(activated)", cells: ["52", "39.1%", "Completed core action"], highlight: 1 },
-          { label: "Dropped off", qualifier: "(never logged a memory)", cells: ["81", "60.9%", "Early drop-off bottleneck"] },
+          { label: "Dropped off", qualifier: "(never logged a memory)", cells: ["81", "60.9%", "Early drop-off bottleneck"], alert: true },
         ],
       },
 
