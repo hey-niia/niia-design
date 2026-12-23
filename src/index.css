@@ -112,6 +112,9 @@ html[data-page-accent] {
      too narrow. */
   --phone-w: min(420px, calc((100svh - var(--header-h) - 104px) * 923 / 2000), calc(100vw - 48px));
   --phone-h: calc(var(--phone-w) * 2.168);
+  /* How far under the middle of the window the scenes sit: on a narrow one,
+     Results / Process and the scene's name are both over the phone. */
+  --scene-drop: 28px;
   /* Main accent colour used across the site. */
   --site-accent: #ff75bf;
   /* Page background: a whisper of warmth so white keys show their light. */
@@ -170,6 +173,12 @@ html[data-page-accent] {
   --navp-light-blur: 30px;
   --navp-edge: color-mix(in srgb, #ffffff 100%, transparent);
   --navp-edge-w: 1px;
+}
+@media (min-width: 1200px) {
+  :root {
+    /* The names are in the list at the left there (SideRail). */
+    --scene-drop: 0px;
+  }
 }
 
 .soft-raised {
@@ -768,6 +777,24 @@ video::-webkit-media-controls-start-playback-button {
     inset 1px 1px 0 #ffffff,
     0 1px 2px rgba(0, 0, 0, 0.1),
     1px 2px 5px rgba(0, 0, 0, 0.07);
+}
+
+/* Over a dark scene (ViewSwitch): glass, like the back button beside it. */
+.seg[data-on="dark"] {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  backdrop-filter: blur(12px);
+}
+.seg[data-on="dark"] > button {
+  color: rgba(255, 255, 255, 0.6);
+}
+.seg[data-on="dark"] > button:hover {
+  color: #fff;
+}
+.seg[data-on="dark"] > button[aria-pressed="true"] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
 }
 
 /* Home's second copy of the switch, under the intro: only while the header

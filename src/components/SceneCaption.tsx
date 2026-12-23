@@ -11,7 +11,7 @@
 export default function SceneCaption({
   text,
   show = true,
-  top = "calc(50% - var(--phone-h) / 2 - 32px)",
+  top = "calc(50% - var(--phone-h) / 2 - 25px)",
   delay = 0,
   bright = false,
 }: {

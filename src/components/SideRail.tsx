@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
+import { markGround, onScrollFrame } from "../lib/ground";
 import type { RailItem } from "../lib/sceneNav";
 
 /**
@@ -28,7 +29,7 @@ function range({ id, scene }: RailItem): [number, number] | null {
   if (!el) return null;
   const box = el.getBoundingClientRect();
   const top = box.top + window.scrollY;
-  if (!scene) return [top - 120, Infinity];
+  if (!scene) return [top - 160, Infinity];
   return [
     scene.from === undefined ? top - window.innerHeight * 0.4 : sceneY(el, scene.from, scene.lead),
     scene.inside ? top + box.height - window.innerHeight * 0.4 : Infinity,
@@ -47,17 +48,9 @@ export default function SideRail({
   const [active, setActive] = useState(items[0]?.id);
 
   useEffect(() => {
-    let frame = 0;
     const check = () => {
-      frame = 0;
       if (!ref.current) return;
-      const grounds = [...document.querySelectorAll('[data-ground="dark"]')].map((el) => el.getBoundingClientRect());
-      const marks = [...ref.current.querySelectorAll<HTMLElement>("a")].map((el) => {
-        const box = el.getBoundingClientRect();
-        const middle = box.top + box.height / 2;
-        return { el, dark: grounds.some((g) => g.top <= middle && g.bottom >= middle) };
-      });
-      for (const { el, dark } of marks) el.dataset.on = dark ? "dark" : "light";
+      markGround(ref.current.querySelectorAll("a"));
 
       const y = window.scrollY + 2;
       if (window.innerHeight + y >= document.documentElement.scrollHeight) {
@@ -71,17 +64,7 @@ export default function SideRail({
       }
       setActive(current);
     };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(check);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
+    return onScrollFrame(check);
   }, [items]);
 
   const go = (e: MouseEvent, { scene }: RailItem) => {

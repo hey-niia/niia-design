@@ -258,7 +258,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
         text="Iconography"
         show={onDeck === 2}
         // Over the cascade's top card, moving up as it grows.
-        top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${32 + 40 * gathered}px)`}
+        top={`calc(50% - var(--phone-w) * ${0.405 + (dealt / 2) * (CASCADE_GAP / 380) * (1 - gathered)} - ${28 + 44 * gathered}px)`}
       />
       <div
         ref={phone}
@@ -399,7 +399,7 @@ export default function YouScreenBuild({ label, menu = false }: { label: string;
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.92)] items-center justify-center"
-        style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.92) / 2)" }}
+        style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.92) / 2 + var(--scene-drop))" }}
       >
         {scene}
       </div>

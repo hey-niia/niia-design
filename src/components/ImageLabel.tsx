@@ -35,7 +35,7 @@ export default function ImageLabel({ text }: { text: string }) {
     <p
       ref={ref}
       id="app-store"
-      className="scroll-mt-10 mb-6 min-[1200px]:invisible text-center font-geist-mono text-[12px] tracking-wide text-neutral-400 uppercase transition-opacity duration-500"
+      className="scroll-mt-14 mb-6 min-[1200px]:invisible text-center font-geist-mono text-[12px] tracking-wide text-neutral-400 uppercase transition-opacity duration-500"
       style={{ opacity: shown ? 1 : 0 }}
     >
       {text}

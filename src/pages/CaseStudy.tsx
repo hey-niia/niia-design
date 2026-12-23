@@ -43,6 +43,7 @@ import {
 } from "../components/nadiia";
 import ToolMap from "../components/ToolMap";
 import UserGroups from "../components/UserGroups";
+import ViewSwitch from "../components/ViewSwitch";
 import WiggleText from "../components/WiggleText";
 import SideRail from "../components/SideRail";
 import SkillsBackdrop from "../components/SkillsBackdrop";
@@ -519,7 +520,7 @@ function Block({
       );
     case "section":
       return (
-        <h2 id={block.id} className="ds-section scroll-mt-8">
+        <h2 id={block.id} className="ds-section scroll-mt-20">
           {sectionNumber !== undefined && (
             <span className="mb-1 block font-mono text-[12px] tracking-widest text-[var(--site-accent)]">
               {String(sectionNumber).padStart(2, "0")}/
@@ -940,7 +941,6 @@ function CaseStudyPage() {
           : resultBlocks(project),
     [project, process],
   );
-  const viewRef = useRef<HTMLDivElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   // Every image/gallery block's images, in document order, so the lightbox
@@ -1172,27 +1172,8 @@ function CaseStudyPage() {
             {!project.darkPage && impactCards}
           </section>
 
-          <div ref={viewRef} className="scroll-mt-8 pt-8 pb-10">
-            <div
-              role="group"
-              aria-label="How much to show"
-              className="seg font-geist-mono text-[12px] tracking-wide uppercase"
-            >
-              {([
-                ["Results", false],
-                ["Process", true],
-              ] as const).map(([label, on]) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={process === on}
-                  onClick={() => setProcess(on)}
-                  className="uppercase"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          <ViewSwitch process={process} onChange={setProcess} />
+          <div className="pb-10">
             {!process && (
               <div className={`mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10 ${project.brief.outcomes ? "md:grid-cols-3 md:gap-8" : ""}`}>
                 <div>
@@ -1333,7 +1314,7 @@ function CaseStudyPage() {
                 type="button"
                 onClick={() => {
                   setProcess(true);
-                  viewRef.current?.scrollIntoView();
+                  document.getElementById("view")?.scrollIntoView();
                 }}
                 className="soft-hover soft-key cursor-pointer gap-2 font-mono text-xs tracking-widest text-neutral-700 uppercase"
               >

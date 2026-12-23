@@ -261,9 +261,9 @@ export default function MemoryFlow({
       }}
     >
       {/* Only with the whole phone, not on the field or the bars. */}
-      <SceneCaption bright text="Primary action" top="calc(50% + var(--header-h) / 2 - var(--phone-h) / 2 - 32px)" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
+      <SceneCaption bright text="Primary action" top="calc(50% + var(--header-h) / 2 + var(--scene-drop) - var(--phone-h) / 2 - 25px)" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
       {/* The frame the camera works in, in the middle of the window under the header. */}
-      <div ref={stage} className="absolute inset-x-0 top-[calc(50%+var(--header-h)/2)] h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
+      <div ref={stage} className="absolute inset-x-0 top-[calc(50%+var(--header-h)/2+var(--scene-drop))] h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={phone}
