@@ -1,14 +1,15 @@
 import { useEffect, useRef } from "react";
-import { markGround, onScrollFrame } from "../lib/ground";
+import { onScrollFrame } from "../lib/ground";
 
 /** Where CSS holds it: its sticky `top`. */
 const pin = (el: HTMLElement) => parseFloat(getComputedStyle(el).top) || 0;
 
 /**
- * Results / Process. Once you scroll past it, it stays under the header,
- * level with the back button, and goes to glass over anything dark. Where the
- * column starts at the window's edge it steps aside for that button. Put it
- * right in the page's column, or it has nothing to stay in.
+ * Results / Process, on a bar of the page's own white. Once you scroll past
+ * it, the bar stays under the header as part of it, over the scenes too, with
+ * the back button at its left. Where the column starts at the window's edge
+ * the switch steps aside for that button. Put it right in the page's column,
+ * or it has nothing to stay in. Its height is in --stage-top (index.css).
  */
 export default function ViewSwitch({
   process,
@@ -20,15 +21,13 @@ export default function ViewSwitch({
   /** Its place in the page, which it leaves behind when it sticks. */
   const place = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const seg = useRef<HTMLDivElement>(null);
 
   useEffect(
     () =>
       onScrollFrame(() => {
-        if (!place.current || !bar.current || !seg.current) return;
+        if (!place.current || !bar.current) return;
         // A bit before it sticks: by then it's already level with the button.
         bar.current.dataset.aside = String(place.current.getBoundingClientRect().bottom < pin(bar.current) + 44);
-        markGround([seg.current]);
       }),
     [],
   );
@@ -44,16 +43,16 @@ export default function ViewSwitch({
 
   return (
     <>
-      <div ref={place} id="view" className="h-8 scroll-mt-0" />
+      {/* Scrolled to, it lands with the bar right under the header. */}
+      <div ref={place} id="view" className="h-[22px] scroll-mt-[-22px]" />
       <div
         ref={bar}
-        className="sticky top-[calc(var(--header-h)+14px)] z-20 w-fit transition-transform duration-300 ease-out max-[1020px]:data-[aside=true]:translate-x-11"
+        className="group sticky top-[var(--header-h)] z-20 ml-[calc(50%-50vw)] flex h-[52px] w-screen items-center bg-[var(--site-bg)] shadow-[0_-1px_0_var(--site-bg)] pl-[calc(50vw-min(50vw-16px,448px))]"
       >
         <div
-          ref={seg}
           role="group"
           aria-label="How much to show"
-          className="seg font-geist-mono text-[12px] tracking-wide uppercase"
+          className="seg font-geist-mono text-[12px] tracking-wide uppercase transition-transform duration-300 ease-out max-[1020px]:group-data-[aside=true]:translate-x-11"
         >
           {([
             ["Results", false],

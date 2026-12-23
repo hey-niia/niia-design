@@ -6,9 +6,9 @@ import type { RailItem } from "../lib/sceneNav";
 /**
  * A case study's left edge: the way back to the work, and under it the page's
  * contents, the names of its scroll scenes among them. Both stay under the
- * header all the way down, over the scenes too, and take after what's behind
- * them: dark on the white page, light on anything marked `data-ground="dark"`
- * (the sky, the charcoal). The list needs a margin beside the column: on a
+ * header all the way down: the arrow on the white bar there (ViewSwitch), the
+ * list over the scenes too, taking after what's behind it: dark on the white
+ * page, light on anything marked `data-ground="dark"` (the sky, the charcoal). The list needs a margin beside the column: on a
  * narrower window there's only the arrow, and the scenes carry their names
  * over the phone (SceneCaption). Put it first in the page's column.
  */
@@ -50,7 +50,7 @@ export default function SideRail({
   useEffect(() => {
     const check = () => {
       if (!ref.current) return;
-      markGround(ref.current.querySelectorAll("a"));
+      markGround(ref.current.querySelectorAll("nav a"));
 
       const y = window.scrollY + 2;
       if (window.innerHeight + y >= document.documentElement.scrollHeight) {
@@ -79,12 +79,12 @@ export default function SideRail({
     // column once there's a margin for it.
     <div
       ref={ref}
-      className="sticky top-[calc(var(--header-h)+12px)] z-20 mb-5 ml-[calc(50%-50vw+16px)] size-9 min-[1200px]:-mb-9"
+      className="sticky top-[calc(var(--header-h)+8px)] z-[25] mb-5 ml-[calc(50%-50vw+16px)] size-9 min-[1200px]:-mb-9"
     >
       <Link
         to="/"
         aria-label="Back to all work"
-        className="flex size-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[background-color,color,box-shadow] duration-300 hover:text-[var(--site-accent)] data-[on=dark]:bg-white/10 data-[on=dark]:text-white/75 data-[on=dark]:shadow-none data-[on=dark]:backdrop-blur-md data-[on=dark]:hover:bg-white/20 data-[on=dark]:hover:text-white"
+        className="flex size-9 items-center justify-center rounded-full bg-white text-gray-500 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[background-color,color,box-shadow] duration-300 hover:text-[var(--site-accent)]"
       >
         <svg viewBox="0 0 16 16" className="block size-4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M13 8H3.2M7.2 3.8 3 8l4.2 4.2" />

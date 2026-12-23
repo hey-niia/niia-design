@@ -1175,7 +1175,7 @@ function CaseStudyPage() {
           <ViewSwitch process={process} onChange={setProcess} />
           <div className="pb-10">
             {!process && (
-              <div className={`mt-8 grid gap-6 sm:grid-cols-2 sm:gap-10 ${project.brief.outcomes ? "md:grid-cols-3 md:gap-8" : ""}`}>
+              <div className={`pt-[22px] grid gap-6 sm:grid-cols-2 sm:gap-10 ${project.brief.outcomes ? "md:grid-cols-3 md:gap-8" : ""}`}>
                 <div>
                   <h2 className="ds-card-title">Problem</h2>
                   {[project.brief.problem].flat().map((text) => (

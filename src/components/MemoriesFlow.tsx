@@ -117,7 +117,7 @@ export default function MemoriesFlow({ label }: { label: string }) {
       bare={alone}
       // Pulled up over the sky's end: the menu stands in the middle of a stage as
       // tall as the phone, and the empty half above it would be a black gap.
-      className="mt-[calc(230px-var(--phone-h)/1.8)] h-[601vh] md:h-[465vh]"
+      className="mt-[calc(230px+30vh-var(--phone-h)/1.8)] h-[601vh] md:h-[465vh]"
     >
       {(open) => (
         <>

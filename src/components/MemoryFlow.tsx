@@ -146,13 +146,13 @@ const STAGGER = 90;
 const ARRIVE = 700;
 
 /** How far the sky runs on under the window. */
-const TAIL = "60vh";
+const TAIL = "40vh";
 /** Its way into the charcoal behind it, as a mask: an S-curve, slow at both
  *  ends, from the phone's foot down. A mask rather than charcoal painted over
  *  it, which let a hairline of sky through on the bottom edge. */
 const FADE = `linear-gradient(${Array.from({ length: 17 }, (_, i) => {
   const t = i / 16;
-  return `rgba(0, 0, 0, ${(1 - t * t * t * (t * (t * 6 - 15) + 10)).toFixed(3)}) ${(58 + t * 40).toFixed(1)}%`;
+  return `rgba(0, 0, 0, ${(1 - t * t * t * (t * (t * 6 - 15) + 10)).toFixed(3)}) ${(62 + t * 36).toFixed(1)}%`;
 }).join(", ")})`;
 
 export default function MemoryFlow({
@@ -257,8 +257,8 @@ export default function MemoryFlow({
     >
       {/* The app's own sky, dimmed enough for the bars' white labels. It runs on
           under the window and goes dark there, so the phone and its message
-          field stay on clear sky, and the fade has room to be a slow one: it
-          comes up as the scene leaves, under the next scene's menu. */}
+          field stay on clear sky, and the fade has room to be a slow one:
+          it comes up as the scene leaves, and it's black by the next scene's menu. */}
       <div
         className="absolute inset-x-0 top-0"
         style={{
@@ -270,9 +270,9 @@ export default function MemoryFlow({
         }}
       />
       {/* Only with the whole phone, not on the field or the bars. */}
-      <SceneCaption bright text="Primary action" top="calc(50% + var(--header-h) / 2 + var(--scene-drop) - var(--phone-h) / 2 - 25px)" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
+      <SceneCaption bright text="Primary action" top="calc(50% + var(--stage-top) / 2 - var(--phone-h) / 2 - 30px)" show={!alone && !bare} delay={phase === "land" ? 850 : 0} />
       {/* The frame the camera works in, in the middle of the window under the header. */}
-      <div ref={stage} className="absolute inset-x-0 top-[calc(50%+var(--header-h)/2+var(--scene-drop))] h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
+      <div ref={stage} className="absolute inset-x-0 top-[calc(50%+var(--stage-top)/2)] h-[calc(var(--phone-h)/0.86)] -translate-y-1/2">
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={phone}

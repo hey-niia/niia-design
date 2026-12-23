@@ -64,7 +64,7 @@ export default function OldHomeScreen() {
       <div
         ref={stage}
         className="sticky flex h-[calc(var(--phone-h)/0.9)] w-full items-center justify-center"
-        style={{ top: "calc((100svh + var(--header-h) - var(--phone-h) / 0.9) / 2 + var(--scene-drop))" }}
+        style={{ top: "calc((100svh + var(--stage-top) - var(--phone-h) / 0.9) / 2)" }}
       >
         {/* Only until the first comment. */}
         <SceneCaption text="The old home screen" show={active < 0} />
