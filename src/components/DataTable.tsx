@@ -31,7 +31,8 @@ export default function DataTable({
   rows: DataTableRow[];
 }) {
   return (
-    <figure className={`overflow-hidden ${NADIIA_CARD_SHELL}`}>
+    // The rows light up under the pointer one by one, not the whole card.
+    <figure data-still className={`overflow-hidden ${NADIIA_CARD_SHELL}`}>
       <figcaption className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
         <span className="text-[15px] font-medium text-[var(--nd-ink,#262626)]">{title}</span>
         {source && (
@@ -61,8 +62,10 @@ export default function DataTable({
             {rows.map((row) => (
               <tr
                 key={row.label}
-                className={`border-b border-[var(--nd-box-ring,rgba(0,0,0,0.08))] last:border-b-0 ${
-                  row.alert ? "bg-[var(--nd-red-bg,#fdecea)]" : ""
+                className={`border-b border-[var(--nd-box-ring,rgba(0,0,0,0.08))] transition-colors duration-200 last:border-b-0 ${
+                  row.alert
+                    ? "bg-[var(--nd-red-bg,#fdecea)] hover:bg-[var(--nd-red-bg-hover,#fbdcd8)]"
+                    : "hover:bg-[var(--nd-row-hover,rgba(0,0,0,0.03))]"
                 }`}
               >
                 <th scope="row" className="px-5 py-3.5 font-normal sm:px-6">

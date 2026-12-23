@@ -553,6 +553,9 @@ html[data-page-accent] {
   /* A table's row that went wrong. */
   --nd-red: #f0776b;
   --nd-red-bg: rgba(229, 72, 58, 0.13);
+  --nd-red-bg-hover: rgba(229, 72, 58, 0.26);
+  /* Any other row under the pointer. */
+  --nd-row-hover: #2b3033;
   /* A table's header row: a shade under the card. */
   --nd-table-head: rgba(0, 0, 0, 0.18);
   background-color: var(--nd-black);
@@ -568,14 +571,15 @@ html[data-page-accent] {
 
 /* Card hover on the dark page, from the same presentation: the fill steps up
    to a mid grey and the hairline brightens. !important because some cards set
-   their fill inline (the dotted-field style object). */
+   their fill inline (the dotted-field style object). A card with
+   data-still keeps out of it: its parts have a hover of their own. */
 .dark-matter .nd-card {
   transition:
     background-color 200ms ease,
     box-shadow 200ms ease;
 }
 
-.dark-matter .nd-card:hover {
+.dark-matter .nd-card:not([data-still]):hover {
   background-color: #373838 !important;
   --nd-box-ring: #6f7170;
 }
